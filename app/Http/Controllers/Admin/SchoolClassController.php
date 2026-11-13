@@ -20,14 +20,29 @@ class SchoolClassController extends Controller
     {
         Gate::authorize('viewAny', SchoolClass::class);
 
+        $search = trim((string) $request->query('q', ''));
+        $status = $request->query('status');
+
         $classes = SchoolClass::query()
             ->withCount(['rosters', 'activationCodes'])
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($inner) use ($search): void {
+                    $inner->where('class_name', 'ilike', "%{$search}%")
+                        ->orWhere('academic_year', 'ilike', "%{$search}%");
+                });
+            })
+            ->when($status === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($status === 'inactive', fn ($q) => $q->where('is_active', false))
             ->orderByDesc('academic_year')
             ->orderBy('class_name')
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.classes.index', ['classes' => $classes]);
+        return view('admin.classes.index', [
+            'classes' => $classes,
+            'search' => $search,
+            'status' => $status,
+        ]);
     }
 
     public function create(): View

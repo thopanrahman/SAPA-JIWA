@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Complaint;
 use App\Models\Conversation;
 use App\Models\ConversationAssignment;
 use App\Models\Notification;
+use App\Models\SchoolClass;
 use App\Models\StudentRoster;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
@@ -76,14 +79,50 @@ class DashboardController extends Controller
 
     public function admin(): View
     {
+        $databaseConnected = false;
+        try {
+            DB::connection()->getPdo();
+            $databaseConnected = true;
+        } catch (\Throwable) {
+            $databaseConnected = false;
+        }
+
+        $usersByRole = User::query()
+            ->selectRaw('role, count(*) as total')
+            ->groupBy('role')
+            ->pluck('total', 'role');
+
+        $totalUsers = User::count();
+        $totalClasses = SchoolClass::count();
+        $activeClassesCount = SchoolClass::where('is_active', true)->count();
+        $totalRosters = StudentRoster::count();
+        $activeRosters = StudentRoster::where('student_status', 'active')->count();
+
+        $recentActivities = AuditLog::query()
+            ->with('actor')
+            ->orderByDesc('occurred_at')
+            ->limit(6)
+            ->get();
+
+        $adminActivities = AuditLog::query()
+            ->with('actor')
+            ->whereHas('actor', fn ($q) => $q->where('role', User::ROLE_SYSTEM_ADMIN))
+            ->orderByDesc('occurred_at')
+            ->limit(5)
+            ->get();
+
         return view('dashboard.admin', [
-            'usersByRole' => User::query()
-                ->selectRaw('role, count(*) as total')
-                ->groupBy('role')
-                ->pluck('total', 'role'),
-            'totalRosters' => StudentRoster::count(),
+            'usersByRole' => $usersByRole,
+            'totalUsers' => $totalUsers,
+            'totalClasses' => $totalClasses,
+            'activeClassesCount' => $activeClassesCount,
+            'totalRosters' => $totalRosters,
+            'activeRosters' => $activeRosters,
             'totalComplaints' => Complaint::count(),
             'totalConversations' => Conversation::count(),
+            'recentActivities' => $recentActivities,
+            'adminActivities' => $adminActivities,
+            'databaseConnected' => $databaseConnected,
         ]);
     }
 }
