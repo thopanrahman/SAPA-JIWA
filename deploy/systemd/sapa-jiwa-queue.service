@@ -1,0 +1,19 @@
+[Unit]
+Description=SAPA JIWA Queue Worker
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=sapa
+Group=www-data
+WorkingDirectory=/var/www/sapa-jiwa
+ExecStart=/usr/bin/php artisan queue:work --sleep=1 --tries=3 --timeout=90
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/sapa-jiwa/queue.log
+StandardError=append:/var/log/sapa-jiwa/queue.err.log
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

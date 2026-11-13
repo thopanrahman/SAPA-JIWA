@@ -1,0 +1,9 @@
+[Unit]
+Description=Jalankan scheduler SAPA JIWA setiap menit
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
