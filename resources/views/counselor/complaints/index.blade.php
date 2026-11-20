@@ -58,6 +58,11 @@
             @endphp
             <article class="rounded-xl border border-slate-200 bg-white p-5">
                 <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#EDE5FA] shadow-sm dark:border-[#1C1C2A] dark:bg-purple-950/60">
+                        <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
+                             alt="Foto profil {{ $complaint->student?->name ?? 'Siswa' }}"
+                             class="h-full w-full object-cover object-top">
+                    </div>
                     <span class="font-semibold text-slate-900">{{ $complaint->student?->name ?? 'Siswa' }}</span>
                     <span class="text-slate-400">
                         {{ $complaint->student?->roster?->schoolClass?->class_name ?? '—' }}

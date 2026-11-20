@@ -179,22 +179,22 @@
                 <div class="mt-4 grid grid-cols-3 gap-3">
                     <div class="rounded-xl border border-purple-50 bg-[#EDE5FA]/30 p-3 text-center dark:border-purple-900/30 dark:bg-purple-950/20">
                         <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Terakhir Login</span>
-                        <p class="mt-1 font-semibold text-xs text-slate-800 dark:text-slate-100">
-                            {{ now()->translatedFormat('d M Y') }}
-                        </p>
-                        <p class="text-[10px] text-slate-400">{{ now()->format('H:i') }} WIB</p>
+                        <p class="mt-1 font-semibold text-xs text-slate-800 dark:text-slate-100">-</p>
+                        <p class="text-[10px] text-slate-400">Tidak dicatat sistem</p>
                     </div>
 
                     <div class="rounded-xl border border-emerald-50 bg-[#DDF3D2]/30 p-3 text-center dark:border-emerald-900/30 dark:bg-emerald-950/20">
                         <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status Akun</span>
-                        <p class="mt-1 font-semibold text-xs text-emerald-700 dark:text-emerald-300">Aktif</p>
-                        <p class="text-[10px] text-slate-400">Hak Akses Penuh</p>
+                        <p class="mt-1 font-semibold text-xs {{ $user->is_active ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300' }}">{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</p>
+                        <p class="text-[10px] text-slate-400">{{ $user->is_active ? 'Hak Akses Penuh' : 'Akses Ditolak' }}</p>
                     </div>
 
                     <div class="rounded-xl border border-purple-100 bg-white p-3 text-center dark:border-[#2D2D3F] dark:bg-[#1C1C2A]">
-                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sesi Aktif</span>
-                        <p class="mt-1 font-semibold text-xs text-slate-800 dark:text-slate-100">1 Perangkat</p>
-                        <p class="text-[10px] text-slate-400">Sesi Web Browser</p>
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400">Verifikasi Email</span>
+                        <p class="mt-1 font-semibold text-xs text-slate-800 dark:text-slate-100">
+                            {{ $user->email_verified_at ? 'Terverifikasi' : 'Belum' }}
+                        </p>
+                        <p class="text-[10px] text-slate-400">{{ $user->email_verified_at?->format('d/m/Y') ?? 'Cek email masuk' }}</p>
                     </div>
                 </div>
             </div>

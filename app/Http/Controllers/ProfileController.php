@@ -21,8 +21,23 @@ class ProfileController extends Controller
 {
     public function show(Request $request): View
     {
+        $user = $this->profileUser($request);
+
+        if ($user->isStudent()) {
+            return view('profile.edit', [
+                'user' => $user,
+            ]);
+        }
+
+        // Guru BK menggunakan tampilan profil khusus dengan layout bk-dashboard
+        if ($user->isCounselor()) {
+            return view('guru-bk.profil', [
+                'user' => $user,
+            ]);
+        }
+
         return view('profile.show', [
-            'user' => $this->profileUser($request),
+            'user' => $user,
         ]);
     }
 

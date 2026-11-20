@@ -1,80 +1,122 @@
 @extends('public.layout')
 
 @section('title', 'Beranda - SAPA JIWA')
-@section('description', 'SAPA JIWA: ruang cerita siswa MTs Muhammadiyah 1 Samarinda bersama Guru BK.')
+@section('description', 'Setiap perasaanmu berarti. SAPA JIWA adalah ruang aman untuk mengenali perasaan dan bercerita bersama Guru BK MTs Muhammadiyah 1 Samarinda.')
 
 @section('content')
-    <section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-10">
-        <p class="text-xs font-semibold uppercase tracking-widest text-teal-600">Pendampingan siswa</p>
-        <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Ruang aman untuk menceritakan perasaan.
-        </h1>
-        <p class="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
-            SAPA JIWA menghubungkan siswa dengan Guru Bimbingan dan Konseling (BK) di sekolah. Kamu bisa mengenali
-            perasaan, menulis keluhan, lalu melanjutkannya lewat percakapan dengan Guru BK.
-        </p>
-
-        <div class="mt-6 flex flex-wrap gap-3">
-            <a href="{{ route('story') }}" class="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">
-                Buka Ruang Cerita
-            </a>
-            <a href="{{ route('kenali-perasaan') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
-                Kenali Perasaan
-            </a>
-            @guest
-                <a href="{{ route('login') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
-                    Masuk akun siswa
-                </a>
-            @endguest
+    <section aria-labelledby="hero-judul" class="relative isolate overflow-hidden rounded-[2rem] border border-[#eadfff] bg-gradient-to-br from-[#f4eaff] via-[#fbf8ff] to-[#e8dcff] px-6 pb-7 pt-8 shadow-[0_18px_60px_-35px_rgba(91,48,151,.35)] sm:px-9 sm:pt-10 lg:min-h-[420px] lg:px-14 lg:py-12">
+        <div aria-hidden="true" class="absolute -right-24 -top-28 -z-10 h-80 w-80 rounded-full border-[26px] border-white/45"></div>
+        <div aria-hidden="true" class="absolute -bottom-24 left-[42%] -z-10 h-52 w-52 rounded-full bg-[#d9c3ff]/35 blur-2xl"></div>
+        <div class="relative z-10 grid items-center gap-5 lg:grid-cols-[.95fr_1.05fr]">
+            <div class="max-w-[600px]">
+                <p class="inline-flex -rotate-2 items-center gap-2 rounded-full bg-[#c9f36b] px-4 py-2 text-[10px] font-black uppercase tracking-[.13em] text-[#33244b] shadow-sm sm:text-xs">
+                    <span class="h-2 w-2 rounded-full bg-[#6a3db2]"></span> Ruang aman untukmu
+                </p>
+                <h1 id="hero-judul" class="mt-5 max-w-[620px] font-heading text-[2.55rem] font-extrabold leading-[.98] tracking-[-.055em] text-[#38215f] sm:text-5xl lg:text-[4.2rem]">
+                    Setiap perasaanmu <span class="relative inline-block text-[#83c92f]">Berarti.<svg aria-hidden="true" viewBox="0 0 260 14" class="absolute -bottom-2 left-0 w-full" fill="none"><path d="M4 9C65 2 160 2 254 8" stroke="#83c92f" stroke-width="6" stroke-linecap="round"/></svg></span>
+                </h1>
+                <p class="mt-6 max-w-[470px] text-sm font-semibold leading-relaxed text-[#65577b] sm:text-base">
+                    Tidak harus selalu kuat. Kamu selalu punya ruang untuk bercerita, memahami diri, dan mendapatkan dukungan.
+                </p>
+                <div class="mt-7 flex flex-wrap items-center gap-3">
+                    <a href="{{ route('story') }}" class="inline-flex items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6230b3]">
+                        <span>Mulai Bercerita</span><span aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('kenali-perasaan') }}" class="inline-flex items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/80 px-5 py-3 text-xs font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white">Kenali Perasaan</a>
+                </div>
+                <p class="mt-5 flex max-w-md items-start gap-2 text-[10px] font-semibold leading-relaxed text-[#76678e] sm:text-xs">
+                    <span class="mt-px text-[#7a43c5]" aria-hidden="true">✦</span>
+                    <span>Ruang cerita yang nyaman dan privat. Kamu bisa mulai dari hal kecil yang sedang kamu rasakan.</span>
+                </p>
+            </div>
+            <div class="relative mx-auto flex w-full max-w-[620px] items-end justify-center lg:min-h-[350px]">
+                <div aria-hidden="true" class="absolute bottom-4 left-1/2 h-[75%] w-[82%] -translate-x-1/2 rounded-[48%_48%_22%_22%] bg-gradient-to-br from-[#d7c1ff] via-[#c9a8ff] to-[#a982ed]"></div>
+                <div aria-hidden="true" class="absolute right-[10%] top-[8%] h-16 w-16 rounded-full border-[10px] border-white/50"></div>
+                <span aria-hidden="true" class="absolute left-[10%] top-[22%] rotate-12 text-4xl text-[#8c57d5]">✦</span>
+                <span aria-hidden="true" class="absolute right-[7%] top-[45%] -rotate-12 text-3xl text-[#a2d84a]">♥</span>
+                <div class="relative overflow-hidden rounded-3xl">
+                    <img src="{{ asset('assets/pages/beranda/heading/heading 1.png') }}" alt="Ilustrasi siswa MTs Muhammadiyah 1 Samarinda di SAPA JIWA" class="mx-auto h-auto w-full max-w-[560px] object-contain drop-shadow-[0_20px_45px_rgba(65,35,108,.16)]" width="594" height="420" fetchpriority="high">
+                </div>
+            </div>
         </div>
-
-        <p class="mt-4 text-sm text-slate-500">
-            SAPA JIWA <strong>bukan layanan darurat</strong>. Jika kamu dalam bahaya, segera temui orang dewasa
-            tepercaya atau petugas sekolah.
-        </p>
+        <span aria-hidden="true" class="absolute -left-5 top-1/2 h-16 w-9 -translate-y-1/2 rounded-full bg-[#a66af0]/70"></span>
     </section>
 
-    <section aria-labelledby="alur" class="mt-8">
-        <h2 id="alur" class="text-lg font-bold tracking-tight text-slate-900">Bagaimana alurnya</h2>
-        <div class="mt-3 grid gap-4 md:grid-cols-3">
-            <article class="rounded-xl border border-slate-200 bg-white p-5">
-                <p class="text-xs font-semibold uppercase tracking-wide text-teal-600">1. Kenali</p>
-                <h3 class="mt-1 text-base font-semibold text-slate-900">Pahami perasaanmu</h3>
-                <p class="mt-2 text-sm text-slate-600">
-                    Tujuh kartu perasaan membantu kamu menamai apa yang sedang dirasakan.
-                </p>
-            </article>
-            <article class="rounded-xl border border-slate-200 bg-white p-5">
-                <p class="text-xs font-semibold uppercase tracking-wide text-teal-600">2. Cerita</p>
-                <h3 class="mt-1 text-base font-semibold text-slate-900">Tulis keluhan</h3>
-                <p class="mt-2 text-sm text-slate-600">
-                    Keluhan hanya bisa dibaca kamu dan Guru BK yang berwenang.
-                </p>
-            </article>
-            <article class="rounded-xl border border-slate-200 bg-white p-5">
-                <p class="text-xs font-semibold uppercase tracking-wide text-teal-600">3. Tindak lanjut</p>
-                <h3 class="mt-1 text-base font-semibold text-slate-900">Bercakap dengan Guru BK</h3>
-                <p class="mt-2 text-sm text-slate-600">
-                    Percakapan berlanjut di dalam aplikasi, dengan Guru BK yang kamu pilih.
-                </p>
-            </article>
+    <nav aria-label="Jelajahi SAPA JIWA" class="relative z-10 -mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:px-5">
+        <a href="{{ route('kenali-perasaan') }}" class="group flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5fb] bg-white px-4 py-4 shadow-[0_8px_24px_-18px_rgba(65,35,108,.45)] transition hover:-translate-y-1 hover:border-[#d5c0f4] hover:shadow-lg">
+            <img src="{{ asset('assets/pages/beranda/body/kenali_perasaan.png') }}" alt="Ikon menu Kenali Perasaan" class="h-11 w-auto shrink-0 object-contain" loading="lazy"><span class="min-w-0 flex-1"><strong class="block text-sm font-extrabold text-[#382653]">Kenali Perasaan</strong><small class="mt-1 block text-[10px] font-semibold text-[#8b7d9f]">Pahami apa yang kamu rasakan</small></span><span class="text-lg text-[#a48ac8] transition group-hover:translate-x-1">›</span>
+        </a>
+        <a href="{{ route('story') }}" class="group flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5fb] bg-white px-4 py-4 shadow-[0_8px_24px_-18px_rgba(65,35,108,.45)] transition hover:-translate-y-1 hover:border-[#c9e7b3] hover:shadow-lg">
+            <img src="{{ asset('assets/pages/beranda/body/ruang_cerita.png') }}" alt="Ikon menu Ruang Cerita" class="h-11 w-auto shrink-0 object-contain" loading="lazy"><span class="min-w-0 flex-1"><strong class="block text-sm font-extrabold text-[#382653]">Ruang Cerita</strong><small class="mt-1 block text-[10px] font-semibold text-[#8b7d9f]">Ceritakan apa yang terjadi</small></span><span class="text-lg text-[#a48ac8] transition group-hover:translate-x-1">›</span>
+        </a>
+        <a href="{{ route('messages') }}" class="group flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5fb] bg-white px-4 py-4 shadow-[0_8px_24px_-18px_rgba(65,35,108,.45)] transition hover:-translate-y-1 hover:border-[#f2d9a6] hover:shadow-lg">
+            <img src="{{ asset('assets/pages/beranda/body/pesan_untuk_jiwa.png') }}" alt="Ikon menu Pesan untuk Jiwa" class="h-11 w-auto shrink-0 object-contain" loading="lazy"><span class="min-w-0 flex-1"><strong class="block text-sm font-extrabold text-[#382653]">Pesan untuk Jiwa</strong><small class="mt-1 block text-[10px] font-semibold text-[#8b7d9f]">Temukan kata penyemangat</small></span><span class="text-lg text-[#a48ac8] transition group-hover:translate-x-1">›</span>
+        </a>
+        <a href="{{ route('bantuan') }}" class="group flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5fb] bg-white px-4 py-4 shadow-[0_8px_24px_-18px_rgba(65,35,108,.45)] transition hover:-translate-y-1 hover:border-[#c9e7b3] hover:shadow-lg">
+            <img src="{{ asset('assets/pages/beranda/body/butuh_bantuan.png') }}" alt="Ikon menu Butuh Bantuan" class="h-11 w-auto shrink-0 object-contain" loading="lazy"><span class="min-w-0 flex-1"><strong class="block text-sm font-extrabold text-[#382653]">Butuh Bantuan?</strong><small class="mt-1 block text-[10px] font-semibold text-[#8b7d9f]">Kamu tidak sendiri</small></span><span class="text-lg text-[#a48ac8] transition group-hover:translate-x-1">›</span>
+        </a>
+    </nav>
+
+    <section class="mt-10 grid gap-4 lg:grid-cols-[1.08fr_.92fr]" aria-label="Tentang dan dukungan SAPA JIWA">
+        <article class="relative isolate flex min-h-[220px] items-center overflow-hidden rounded-[1.8rem] bg-[#eee4ff] px-6 py-7 sm:px-9">
+            <div aria-hidden="true" class="absolute -right-4 -top-8 -z-10 h-48 w-48 rounded-full border-[18px] border-white/40"></div>
+            <div class="max-w-[65%]">
+                <p class="text-[10px] font-black uppercase tracking-[.16em] text-[#8053bd]">Ingat, ya</p>
+                <h2 class="mt-2 font-heading text-xl font-extrabold leading-tight text-[#3b285a] sm:text-2xl">Kamu tidak harus sempurna untuk menjadi berharga.</h2>
+                <p class="mt-2 text-xs font-semibold leading-relaxed text-[#74638c]">Satu langkah kecil untuk bercerita bisa menjadi awal yang baik.</p>
+                <a href="{{ route('messages') }}" class="mt-4 inline-flex rounded-full bg-[#382153] px-4 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-[#57347f]">Lihat Pesan Lainnya <span class="ml-2">→</span></a>
+            </div>
+            <img src="{{ asset('assets/pages/beranda/body/body bawah 1.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute -bottom-2 -right-3 w-40 object-contain mix-blend-multiply sm:w-48" loading="lazy">
+        </article>
+        <article class="relative isolate flex min-h-[220px] items-center overflow-hidden rounded-[1.8rem] bg-[#f4f0fb] px-6 py-7 sm:px-9">
+            <div class="relative z-10 max-w-[62%]">
+                <p class="text-[10px] font-black uppercase tracking-[.16em] text-[#8053bd]">Kenali ruangmu</p>
+                <h2 class="mt-2 font-heading text-xl font-extrabold leading-tight text-[#3b285a] sm:text-2xl">Tentang SAPA JIWA</h2>
+                <p class="mt-2 text-xs font-semibold leading-relaxed text-[#74638c]">Ruang aman untuk mengenali perasaan, bercerita, dan mendapatkan pendampingan dari Guru BK.</p>
+                <a href="{{ route('tentang') }}" class="mt-4 inline-flex rounded-full bg-[#6230b3] px-4 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-[#51239d]">Pelajari Lebih Lanjut <span class="ml-2">→</span></a>
+            </div>
+            <div aria-hidden="true" class="absolute -bottom-10 -right-6 -z-0 h-52 w-52 rounded-full bg-[#d9c7f5]"></div>
+            <img src="{{ asset('assets/pages/beranda/body/body bawah 2.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute -bottom-2 -right-4 w-40 object-contain mix-blend-multiply sm:w-48" loading="lazy">
+        </article>
+    </section>
+
+    <section class="mt-10 rounded-[1.7rem] border border-[#eee5fb] bg-white px-6 py-6 shadow-sm sm:px-8" aria-labelledby="langkah-judul">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div><p class="text-[10px] font-black uppercase tracking-[.16em] text-[#8a65bd]">Mulai dari sini</p><h2 id="langkah-judul" class="mt-1 font-heading text-xl font-extrabold text-[#382653]">Pelan-pelan, satu langkah dulu.</h2></div>
+            <a href="{{ route('tentang') }}" class="text-xs font-extrabold text-[#7138d3] hover:underline">Kenali SAPA JIWA →</a>
+        </div>
+        <div class="mt-5 grid gap-4 sm:grid-cols-3">
+            <div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eee5ff] text-xs font-black text-[#7138d3]">1</span><p class="text-xs leading-relaxed text-[#76698b]"><strong class="block text-[#382653]">Kenali perasaanmu</strong> Tidak perlu buru-buru memberi nama. Mulai dengan memahami apa yang kamu rasakan.</p></div>
+            <div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8f5df] text-xs font-black text-[#5b9839]">2</span><p class="text-xs leading-relaxed text-[#76698b]"><strong class="block text-[#382653]">Ceritakan dengan nyaman</strong> Sampaikan hal yang ingin kamu bagikan melalui Ruang Cerita.</p></div>
+            <div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff2d9] text-xs font-black text-[#c18425]">3</span><p class="text-xs leading-relaxed text-[#76698b]"><strong class="block text-[#382653]">Dapatkan pendampingan</strong> Guru BK dapat mendengarkan dan mendampingimu melalui percakapan.</p></div>
         </div>
     </section>
 
-    <section aria-labelledby="pratinjau" class="mt-8 grid gap-4 md:grid-cols-2">
-        <article class="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 id="pratinjau" class="text-base font-semibold text-slate-900">Pesan untuk Jiwa</h2>
-            <p class="mt-2 text-sm text-slate-600">
-                Pengingat singkat yang bisa kamu baca kapan saja, tanpa membuka data percakapan siapa pun.
+    <section aria-labelledby="bantuan-beranda" class="mt-6 overflow-hidden rounded-[1.7rem] bg-[#241334] px-6 py-7 text-white sm:px-9">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="max-w-xl">
+                <p class="text-[10px] font-black uppercase tracking-[.16em] text-[#c9f36b]">Kalau terasa berat</p>
+                <h2 id="bantuan-beranda" class="mt-2 font-heading text-xl font-extrabold leading-tight sm:text-2xl">Butuh bantuan sekarang?</h2>
+                <p class="mt-2 text-xs font-semibold leading-relaxed text-white/70">
+                    SAPA JIWA bukan layanan darurat dan tidak menjanjikan balasan seketika. Jika kamu dalam bahaya,
+                    segera temui orang dewasa tepercaya: orang tua/wali, guru, atau Guru BK di sekolah.
+                </p>
+            </div>
+            <a href="{{ route('bantuan') }}" class="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#c9f36b] px-5 py-3 text-[10px] font-extrabold text-[#241334] transition hover:bg-[#d7f88b]">
+                Buka halaman bantuan <span aria-hidden="true">→</span>
+            </a>
+        </div>
+
+        <div class="mt-5 grid gap-3 sm:grid-cols-3">
+            <p class="rounded-2xl bg-white/5 px-4 py-3 text-[11px] font-semibold leading-relaxed text-white/75 ring-1 ring-white/10">
+                <strong class="block text-white">Bicara dengan Guru BK</strong> Masuk aplikasi lalu buka menu Percakapan, atau datangi ruang BK pada jam sekolah.
             </p>
-            <a href="{{ route('messages') }}" class="mt-3 inline-block text-sm font-medium text-teal-700 hover:underline">Lihat pesan pengingat</a>
-        </article>
-        <article class="rounded-xl border border-amber-200 bg-amber-50 p-5">
-            <h2 class="text-base font-semibold text-amber-900">Butuh bantuan segera?</h2>
-            <p class="mt-2 text-sm text-amber-900">
-                Jangan menunggu balasan chat. Temui Guru BK atau orang dewasa tepercaya di sekolah pada jam sekolah.
+            <p class="rounded-2xl bg-white/5 px-4 py-3 text-[11px] font-semibold leading-relaxed text-white/75 ring-1 ring-white/10">
+                <strong class="block text-white">Kerahasiaan</strong> Keluhan dan percakapan hanya dapat dibaca olehmu dan Guru BK yang berwenang.
             </p>
-            <a href="{{ route('bantuan') }}" class="mt-3 inline-block text-sm font-semibold text-amber-900 underline">Buka halaman bantuan</a>
-        </article>
+            <p class="rounded-2xl bg-white/5 px-4 py-3 text-[11px] font-semibold leading-relaxed text-white/75 ring-1 ring-white/10">
+                <strong class="block text-white">Kontak resmi sekolah</strong> Informasi bantuan resmi sedang dikonfirmasi dengan pihak sekolah.
+            </p>
+        </div>
     </section>
 @endsection

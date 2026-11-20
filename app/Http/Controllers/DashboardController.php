@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\AuditLog;
 use App\Models\Complaint;
 use App\Models\Conversation;
 use App\Models\ConversationAssignment;
+use App\Models\Message;
+use App\Models\MotivationalMessage;
 use App\Models\Notification;
 use App\Models\SchoolClass;
 use App\Models\StudentRoster;
@@ -16,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * Dashboard per role. Belum ada fitur keluhan/chat; hanya ringkasan data.
+ * Dashboard per role: ringkasan data aktual dan pintasan ke fitur yang tersedia.
  */
 class DashboardController extends Controller
 {
@@ -29,10 +32,36 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        $conversation = Conversation::query()
+            ->where('student_user_id', $user->user_id)
+            ->first();
+
+        $activeAssignment = $conversation?->assignments()
+            ->whereNull('ended_at')
+            ->with('teacher')
+            ->first();
+
         return view('dashboard.student', [
             'roster' => $user->roster()->with('schoolClass')->first(),
             'complaintCount' => Complaint::where('student_user_id', $user->user_id)->count(),
-            'hasConversation' => Conversation::where('student_user_id', $user->user_id)->exists(),
+            'hasConversation' => $conversation !== null,
+            'activeAssignment' => $activeAssignment,
+            'chatUnreadCount' => $conversation === null ? 0 : Message::query()
+                ->where('conversation_id', $conversation->conversation_id)
+                ->where('sender_user_id', '!=', $user->user_id)
+                ->whereNull('read_at')
+                ->count(),
+            'latestAnnouncements' => Announcement::query()
+                ->whereNotNull('published_at')
+                ->where('published_at', '<=', now())
+                ->orderByDesc('published_at')
+                ->limit(3)
+                ->get(),
+            'latestMotivations' => MotivationalMessage::query()
+                ->with('author')
+                ->orderByDesc('created_at')
+                ->limit(3)
+                ->get(),
             'unreadNotifications' => Notification::where('user_id', $user->user_id)->whereNull('read_at')->count(),
         ]);
     }
@@ -56,17 +85,50 @@ class DashboardController extends Controller
             ->groupBy('feeling')
             ->pluck('total', 'feeling');
 
-        return view('dashboard.counselor', [
+        return view('guru-bk.dashboard', [
             'totalStudents' => StudentRoster::where('student_status', 'active')->count(),
             'totalComplaints' => Complaint::count(),
             'urgentComplaints' => Complaint::where('is_urgent', true)->count(),
             'unreadNotifications' => Notification::where('user_id', $user->user_id)->whereNull('read_at')->count(),
             'unreadMessages' => $assignmentIds->isEmpty()
                 ? 0
-                : \App\Models\Message::whereIn('assignment_id', $assignmentIds)
+                : Message::whereIn('assignment_id', $assignmentIds)
                     ->where('sender_user_id', '!=', $user->user_id)
                     ->whereNull('read_at')
                     ->count(),
+            'urgentUnreadMessages' => $assignmentIds->isEmpty()
+                ? 0
+                : Message::whereIn('assignment_id', $assignmentIds)
+                    ->where('sender_user_id', '!=', $user->user_id)
+                    ->whereNull('read_at')
+                    ->where('is_urgent', true)
+                    ->count(),
+            'recentConversations' => Conversation::query()
+                ->whereHas('assignments', fn ($query) => $query->where('teacher_user_id', $user->user_id))
+                ->with('student')
+                ->orderByDesc('updated_at')
+                ->limit(5)
+                ->get(),
+            'urgentComplaintList' => Complaint::query()
+                ->with(['student.roster.schoolClass'])
+                ->where('is_urgent', true)
+                ->orderByDesc('created_at')
+                ->limit(4)
+                ->get(),
+            'recentMotivations' => MotivationalMessage::query()
+                ->with('author')
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get(),
+            'unreadByConversation' => $assignmentIds->isEmpty()
+                ? collect()
+                : Message::query()
+                    ->whereIn('assignment_id', $assignmentIds)
+                    ->where('sender_user_id', '!=', $user->user_id)
+                    ->whereNull('read_at')
+                    ->selectRaw('conversation_id, count(*) as total')
+                    ->groupBy('conversation_id')
+                    ->pluck('total', 'conversation_id'),
             'activeAssignments' => ConversationAssignment::where('teacher_user_id', $user->user_id)
                 ->whereNull('ended_at')
                 ->count(),

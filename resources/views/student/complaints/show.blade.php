@@ -1,46 +1,74 @@
-@extends('layouts.app')
+@extends('layouts.dashboard')
 
 @section('title', 'Detail Keluhan — SAPA JIWA')
 
 @section('content')
-    <a href="{{ route('student.complaints.index') }}" class="text-sm font-medium text-teal-700 hover:underline">&larr; Kembali ke keluhan saya</a>
+<div class="mx-auto max-w-4xl space-y-6">
+
+    {{-- Tombol Kembali --}}
+    <div>
+        <a href="{{ route('student.complaints.index') }}" 
+           class="inline-flex items-center gap-2 text-sm font-bold text-purple-600 transition-colors hover:text-purple-800 dark:text-purple-400 dark:hover:text-purple-300">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>Kembali ke Keluhan Saya</span>
+        </a>
+    </div>
 
     @php
         $feeling = config('sapa.feelings')[$complaint->feeling] ?? ['label' => $complaint->feeling, 'emoji' => '•'];
-        $category = config('sapa.complaint_categories')[$complaint->category] ?? ['label' => $complaint->category, 'color' => '#64748B'];
+        $category = config('sapa.complaint_categories')[$complaint->category] ?? ['label' => $complaint->category, 'color' => '#8B5CF6'];
     @endphp
 
-    <article class="mt-4 rounded-xl border border-slate-200 bg-white p-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="rounded-full px-2.5 py-1 font-semibold ring-1"
-                  style="color: {{ $category['color'] }}; border-color: {{ $category['color'] }}; background-color: {{ $category['color'] }}14;">
+    <article class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-[#1C1C2A]">
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+            <span class="rounded-full px-3 py-1 font-bold ring-1"
+                  style="color: {{ $category['color'] }}; border-color: {{ $category['color'] }}; background-color: {{ $category['color'] }}18;">
                 {{ $category['label'] }}
             </span>
-            <span class="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600">
-                {{ $feeling['emoji'] }} {{ $feeling['label'] }}
+
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-3 py-1 font-semibold text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
+                <span>{{ $feeling['emoji'] }}</span>
+                <span>{{ $feeling['label'] }}</span>
             </span>
+
             @if ($complaint->is_urgent)
-                <span class="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 ring-1 ring-rose-200">Prioritas</span>
+                <span class="rounded-full bg-rose-50 px-3 py-1 font-bold text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-900/60">
+                    Prioritas
+                </span>
             @endif
+
             @if ($hiddenByMe)
-                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-500">Disembunyikan dari tampilan Anda</span>
+                <span class="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                    Disembunyikan dari tampilan Anda
+                </span>
             @endif
-            <span class="ml-auto text-slate-400">{{ $complaint->created_at?->format('d/m/Y H:i') }}</span>
+
+            <span class="ml-auto text-xs text-slate-400 dark:text-slate-500">
+                {{ $complaint->created_at?->format('d/m/Y H:i') }}
+            </span>
         </div>
 
-        <p class="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-800">{{ $complaint->content }}</p>
+        <div class="mt-6 rounded-2xl bg-[#FAF9FC] p-5 sm:p-6 dark:bg-[#161622]">
+            <p class="whitespace-pre-line text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100">
+                {{ $complaint->content }}
+            </p>
+        </div>
 
-        <div class="mt-6 border-t border-slate-100 pt-4">
+        <div class="mt-6 border-t border-slate-100 pt-6 dark:border-slate-800">
             <form method="POST" action="{{ route('student.complaints.toggle-visibility', $complaint) }}">
                 @csrf
                 <button type="submit"
-                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">
+                        class="inline-flex items-center justify-center rounded-2xl border border-purple-200 bg-white px-5 py-2.5 text-sm font-bold text-purple-700 shadow-2xs transition-all hover:bg-purple-50 hover:-translate-y-0.5 dark:border-purple-900/60 dark:bg-[#1C1C2A] dark:text-purple-300 dark:hover:bg-purple-950/40">
                     {{ $hiddenByMe ? 'Tampilkan kembali keluhan ini' : 'Sembunyikan dari tampilan saya' }}
                 </button>
             </form>
-            <p class="mt-2 text-xs text-slate-500">
-                Menyembunyikan hanya mengubah tampilan akun Anda. Guru BK yang berwenang tetap dapat melihatnya.
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                Menyembunyikan hanya mengubah tampilan di akun Anda. Guru BK yang berwenang tetap dapat membaca catatan keluhan ini.
             </p>
         </div>
     </article>
+
+</div>
 @endsection

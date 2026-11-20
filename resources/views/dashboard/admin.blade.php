@@ -95,7 +95,7 @@
                 </div>
                 <span class="flex items-center gap-1.5 text-xs font-semibold {{ $databaseConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
                     <span class="h-2 w-2 rounded-full {{ $databaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500' }}"></span>
-                    {{ $databaseConnected ? 'Sistem Berjalan' : 'Gangguan' }}
+                    {{ $databaseConnected ? 'Database Terhubung' : 'Database Gagal' }}
                 </span>
             </div>
             <div class="mt-3 space-y-1 text-xs">
@@ -109,7 +109,7 @@
                     <svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    <span>Layanan Aplikasi Aktif</span>
+                    <span>Status ini hanya memeriksa koneksi database, bukan seluruh layanan.</span>
                 </div>
             </div>
         </div>
@@ -221,7 +221,7 @@
                             <p class="font-heading text-lg font-bold text-[#7C3AED] dark:text-purple-300">
                                 {{ $usersByRole['student'] ?? 0 }}
                             </p>
-                            <p class="text-[10px] text-slate-400">Akun Aktif</p>
+                            <p class="text-[10px] text-slate-400">Total Akun</p>
                         </div>
                         <a href="{{ route('admin.rosters.index') }}"
                            class="w-full rounded-xl bg-[#7C3AED] py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#6D28D9]">
@@ -239,7 +239,7 @@
                             <p class="font-heading text-lg font-bold text-emerald-700 dark:text-emerald-300">
                                 {{ $usersByRole['counselor'] ?? 0 }}
                             </p>
-                            <p class="text-[10px] text-slate-400">Akun Aktif</p>
+                            <p class="text-[10px] text-slate-400">Total Akun</p>
                         </div>
                         <a href="{{ route('admin.users.index') }}"
                            class="w-full rounded-xl bg-emerald-600 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-700">

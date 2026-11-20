@@ -6,15 +6,24 @@
     <a href="{{ route('counselor.students.index') }}" class="text-sm font-medium text-teal-700 hover:underline">&larr; Kembali ke daftar siswa</a>
 
     <div class="mt-4 rounded-xl border border-slate-200 bg-white p-6">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ $roster->student_name }}</h1>
-        <p class="mt-1 text-sm text-slate-600">
-            NIS <span class="font-mono">{{ $roster->nis }}</span>
-            &middot; Kelas {{ $roster->schoolClass?->class_name ?? '—' }}
-            &middot; Status {{ $roster->student_status }}
-        </p>
-        <p class="mt-2 text-sm text-slate-500">
-            Akun SAPA JIWA: {{ $roster->user_id ? 'sudah terhubung' : 'belum terhubung' }}
-        </p>
+        <div class="flex flex-wrap items-center gap-4">
+            <div class="h-16 w-16 shrink-0 overflow-hidden rounded-full border-4 border-[#EDE5FA] bg-[#EDE5FA] shadow-sm">
+                <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
+                     alt="Foto profil {{ $roster->student_name }}"
+                     class="h-full w-full object-cover object-top">
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">{{ $roster->student_name }}</h1>
+                <p class="mt-1 text-sm text-slate-600">
+                    NIS <span class="font-mono">{{ $roster->nis }}</span>
+                    &middot; Kelas {{ $roster->schoolClass?->class_name ?? '—' }}
+                    &middot; Status {{ $roster->student_status }}
+                </p>
+                <p class="mt-2 text-sm text-slate-500">
+                    Akun SAPA JIWA: {{ $roster->user_id ? 'sudah terhubung' : 'belum terhubung' }}
+                </p>
+            </div>
+        </div>
     </div>
 
     <h2 class="mt-8 text-lg font-semibold text-slate-900">Riwayat kelas</h2>

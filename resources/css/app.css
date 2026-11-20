@@ -5,22 +5,26 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Cegah kedipan elemen Alpine sebelum inisialisasi selesai. */
-[x-cloak] {
-    display: none !important;
-}
+[x-cloak] { display: none !important; }
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-heading: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-    --color-primary: #7C3AED;
+    --font-sans: 'Plus Jakarta Sans', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Nunito', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #7138D3;
     --color-secondary: #A855F7;
     --color-lavender: #EDE5FA;
     --color-mint: #DDF3D2;
     --color-lime: #C5F36A;
-    --color-dark-bg: #11111B;
-    --color-dark-surface: #1C1C2A;
-    --color-light-bg: #F8F6FC;
+    --color-dark-bg: #171126;
+    --color-dark-surface: #251a38;
+    --color-light-bg: #FAF7FF;
     --color-light-surface: #FFFFFF;
 }
+
+html { scroll-padding-top: 1rem; }
+body { font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif; }
+
+/* Preflight Tailwind memberi `margin: 0` ke semua elemen (`*`), sehingga
+   `margin: auto` bawaan <dialog> hilang dan modal menempel ke kiri atas.
+   Kembalikan perilaku tengah untuk dialog modal. */
+dialog:modal { margin: auto; }

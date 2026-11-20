@@ -12,6 +12,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'SAPA JIWA')</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
     <script>
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
@@ -25,6 +27,12 @@
     @php
         $user = auth()->user();
         $unreadNotifications = $user ? $user->notifications()->whereNull('read_at')->count() : 0;
+
+        $guruAvatar = asset('assets/pages/profile/guru bk/gambar_guru.png');
+        $studentAvatar = asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
+        $topbarAvatar = $user?->isCounselor()
+            ? $guruAvatar
+            : ($user?->isStudent() ? $studentAvatar : null);
     @endphp
 
     @if ($user && $user->isSystemAdmin())
@@ -291,7 +299,7 @@
     @else
         {{-- Layout Pengguna Lain (Guru BK & Siswa) --}}
         <div class="min-h-screen flex flex-col justify-between">
-            <header class="border-b border-purple-100 bg-white/90 backdrop-blur-md dark:border-[#27273A] dark:bg-[#11111B]/90 transition-colors">
+            <header class="relative border-b border-purple-100 bg-white/90 backdrop-blur-md dark:border-[#27273A] dark:bg-[#11111B]/90 transition-colors">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
                         <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7C3AED] text-white font-bold shadow">
@@ -307,7 +315,7 @@
                         </div>
                     </a>
 
-                    <nav class="flex flex-wrap items-center gap-3 text-sm">
+                    <nav class="hidden flex-wrap items-center gap-3 text-sm md:flex">
                         @if ($user?->isCounselor())
                             <a href="{{ route('counselor.dashboard') }}" class="font-medium text-slate-700 hover:text-[#7C3AED] dark:text-slate-200">Dashboard</a>
                             <a href="{{ route('counselor.complaints.index') }}" class="font-medium text-slate-700 hover:text-[#7C3AED] dark:text-slate-200">Keluhan</a>
@@ -354,6 +362,113 @@
                             </button>
                         </form>
                     </nav>
+
+                    {{-- Aksi ringkas: percakapan, notifikasi, tema, profil, menu mobile --}}
+                    <div class="flex items-center gap-1.5">
+                        <a href="{{ $user?->isCounselor() ? route('counselor.conversations.index') : route('student.conversation.show') }}"
+                           class="rounded-full p-2 text-slate-600 transition hover:bg-purple-50 hover:text-[#7C3AED] dark:text-slate-300 dark:hover:bg-[#1C1C2A]"
+                           title="Percakapan" aria-label="Percakapan">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h8M8 14h5m-9 6l3.5-2.6a9 9 0 111.8 1.2L4 20z"/>
+                            </svg>
+                        </a>
+
+                        <a href="{{ route('notifications.index') }}"
+                           class="relative rounded-full p-2 text-slate-600 transition hover:bg-purple-50 hover:text-[#7C3AED] dark:text-slate-300 dark:hover:bg-[#1C1C2A]"
+                           title="Notifikasi" aria-label="Notifikasi">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            @if ($unreadNotifications > 0)
+                                <span class="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white ring-2 ring-white dark:ring-[#11111B]">
+                                    {{ $unreadNotifications > 9 ? '9+' : $unreadNotifications }}
+                                </span>
+                            @endif
+                        </a>
+
+                        <button @click="darkMode = !darkMode" type="button"
+                                class="flex h-8 w-14 items-center rounded-full border border-slate-300 bg-slate-200 p-1 dark:border-[#2D2D3F] dark:bg-[#1C1C2A]"
+                                :title="darkMode ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'"
+                                :aria-label="darkMode ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'">
+                            <div class="flex h-6 w-6 items-center justify-center rounded-full bg-white text-amber-500 shadow transition-transform dark:translate-x-6 dark:bg-[#7C3AED] dark:text-white">
+                                <svg x-show="!darkMode" class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                </svg>
+                                <svg x-show="darkMode" x-cloak class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                                </svg>
+                            </div>
+                        </button>
+
+                        <a href="{{ route('profile.show') }}"
+                           class="flex items-center gap-2 rounded-full border border-purple-200 p-0.5 transition hover:ring-2 hover:ring-[#7C3AED] dark:border-purple-800"
+                           title="Profil" aria-label="Profil">
+                            @if ($topbarAvatar)
+                                <span class="h-8 w-8 overflow-hidden rounded-full border border-[#EDE5FA] bg-[#EDE5FA] dark:border-purple-900/60 dark:bg-purple-950/70">
+                                    <img src="{{ $topbarAvatar }}"
+                                         alt="Foto profil {{ $user?->name ?? 'pengguna' }}"
+                                         class="h-full w-full object-cover object-top">
+                                </span>
+                            @else
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-[#7C3AED] to-[#A855F7] text-xs font-bold text-white">
+                                    {{ strtoupper(substr($user?->name ?? 'S', 0, 1)) }}
+                                </span>
+                            @endif
+                        </a>
+
+                        <button @click="sidebarOpen = true" type="button"
+                                class="rounded-full p-2 text-slate-600 transition hover:bg-purple-50 hover:text-[#7C3AED] dark:text-slate-300 dark:hover:bg-[#1C1C2A] md:hidden"
+                                aria-label="Buka menu navigasi">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Menu navigasi mobile --}}
+                <div x-show="sidebarOpen" x-cloak class="md:hidden">
+                    <div class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs" @click="sidebarOpen = false"></div>
+                    <div class="absolute inset-x-0 z-50 border-b border-purple-100 bg-white px-4 pb-5 pt-3 shadow-lg dark:border-[#27273A] dark:bg-[#1C1C2A]">
+                        <div class="flex items-center justify-between">
+                            <p class="font-heading text-sm font-bold text-slate-900 dark:text-white">Menu</p>
+                            <button @click="sidebarOpen = false" type="button"
+                                    class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-[#27273A]"
+                                    aria-label="Tutup menu">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <nav class="mt-3 grid gap-1 text-sm">
+                            @if ($user?->isCounselor())
+                                <a href="{{ route('counselor.dashboard') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Dashboard</a>
+                                <a href="{{ route('counselor.conversations.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Percakapan</a>
+                                <a href="{{ route('counselor.complaints.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Keluhan</a>
+                                <a href="{{ route('counselor.students.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Siswa</a>
+                                <a href="{{ route('counselor.announcements.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Pengumuman</a>
+                                <a href="{{ route('counselor.motivations.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Motivasi</a>
+                                <a href="{{ route('counselor.activation-codes.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Kode aktivasi</a>
+                                <a href="{{ route('counselor.reports.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Laporan</a>
+                            @else
+                                <a href="{{ route('student.dashboard') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Dashboard</a>
+                                <a href="{{ route('student.conversation.show') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Ruang chat</a>
+                                <a href="{{ route('student.complaints.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Keluhan saya</a>
+                                <a href="{{ route('student.announcements.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Pengumuman</a>
+                                <a href="{{ route('student.motivations.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Motivasi</a>
+                            @endif
+                            <a href="{{ route('notifications.index') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Notifikasi{{ $unreadNotifications > 0 ? ' ('.$unreadNotifications.')' : '' }}</a>
+                            <a href="{{ route('profile.show') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Profil</a>
+                            <a href="{{ route('help') }}" class="rounded-xl px-3 py-2 font-medium text-slate-700 hover:bg-purple-50 dark:text-slate-200 dark:hover:bg-[#27273A]">Bantuan</a>
+                            <form method="POST" action="{{ route('logout') }}" class="pt-2">
+                                @csrf
+                                <button type="submit" class="w-full rounded-xl border border-purple-200 px-3 py-2 font-medium text-slate-700 dark:border-purple-800 dark:text-slate-300">
+                                    Keluar
+                                </button>
+                            </form>
+                        </nav>
+                    </div>
                 </div>
             </header>
 

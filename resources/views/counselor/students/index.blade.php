@@ -29,7 +29,16 @@
                 @forelse ($rosters as $roster)
                     <tr>
                         <td class="px-4 py-3 font-mono text-xs text-slate-600">{{ $roster->nis }}</td>
-                        <td class="px-4 py-3 font-medium text-slate-900">{{ $roster->student_name }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#EDE5FA] shadow-sm dark:border-[#1C1C2A] dark:bg-purple-950/60">
+                                    <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
+                                         alt="Foto profil {{ $roster->student_name }}"
+                                         class="h-full w-full object-cover object-top">
+                                </div>
+                                <span class="font-medium text-slate-900">{{ $roster->student_name }}</span>
+                            </div>
+                        </td>
                         <td class="px-4 py-3 text-slate-600">{{ $roster->schoolClass?->class_name ?? '—' }}</td>
                         <td class="px-4 py-3 text-slate-600">{{ $roster->student_status }}</td>
                         <td class="px-4 py-3 text-right">

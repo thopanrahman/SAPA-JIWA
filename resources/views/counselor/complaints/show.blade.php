@@ -37,11 +37,18 @@
         <aside class="space-y-4">
             <div class="rounded-xl border border-slate-200 bg-white p-5">
                 <h2 class="text-sm font-semibold text-slate-900">Siswa</h2>
-                <p class="mt-2 text-sm font-medium text-slate-800">{{ $complaint->student?->name ?? '—' }}</p>
-                <p class="mt-1 text-sm text-slate-600">
-                    Kelas {{ $roster?->schoolClass?->class_name ?? '—' }}
-                </p>
-                <p class="mt-1 text-sm text-slate-600">NIS {{ $roster?->nis ?? '—' }}</p>
+                <div class="mt-3 flex items-center gap-3">
+                    <div class="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#EDE5FA] shadow-sm">
+                        <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
+                             alt="Foto profil {{ $complaint->student?->name ?? 'Siswa' }}"
+                             class="h-full w-full object-cover object-top">
+                    </div>
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-semibold text-slate-800">{{ $complaint->student?->name ?? '—' }}</p>
+                        <p class="text-xs text-slate-500">Kelas {{ $roster?->schoolClass?->class_name ?? '—' }}</p>
+                    </div>
+                </div>
+                <p class="mt-3 text-sm text-slate-600">NIS {{ $roster?->nis ?? '—' }}</p>
                 <p class="mt-3 text-xs text-slate-500">Total keluhan siswa ini: {{ $studentComplaintCount }}</p>
 
                 @if ($roster)

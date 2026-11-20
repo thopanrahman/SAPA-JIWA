@@ -21,7 +21,7 @@ class PublicPagesTest extends TestCase
     private function publicPages(): array
     {
         return [
-            ['home', 'Ruang aman untuk menceritakan perasaan.'],
+            ['home', 'Setiap perasaanmu'],
             ['kenali-perasaan', 'Kenali Perasaan'],
             ['story', 'Ruang Cerita'],
             ['messages', 'Pesan untuk Jiwa'],
@@ -38,6 +38,19 @@ class PublicPagesTest extends TestCase
                 ->assertSee($text)
                 ->assertSee('SAPA JIWA');
         }
+    }
+
+    public function test_beranda_memuat_elemen_bantuan_tanpa_kontak_palsu(): void
+    {
+        $response = $this->get(route('home'))->assertOk();
+
+        $response->assertSee('bukan layanan darurat');
+        $response->assertSee('orang dewasa tepercaya');
+        $response->assertSee('Informasi bantuan resmi sedang dikonfirmasi dengan pihak sekolah.');
+        $response->assertSee(route('bantuan'), false);
+        $response->assertDontSee('mailto:', false);
+        $response->assertDontSee('tel:', false);
+        $response->assertDontSee('0812');
     }
 
     public function test_halaman_publik_tidak_memuat_kontak_belum_terverifikasi(): void

@@ -50,13 +50,11 @@ class ConversationController extends Controller
             ->with('teacher')
             ->first();
 
-        $counselors = $activeAssignment === null
-            ? User::query()
-                ->where('role', User::ROLE_COUNSELOR)
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get()
-            : collect();
+        $counselors = User::query()
+            ->where('role', User::ROLE_COUNSELOR)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
 
         $hiddenMessageIds = MessageVisibility::query()
             ->where('user_id', $user->user_id)
