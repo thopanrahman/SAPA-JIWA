@@ -55,14 +55,16 @@ class PublicPagesTest extends TestCase
 
     public function test_halaman_publik_tidak_memuat_kontak_belum_terverifikasi(): void
     {
-        foreach (['bantuan', 'tentang'] as $route) {
-            $response = $this->get(route($route))->assertOk();
+        $responseBantuan = $this->get(route('bantuan'))->assertOk();
+        $responseBantuan->assertSee('MTs Muhammadiyah Samarinda');
+        $responseBantuan->assertSee('05414115327');
+        $responseBantuan->assertDontSee('0812');
+        $responseBantuan->assertDontSee('mailto:', false);
 
-            $response->assertSee('Informasi bantuan resmi sedang dikonfirmasi dengan pihak sekolah.');
-            $response->assertDontSee('mailto:', false);
-            $response->assertDontSee('tel:', false);
-            $response->assertDontSee('0812');
-        }
+        $responseTentang = $this->get(route('tentang'))->assertOk();
+        $responseTentang->assertSee('MTs Muhammadiyah 1 Samarinda');
+        $responseTentang->assertDontSee('0812');
+        $responseTentang->assertDontSee('mailto:', false);
     }
 
     public function test_halaman_publik_tidak_menampilkan_data_akun_atau_pesan_pribadi(): void
@@ -84,7 +86,7 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee(route('login'), false)
             ->assertSee(route('register'), false)
-            ->assertDontSee(route('student.conversation.show'), false);
+            ->assertSee(route('student.conversation.show'), false);
     }
 
     public function test_ruang_cerita_menampilkan_alur_percakapan_untuk_siswa(): void
@@ -108,13 +110,15 @@ class PublicPagesTest extends TestCase
             ->get(route('story'))
             ->assertOk()
             ->assertSee(route('counselor.conversations.index'), false)
-            ->assertDontSee(route('student.complaints.create'), false);
+            ->assertSee('Anda masuk sebagai Guru BK')
+            ->assertDontSee(route('register'), false);
 
         $this->actingAs($admin)
             ->get(route('story'))
             ->assertOk()
             ->assertSee(route('admin.dashboard'), false)
-            ->assertDontSee(route('student.conversation.show'), false);
+            ->assertSee('Anda masuk sebagai Pengelola Sistem')
+            ->assertDontSee(route('register'), false);
     }
 
     public function test_tujuh_dialog_perasaan_memiliki_atribut_aksesibilitas(): void

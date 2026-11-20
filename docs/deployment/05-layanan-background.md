@@ -83,7 +83,7 @@ Tabel `jobs`, `job_batches`, dan `failed_jobs` sudah ada karena migration framew
 | Dipakai untuk | Lupa password, verifikasi email, verifikasi perubahan email |
 | Tanpa SMTP | Email tertulis ke log, bukan terkirim; pengguna tidak menerima tautan |
 | Konfigurasi produksi | `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME=tls`, `MAIL_FROM_ADDRESS` |
-| Catatan drift | `deploy/env.production.example` masih memakai `MAIL_ENCRYPTION=tls`; `config/mail.php` membaca `MAIL_SCHEME` |
+| Catatan drift | Sudah diperbaiki: `deploy/env.production.example` memakai `MAIL_SCHEME=tls`, sesuai `config/mail.php` |
 | Status | NOT VERIFIED — belum ada akun SMTP |
 
 Dampak bila email tidak aktif: siswa dan Guru BK yang lupa password harus dibantu Pengelola, dan perubahan email tidak dapat diverifikasi. Ini harus dicatat pada panduan pengguna, bukan dianggap kerusakan.

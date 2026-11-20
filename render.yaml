@@ -1,0 +1,155 @@
+# Blueprint demo publik SAPA JIWA untuk Render.
+#
+# Ini BUKAN konfigurasi produksi sekolah. Baca docs/deployment/10-render-demo.md
+# sebelum menekan Deploy. Data yang diisi adalah data sintetis DemoDataSeeder.
+#
+# Satu web service Docker menjalankan Nginx + PHP-FPM + Reverb + scheduler.
+# PostgreSQL memakai layanan Render Postgres terpisah.
+
+databases:
+  - name: sapa-jiwa-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
+    databaseName: sapa_jiwa
+    user: sapa_jiwa_app
+
+services:
+  - type: web
+    name: sapa-jiwa-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    autoDeployTrigger: commit
+
+    # Free plan tidak mendukung persistent disk. Lampiran dan backup lokal
+    # hilang setiap restart/redeploy. Untuk demo ini diterima; lihat dokumen.
+    envVars:
+      - key: APP_NAME
+        value: "SAPA JIWA"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+
+      # Isi dengan output `php artisan key:generate --show`.
+      # Jangan memakai generateValue karena Laravel membutuhkan prefix base64:.
+      - key: APP_KEY
+        sync: false
+
+      # APP_URL tidak diisi di sini. Entrypoint memakai RENDER_EXTERNAL_URL
+      # otomatis. Isi manual hanya bila memakai custom domain.
+      - key: APP_LOCALE
+        value: id
+      - key: APP_FALLBACK_LOCALE
+        value: en
+      - key: APP_FAKER_LOCALE
+        value: id_ID
+
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: sapa-jiwa-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: sapa-jiwa-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: sapa-jiwa-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: sapa-jiwa-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: sapa-jiwa-db
+          property: password
+      - key: DB_TIMEZONE
+        value: UTC
+
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: "30"
+      - key: SESSION_ENCRYPT
+        value: "true"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: SESSION_SAME_SITE
+        value: lax
+
+      # Render mengakhiri TLS di edge proxy. Tanpa ini cookie Secure tidak
+      # terkirim dan login dapat berputar-putar.
+      - key: TRUSTED_PROXIES
+        value: "*"
+
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: local
+
+      - key: BROADCAST_CONNECTION
+        value: reverb
+      # ID dan key Reverb ikut muncul pada path URL WebSocket/API, sehingga
+      # memakai nilai tetap yang aman untuk URL. Jangan memakai generateValue
+      # untuk keduanya karena Render menghasilkan base64 yang dapat memuat "/".
+      # REVERB_APP_KEY bersifat publik (ikut dibundel ke JavaScript); nilainya
+      # dioper sebagai build argument oleh Render saat image dibangun.
+      - key: REVERB_APP_ID
+        value: "100001"
+      - key: REVERB_APP_KEY
+        value: sapa-jiwa-demo-public-key
+      # Secret hanya dipakai untuk tanda tangan server-ke-server dan tidak
+      # pernah menjadi build argument.
+      - key: REVERB_APP_SECRET
+        generateValue: true
+      - key: REVERB_HOST
+        value: 127.0.0.1
+      - key: REVERB_PORT
+        value: "8080"
+      - key: REVERB_SCHEME
+        value: http
+      - key: REVERB_SERVER_HOST
+        value: 127.0.0.1
+      - key: REVERB_SERVER_PORT
+        value: "8080"
+
+      - key: SAPA_PRIVACY_VERSION
+        value: "1.0"
+      - key: SAPA_DEMO_SEED
+        value: "true"
+      # Password khusus Pengelola Sistem (admin) agar pengunjung demo publik tidak
+      # dapat mengakses akun pengelola. Render menghasilkan nilai acak aman;
+      # pemilik dapat melihat nilainya di dashboard Render (Environment tab).
+      - key: SAPA_DEMO_ADMIN_PASSWORD
+        generateValue: true
+
+      # Free plan memblokir port SMTP 25/465/587. Email verifikasi/reset hanya
+      # masuk log container. Akun demo sudah terverifikasi sejak seeder.
+      - key: MAIL_MAILER
+        value: log
+      - key: MAIL_FROM_ADDRESS
+        value: "no-reply@sapa-jiwa.test"
+      - key: MAIL_FROM_NAME
+        value: "SAPA JIWA"
+
+      - key: PG_DUMP_PATH
+        value: pg_dump
+      - key: PG_RESTORE_PATH
+        value: pg_restore
+      - key: SAPA_BACKUP_DIR
+        value: backups

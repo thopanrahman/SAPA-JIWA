@@ -255,8 +255,9 @@ Artefak siap pakai ada di `deploy/`:
 - `deploy/nginx/sapa-jiwa.conf` — Nginx + proxy WebSocket.
 - `deploy/systemd/` — Reverb, queue worker, scheduler (timer).
 - `deploy/env.production.example` — contoh `.env` produksi.
+- `Dockerfile`, `.dockerignore`, `render.yaml`, `deploy/render/` — demo publik di Render free tier (data sintetis; bukan produksi).
 
-**Status: belum dieksekusi.** Server/VPS, domain, akun email, dan persetujuan sekolah belum tersedia. Runbook lengkap (instalasi, HTTPS/WSS, backup off-site, monitoring, UAT, serah terima, rollback) ada di [`docs/deployment.md`](docs/deployment.md).
+**Status produksi: belum dieksekusi.** Server/VPS, domain, akun email, dan persetujuan sekolah belum tersedia. Runbook lengkap (instalasi, HTTPS/WSS, backup off-site, monitoring, UAT, serah terima, rollback) ada di [`docs/deployment.md`](docs/deployment.md). Panduan demo Render ada di [`docs/deployment/10-render-demo.md`](docs/deployment/10-render-demo.md); demo tersebut tidak mengubah status kelayakan produksi.
 
 ## Menjalankan pengujian
 

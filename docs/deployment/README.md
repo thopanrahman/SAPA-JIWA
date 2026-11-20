@@ -26,8 +26,11 @@ Dokumentasi pada folder ini adalah hasil audit kesiapan rilis (Tahap 7). Semua i
 | 07 | `07-rencana-deployment-rollback.md` | Rencana deployment berurutan dan rencana rollback |
 | 08 | `08-smoke-test.md` | Checklist smoke test pasca-deploy |
 | 09 | `09-laporan-kesiapan.md` | Status READY/BLOCKED/NOT VERIFIED/NOT APPLICABLE dan rekomendasi |
+| 10 | `10-render-demo.md` | Panduan **demo publik** di Render free tier: Docker, Postgres, Reverb same-origin, batas free tier, smoke test |
 
 Berkas pendukung yang sudah ada di repository, tetap dipakai: `deploy/env.production.example`, `deploy/nginx/sapa-jiwa.conf`, `deploy/systemd/*`, `docs/backup.md`, `docs/security-report.md`, `docs/uat/`.
+
+Berkas khusus demo Render: `Dockerfile`, `.dockerignore`, `render.yaml`, dan `deploy/render/`. Demo Render **tidak** mengubah status produksi pada `09-laporan-kesiapan.md`.
 
 ## Aturan yang dipakai
 

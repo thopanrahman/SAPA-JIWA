@@ -122,4 +122,11 @@ return [
     'retention' => [
         'years_after_graduation' => 1,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Password admin data demo (opsional)
+    |--------------------------------------------------------------------------
+    */
+    'demo_admin_password' => env('SAPA_DEMO_ADMIN_PASSWORD'),
 ];

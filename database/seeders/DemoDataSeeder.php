@@ -24,8 +24,10 @@ use App\Models\StudentRoster;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Data sintetis untuk pengembangan dan pengujian.
@@ -45,9 +47,20 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
-        $now = Carbon::now();
+        DB::transaction(function (): void {
+            $now = Carbon::now();
 
-        $admin = $this->createUser('Pengelola Sistem (Contoh)', 'admin@sapa-jiwa.test', User::ROLE_SYSTEM_ADMIN);
+            $adminPassword = config('sapa.demo_admin_password') ?: env('SAPA_DEMO_ADMIN_PASSWORD');
+            if (empty($adminPassword) && app()->isProduction()) {
+                $adminPassword = Str::random(32);
+            }
+
+        $admin = $this->createUser(
+                'Pengelola Sistem (Contoh)',
+                'admin@sapa-jiwa.test',
+                User::ROLE_SYSTEM_ADMIN,
+                $adminPassword ?: self::DEMO_PASSWORD
+            );
         $counselorOne = $this->createUser('Guru BK Contoh Satu', 'bk.satu@sapa-jiwa.test', User::ROLE_COUNSELOR);
         $counselorTwo = $this->createUser('Guru BK Contoh Dua', 'bk.dua@sapa-jiwa.test', User::ROLE_COUNSELOR);
 
@@ -83,14 +96,15 @@ class DemoDataSeeder extends Seeder
             count($conversations),
             count($assignments),
         ));
+        });
     }
 
-    private function createUser(string $name, string $email, string $role): User
+    private function createUser(string $name, string $email, string $role, ?string $password = null): User
     {
         return User::create([
             'name' => $name,
             'email' => $email,
-            'password' => Hash::make(self::DEMO_PASSWORD),
+            'password' => Hash::make($password ?? self::DEMO_PASSWORD),
             'role' => $role,
             'email_verified_at' => now(),
             'must_change_password' => false,
