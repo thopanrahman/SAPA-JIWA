@@ -1,26 +1,7 @@
 @extends('public.layout')
 
 @section('title', 'Ruang Cerita - SAPA JIWA')
-@section('description', 'Ruang Cerita menghubungkan siswa dengan Guru BK melalui keluhan dan percakapan pribadi di SAPA JIWA.')
-
-@push('head')
-<style>
-    .cerita-card-pastel {
-        background-color: #ede8f8;
-        border-color: #dcd1f3;
-    }
-    .cerita-card-pastel:hover {
-        border-color: #cfbff0;
-    }
-    .dark .cerita-card-pastel {
-        background-color: #1a1429 !important;
-        border-color: rgba(147, 51, 234, 0.3) !important;
-    }
-    .dark .cerita-card-pastel:hover {
-        border-color: rgba(168, 85, 247, 0.5) !important;
-    }
-</style>
-@endpush
+@section('description', 'Ruang Cerita membantumu menuliskan keluhan dan melanjutkan percakapan pribadi di SAPA JIWA.')
 
 @php
     $alasan = [
@@ -31,7 +12,7 @@
         ],
         [
             'judul' => 'Tidak Harus Sendirian',
-            'isi' => 'Ada Guru BK yang siap mendengarkan dan mendampingimu.',
+            'isi' => 'Ada ruang tenang untuk menuangkan cerita sesuai kenyamananmu.',
             'gambar' => 'assets/pages/ruang-cerita/body/body_bawah_2.png',
         ],
         [
@@ -44,7 +25,7 @@
     $langkah = [
         [
             'judul' => 'Masuk ke akunmu',
-            'isi' => 'Gunakan akun siswa yang diberikan sekolah. Belum punya? Daftar dengan NIS dan kode aktivasi kelas dari Guru BK.',
+            'isi' => 'Gunakan akun SAPA JIWA milikmu. Belum punya? Daftar dengan nama lengkap, email, dan peran akun.',
             'gambar' => 'assets/pages/ruang-cerita/body/cara/cara 1.png',
         ],
         [
@@ -54,7 +35,7 @@
         ],
         [
             'judul' => 'Lanjutkan percakapan',
-            'isi' => 'Setelah terkirim, percakapan tersimpan dan bisa kamu lanjutkan bersama Guru BK yang berwenang.',
+            'isi' => 'Setelah terkirim, ceritamu tersimpan dan bisa kamu lanjutkan kapan saja di ruang percakapan pribadi.',
             'gambar' => 'assets/pages/ruang-cerita/body/cara/cara 3.png',
         ],
     ];
@@ -67,7 +48,7 @@
         <div class="relative z-10 grid items-center gap-6 lg:grid-cols-[1.05fr_.95fr]">
             <div class="max-w-[600px]">
                 <p class="inline-flex -rotate-2 items-center gap-2 rounded-full bg-[#c9f36b] px-4 py-2 text-[10px] font-black uppercase tracking-[.13em] text-[#33244b] shadow-sm sm:text-xs">
-                    <span class="h-2 w-2 rounded-full bg-[#6a3db2]"></span> Ruang pribadi siswa &amp; Guru BK
+                    <span class="h-2 w-2 rounded-full bg-[#6a3db2]"></span> Ruang pribadi untukmu
                 </p>
                 <h1 id="hero-judul" class="mt-5 max-w-[620px] font-heading text-[2.3rem] font-extrabold leading-[1] tracking-[-.05em] text-[#38215f] sm:text-5xl lg:text-[3.6rem]">
                     Ruang Cerita, Tempat Aman <span class="text-[#7a43c5]">untuk Didengar.</span>
@@ -76,14 +57,20 @@
                     Kadang, bercerita adalah langkah pertama untuk merasa lebih lega. Kamu tidak harus menyimpan semuanya sendirian.
                 </p>
                 <div class="mt-7 flex flex-wrap items-center gap-3">
-                    <a href="{{ route('student.complaints.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d]">
-                        <span>Mulai Bercerita</span><span aria-hidden="true">→</span>
-                    </a>
+                    @auth
+                        <a href="{{ route('student.complaints.create') }}" class="inline-flex items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d]">
+                            <span>Mulai Bercerita</span><span aria-hidden="true">→</span>
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="inline-flex items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d]">
+                            <span>Masuk untuk Mulai</span><span aria-hidden="true">→</span>
+                        </a>
+                    @endauth
                     <a href="#cara-menggunakan" class="inline-flex items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/80 px-5 py-3 text-xs font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white">Pelajari Caranya</a>
                 </div>
                 <p class="mt-5 flex max-w-md items-start gap-2 text-[10px] font-semibold leading-relaxed text-[#76678e] sm:text-xs">
                     <span class="mt-px text-[#7a43c5]" aria-hidden="true">✦</span>
-                    <span>Percakapan bersifat pribadi dan hanya bisa dibaca olehmu serta Guru BK yang berwenang.</span>
+                    <span>Cerita dan percakapan bersifat pribadi dan hanya bisa dibaca olehmu.</span>
                 </p>
             </div>
             <div class="relative mx-auto flex w-full max-w-[560px] items-center justify-center">
@@ -151,32 +138,28 @@
                 Sederhana dan akrab seperti aplikasi pesan biasa, supaya kamu bisa menulis dengan tenang tanpa rasa canggung.
             </p>
             <ul class="mt-4 space-y-2 text-xs font-semibold leading-relaxed text-[#76698b]">
-                <li class="flex gap-2"><span class="text-[#7a43c5]" aria-hidden="true">✓</span> Identitas Guru BK jelas, kamu tahu dengan siapa kamu berbicara.</li>
+                <li class="flex gap-2"><span class="text-[#7a43c5]" aria-hidden="true">✓</span> Ruang percakapan sederhana yang nyaman dipakai kapan saja.</li>
                 <li class="flex gap-2"><span class="text-[#7a43c5]" aria-hidden="true">✓</span> Tulis sesuai kecepatanmu, mulai dari hal paling ringan.</li>
-                <li class="flex gap-2"><span class="text-[#7a43c5]" aria-hidden="true">✓</span> Balasan tidak seketika; Guru BK membalas pada jam sekolah.</li>
+                <li class="flex gap-2"><span class="text-[#7a43c5]" aria-hidden="true">✓</span> Ceritamu tersimpan agar bisa kamu baca dan lanjutkan kembali.</li>
             </ul>
         </div>
 
         <div aria-hidden="true" class="overflow-hidden rounded-[1.6rem] border border-[#eee5fb] bg-white shadow-[0_18px_50px_-32px_rgba(65,35,108,.6)]">
             <div class="flex items-center gap-3 border-b border-[#f1eafc] bg-[#faf6ff] px-4 py-3">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#6230b3] text-[10px] font-black text-white">BK</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#6230b3] text-[10px] font-black text-white">RC</span>
                 <span class="min-w-0">
-                    <strong class="block text-xs font-extrabold text-[#382653]">Guru BK — MTs Muhammadiyah 1</strong>
-                    <small class="block text-[10px] font-semibold text-[#8b7d9f]">Ruang konseling pribadi · balasan di jam sekolah</small>
+                    <strong class="block text-xs font-extrabold text-[#382653]">Ruang Cerita — SAPA JIWA</strong>
+                    <small class="block text-[10px] font-semibold text-[#8b7d9f]">Ruang pribadi · bisa dibuka kapan saja</small>
                 </span>
             </div>
             <div class="space-y-3 bg-[#faf8ff] px-4 py-4">
-                <p class="mx-auto w-fit rounded-full bg-[#eee5ff] px-3 py-1 text-[10px] font-bold text-[#7540c2]">Hanya kamu dan Guru BK yang bisa melihat</p>
-                <div class="flex items-end gap-2">
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6230b3] text-[9px] font-black text-white">BK</span>
-                    <p class="max-w-[80%] rounded-2xl rounded-bl-sm border border-[#eee5fb] bg-white px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-[#514568]">Selamat datang di Ruang Cerita. Apa yang sedang kamu rasakan hari ini? Ceritakan pelan-pelan saja.</p>
-                </div>
+                <p class="mx-auto w-fit rounded-full bg-[#eee5ff] px-3 py-1 text-[10px] font-bold text-[#7540c2]">Hanya kamu yang bisa melihat isi ruang ini</p>
                 <div class="flex justify-end">
                     <p class="max-w-[80%] rounded-2xl rounded-br-sm bg-[#6230b3] px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-white">Akhir-akhir ini aku susah fokus belajar dan bingung mau cerita ke siapa.</p>
                 </div>
                 <div class="flex items-end gap-2">
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6230b3] text-[9px] font-black text-white">BK</span>
-                    <p class="max-w-[80%] rounded-2xl rounded-bl-sm border border-[#eee5fb] bg-white px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-[#514568]">Terima kasih sudah berani bercerita. Perasaan itu wajar. Yuk kita bahas bersama.</p>
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#6230b3] text-[9px] font-black text-white">RC</span>
+                    <p class="max-w-[80%] rounded-2xl rounded-bl-sm border border-[#eee5fb] bg-white px-3.5 py-2.5 text-[11px] font-semibold leading-relaxed text-[#514568]">Ceritamu tersimpan di ruang pribadimu. Buka kembali kapan pun kamu ingin melanjutkannya.</p>
                 </div>
             </div>
             <div class="border-t border-[#f1eafc] px-4 py-3">
@@ -191,44 +174,29 @@
         <div class="grid items-center gap-8 lg:grid-cols-[1.1fr_.9fr]">
             <div>
                 @guest
-                    <h2 id="masuk-judul" class="font-heading text-xl font-extrabold text-[#382653] sm:text-2xl">Masuk dengan akun siswa</h2>
+                    <h2 id="masuk-judul" class="font-heading text-xl font-extrabold text-[#382653] sm:text-2xl">Masuk ke akunmu</h2>
                     <p class="mt-2 text-xs font-semibold leading-relaxed text-[#8a7c9e] sm:text-sm">
-                        Ruang Cerita memakai akun siswa yang sudah terdaftar di sekolah. Belum punya akun? Daftar memakai
-                        NIS dan kode aktivasi kelas yang diberikan Guru BK.
+                        Ruang Cerita memakai akun SAPA JIWA. Belum punya akun? Daftar dengan nama lengkap, email,
+                        dan peran akun.
                     </p>
                     <div class="mt-5 flex flex-wrap gap-3">
-                        <a href="{{ route('student.complaints.index') }}" class="rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Masuk ke Keluhan Saya</a>
-                        <a href="{{ route('student.conversation.show') }}" class="rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50">Masuk ke Percakapan</a>
-                        <a href="{{ route('register') }}" class="rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50">Daftar akun siswa</a>
+                        <a href="{{ route('login') }}" class="rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Masuk</a>
+                        <a href="{{ route('register') }}" class="rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50">Daftar akun</a>
+                        <a href="{{ route('bantuan') }}" class="rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50">Butuh bantuan</a>
                     </div>
-                @elseif (auth()->user()->isStudent())
+                @else
                     <h2 id="masuk-judul" class="font-heading text-xl font-extrabold text-[#382653] sm:text-2xl">Lanjutkan ceritamu</h2>
                     <p class="mt-2 text-xs font-semibold leading-relaxed text-[#8a7c9e] sm:text-sm">
-                        Kamu sudah masuk sebagai siswa. Buka keluhan untuk menulis cerita baru, atau lanjutkan percakapan
-                        yang sudah ada bersama Guru BK.
+                        Buka keluhan untuk menulis cerita baru, atau lanjutkan percakapan pribadimu yang sudah ada.
                     </p>
                     <div class="mt-5 flex flex-wrap gap-3">
-                        <a href="{{ route('student.complaints.create') }}" class="rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Tulis keluhan</a>
+                        <a href="{{ route('student.complaints.create') }}" class="rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Tulis cerita</a>
                         <a href="{{ route('student.conversation.show') }}" class="rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50">Buka percakapan saya</a>
                     </div>
-                @elseif (auth()->user()->isCounselor())
-                    <h2 id="masuk-judul" class="font-heading text-xl font-extrabold text-[#382653] sm:text-2xl">Anda masuk sebagai Guru BK</h2>
-                    <p class="mt-2 text-xs font-semibold leading-relaxed text-[#8a7c9e] sm:text-sm">
-                        Ruang Cerita hanya untuk akun siswa. Percakapan siswa yang ditugaskan kepada Anda dikelola melalui
-                        menu percakapan Guru BK.
-                    </p>
-                    <a href="{{ route('counselor.conversations.index') }}" class="mt-5 inline-flex rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Buka daftar percakapan</a>
-                @else
-                    <h2 id="masuk-judul" class="font-heading text-xl font-extrabold text-[#382653] sm:text-2xl">Anda masuk sebagai Pengelola Sistem</h2>
-                    <p class="mt-2 text-xs font-semibold leading-relaxed text-[#8a7c9e] sm:text-sm">
-                        Ruang Cerita tidak menyediakan alur menulis cerita untuk Pengelola Sistem. Gunakan dashboard untuk
-                        pengelolaan akun, kelas, dan roster.
-                    </p>
-                    <a href="{{ route('admin.dashboard') }}" class="mt-5 inline-flex rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Buka dashboard</a>
                 @endguest
             </div>
             <div class="flex items-center justify-center">
-                <img src="{{ asset('assets/pages/ruang-cerita/body/body bawah.png') }}" alt="Ilustrasi siswa berdiskusi dengan Guru BK" class="h-auto w-full max-w-[440px] rounded-2xl object-contain drop-shadow-sm" loading="lazy">
+                <img src="{{ asset('assets/pages/ruang-cerita/body/body bawah.png') }}" alt="Ilustrasi suasana Ruang Cerita" class="h-auto w-full max-w-[440px] rounded-2xl object-contain drop-shadow-sm" loading="lazy">
             </div>
         </div>
     </section>
@@ -252,7 +220,7 @@
             </div>
             <p class="rounded-2xl bg-white/5 px-4 py-4 text-[11px] font-semibold leading-relaxed text-white/75 ring-1 ring-white/10">
                 <strong class="mb-1 block text-white">Kalau situasinya mendesak</strong>
-                Perundungan, kekerasan, ancaman keselamatan, atau pikiran menyakiti diri: temui Guru BK, wali kelas,
+                Perundungan, kekerasan, ancaman keselamatan, atau pikiran menyakiti diri: temui guru BK, wali kelas,
                 orang tua/wali, atau orang dewasa tepercaya saat itu juga. SAPA JIWA bukan layanan darurat dan tidak
                 menjanjikan balasan seketika.
             </p>

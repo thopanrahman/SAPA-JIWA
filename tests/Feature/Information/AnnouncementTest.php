@@ -6,123 +6,95 @@ use App\Models\Announcement;
 use App\Models\MotivationalMessage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
+/**
+ * Pengumuman V2 hanya dibaca. Tidak ada antarmuka pembuatan, perubahan,
+ * atau penghapusan untuk role mana pun.
+ */
 class AnnouncementTest extends TestCase
 {
     use CreatesAccounts;
     use RefreshDatabase;
 
-    public function test_guru_bk_dapat_membuat_mengubah_dan_menghapus_pengumuman(): void
+    public function test_kedua_role_hanya_melihat_pengumuman_terbit(): void
     {
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-
-        $this->actingAs($counselor)->post(route('counselor.announcements.store'), [
-            'title' => 'Jadwal Konseling',
-            'content' => 'Konseling tersedia setiap Selasa.',
-            'publish' => '1',
-        ])->assertRedirect(route('counselor.announcements.index'));
-
-        $announcement = Announcement::first();
-        $this->assertNotNull($announcement);
-        $this->assertNotNull($announcement->published_at);
-        $this->assertSame($counselor->user_id, $announcement->author_id);
-
-        $this->actingAs($counselor)->put(route('counselor.announcements.update', $announcement), [
-            'title' => 'Jadwal Konseling Diperbarui',
-            'content' => 'Konseling tersedia setiap Rabu.',
-        ])->assertRedirect();
-
-        $this->assertSame('Jadwal Konseling Diperbarui', $announcement->fresh()->title);
-        $this->assertNull($announcement->fresh()->published_at, 'Tanpa centang terbit, pengumuman menjadi draf.');
-
-        $this->actingAs($counselor)
-            ->delete(route('counselor.announcements.destroy', $announcement))
-            ->assertRedirect();
-
-        $this->assertSame(0, Announcement::count());
-    }
-
-    public function test_siswa_hanya_melihat_pengumuman_terbit(): void
-    {
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-        $student = $this->makeUser(User::ROLE_STUDENT);
+        $author = $this->makeUser(User::ROLE_TEACHER);
 
         $published = Announcement::create([
-            'author_id' => $counselor->user_id,
+            'author_id' => $author->user_id,
             'title' => 'Pengumuman Terbit',
             'content' => 'Isi pengumuman terbit.',
             'published_at' => now()->subHour(),
         ]);
 
         $draft = Announcement::create([
-            'author_id' => $counselor->user_id,
+            'author_id' => $author->user_id,
             'title' => 'Pengumuman Draf',
             'content' => 'Isi draf.',
             'published_at' => null,
         ]);
 
-        $this->actingAs($student)
-            ->get(route('student.announcements.index'))
-            ->assertOk()
-            ->assertSee('Pengumuman Terbit')
-            ->assertDontSee('Pengumuman Draf');
+        foreach ([User::ROLE_STUDENT, User::ROLE_TEACHER] as $role) {
+            $reader = $this->makeUser($role, ['email' => 'pengumuman.'.$role.'@sapa-jiwa.test']);
 
-        $this->actingAs($student)
-            ->get(route('student.announcements.show', $published))
-            ->assertOk();
+            $this->actingAs($reader)
+                ->get(route('student.announcements.index'))
+                ->assertOk()
+                ->assertSee('Pengumuman Terbit')
+                ->assertDontSee('Pengumuman Draf');
 
-        $this->actingAs($student)
-            ->get(route('student.announcements.show', $draft))
-            ->assertForbidden();
+            $this->actingAs($reader)
+                ->get(route('student.announcements.show', $published))
+                ->assertOk();
+
+            $this->actingAs($reader)
+                ->get(route('student.announcements.show', $draft))
+                ->assertForbidden();
+        }
     }
 
-    public function test_siswa_tidak_dapat_membuat_pengumuman(): void
+    public function test_tidak_ada_route_kelola_pengumuman_atau_motivasi(): void
     {
-        $student = $this->makeUser(User::ROLE_STUDENT);
+        foreach ([
+            'counselor.announcements.index',
+            'counselor.announcements.store',
+            'counselor.announcements.update',
+            'counselor.announcements.destroy',
+            'counselor.motivations.store',
+            'counselor.motivations.destroy',
+            'admin.announcements.index',
+        ] as $routeName) {
+            $this->assertFalse(Route::has($routeName), "Route {$routeName} tidak boleh ada di V2.");
+        }
 
-        $this->actingAs($student)->get(route('counselor.announcements.index'))->assertForbidden();
-        $this->actingAs($student)->post(route('counselor.announcements.store'), [
-            'title' => 'Coba',
-            'content' => 'Coba',
-        ])->assertForbidden();
+        $teacher = $this->makeUser(User::ROLE_TEACHER);
+        $this->actingAs($teacher)->post('/bk/pengumuman', ['title' => 'Coba'])->assertNotFound();
     }
 
-    public function test_guru_bk_membuat_pesan_motivasi_dan_siswa_membacanya(): void
+    public function test_pesan_motivasi_sistem_tampil_tanpa_identitas_akun(): void
     {
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-        $student = $this->makeUser(User::ROLE_STUDENT);
+        $author = $this->makeUser(User::ROLE_TEACHER, ['name' => 'Nama Guru Tersembunyi']);
 
-        $this->actingAs($counselor)->post(route('counselor.motivations.store'), [
+        MotivationalMessage::create([
+            'author_id' => null,
+            'source_type' => MotivationalMessage::SOURCE_SYSTEM,
             'content' => 'Tetap semangat, kamu tidak sendiri.',
-        ])->assertRedirect();
+        ]);
 
-        $message = MotivationalMessage::first();
-        $this->assertNotNull($message);
-        $this->assertSame(MotivationalMessage::SOURCE_COUNSELOR, $message->source_type);
-
-        $this->actingAs($student)
-            ->get(route('student.motivations.index'))
+        $this->get(route('messages'))
             ->assertOk()
-            ->assertSee('Tetap semangat, kamu tidak sendiri.');
-
-        $this->actingAs($student)->post(route('counselor.motivations.store'), [
-            'content' => 'Siswa tidak boleh.',
-        ])->assertForbidden();
-
-        $this->actingAs($counselor)
-            ->delete(route('counselor.motivations.destroy', $message))
-            ->assertRedirect();
-
-        $this->assertSame(0, MotivationalMessage::count());
+            ->assertSee('Tetap semangat, kamu tidak sendiri.')
+            ->assertDontSee($author->name)
+            ->assertDontSee($author->email);
     }
 
     public function test_halaman_bantuan_dapat_diakses_tanpa_login(): void
     {
-        $this->get(route('help'))
+        $this->get(route('bantuan'))
             ->assertOk()
-            ->assertSee('Jika Anda dalam bahaya saat ini')
             ->assertSee('bukan layanan darurat');
     }
 }

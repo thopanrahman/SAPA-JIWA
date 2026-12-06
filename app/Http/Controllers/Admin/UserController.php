@@ -16,8 +16,9 @@ use Illuminate\View\View;
 /**
  * Pengelolaan akun oleh Pengelola Sistem.
  *
- * Tahap ini hanya membuat akun Guru BK dan menonaktifkan akun. Fitur lain
- * (registrasi siswa, penghapusan permanen) dikerjakan pada tahap berikutnya.
+ * Pembuatan akun dari panel ini hanya menghasilkan akun Guru BK (role dan NIP
+ * tidak dapat disuntikkan melalui formulir ini). Perubahan status aktif akun
+ * dicatat pada audit log beserta nilai sebelum/sesudah.
  */
 class UserController extends Controller
 {
@@ -26,22 +27,63 @@ class UserController extends Controller
         Gate::authorize('viewAny', User::class);
 
         $search = trim((string) $request->query('q', ''));
+        $role = trim((string) $request->query('role', ''));
+        $status = trim((string) $request->query('status', ''));
+        $verified = trim((string) $request->query('verified', ''));
+        $passwordPending = $request->boolean('password_pending');
+
+        if (! in_array($role, [User::ROLE_STUDENT, User::ROLE_COUNSELOR, User::ROLE_SYSTEM_ADMIN], true)) {
+            $role = '';
+        }
+
+        if (! in_array($status, ['active', 'inactive'], true)) {
+            $status = '';
+        }
+
+        if (! in_array($verified, ['verified', 'unverified'], true)) {
+            $verified = '';
+        }
 
         $users = User::query()
+            ->with(['roster.schoolClass'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($inner) use ($search): void {
                     $inner->where('name', 'ilike', "%{$search}%")
-                        ->orWhere('email', 'ilike', "%{$search}%");
+                        ->orWhere('email', 'ilike', "%{$search}%")
+                        ->orWhere('nip', 'ilike', "%{$search}%")
+                        ->orWhereHas('roster', function ($rosterQuery) use ($search): void {
+                            $rosterQuery->where('nis', 'ilike', "%{$search}%")
+                                ->orWhere('student_name', 'ilike', "%{$search}%");
+                        });
                 });
             })
+            ->when($role !== '', fn ($query) => $query->where('role', $role))
+            ->when($status === 'active', fn ($query) => $query->where('is_active', true))
+            ->when($status === 'inactive', fn ($query) => $query->where('is_active', false))
+            ->when($verified === 'verified', fn ($query) => $query->whereNotNull('email_verified_at'))
+            ->when($verified === 'unverified', fn ($query) => $query->whereNull('email_verified_at'))
+            ->when($passwordPending, fn ($query) => $query->where('must_change_password', true))
             ->orderBy('role')
             ->orderBy('name')
             ->paginate(15)
             ->withQueryString();
 
+        $counts = [
+            'total' => User::count(),
+            'student' => User::where('role', User::ROLE_STUDENT)->count(),
+            'counselor' => User::where('role', User::ROLE_COUNSELOR)->count(),
+            'system_admin' => User::where('role', User::ROLE_SYSTEM_ADMIN)->count(),
+            'inactive' => User::where('is_active', false)->count(),
+        ];
+
         return view('admin.users.index', [
             'users' => $users,
             'search' => $search,
+            'role' => $role,
+            'status' => $status,
+            'verified' => $verified,
+            'passwordPending' => $passwordPending,
+            'counts' => $counts,
         ]);
     }
 
@@ -89,14 +131,30 @@ class UserController extends Controller
     {
         Gate::authorize('view', $user);
 
+        $user->load([
+            'roster.schoolClass',
+            'privacyConsents' => fn ($query) => $query->orderByDesc('accepted_at'),
+        ]);
+
+        $accountAuditLogs = AuditLog::query()
+            ->with('actor')
+            ->where('target_type', 'users')
+            ->where('target_id', (string) $user->user_id)
+            ->orderByDesc('occurred_at')
+            ->limit(15)
+            ->get();
+
+        $actorActivityLogs = AuditLog::query()
+            ->with('actor')
+            ->where('actor_user_id', $user->user_id)
+            ->orderByDesc('occurred_at')
+            ->limit(15)
+            ->get();
+
         return view('admin.users.show', [
             'user' => $user,
-            'auditLogs' => AuditLog::query()
-                ->where('target_type', 'users')
-                ->where('target_id', (string) $user->user_id)
-                ->latest('occurred_at')
-                ->limit(10)
-                ->get(),
+            'auditLogs' => $accountAuditLogs,
+            'actorActivityLogs' => $actorActivityLogs,
         ]);
     }
 
@@ -112,15 +170,23 @@ class UserController extends Controller
             return back()->withErrors(['status' => 'Akun Pengelola Sistem tidak dapat dinonaktifkan dari sini.']);
         }
 
-        $user->forceFill(['is_active' => ! $user->is_active])->save();
+        $oldActive = (bool) $user->is_active;
+        $newActive = ! $oldActive;
+
+        $user->forceFill(['is_active' => $newActive])->save();
 
         AuditLogger::log(
-            $user->is_active ? 'user.activated' : 'user.deactivated',
+            $newActive ? 'user.activated' : 'user.deactivated',
             $request->user(),
             'users',
             (string) $user->user_id,
+            [
+                'target_role' => $user->role,
+                'old_is_active' => $oldActive,
+                'new_is_active' => $newActive,
+            ],
         );
 
-        return back()->with('status', $user->is_active ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
+        return back()->with('status', $newActive ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.');
     }
 }

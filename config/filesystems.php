@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Nonaktifkan rute temporary URL bawaan (`storage/{path}`); seluruh
+            // lampiran privat wajib disajikan melalui AttachmentController + policy.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

@@ -10,7 +10,7 @@
             'kategori' => 'Emosi & diri sendiri',
             'judul' => 'Masalah pribadi',
             'ringkas' => 'Rasa cemas, sedih mendalam, atau tekanan yang mengganggu keseharianmu.',
-            'lanjut' => 'Merasa cemas berlebihan, sedih tanpa sebab yang jelas, atau kesulitan menerima diri sendiri adalah hal yang wajar dibicarakan dengan Guru BK.',
+            'lanjut' => 'Merasa cemas berlebihan, sedih tanpa sebab yang jelas, atau kesulitan menerima diri sendiri adalah hal yang wajar untuk mulai kamu tuliskan atau bicarakan dengan orang yang kamu percaya.',
             'bg' => 'bg-[#f2e8ff]',
             'teks' => 'text-[#7540c2]',
             'gambar' => 'assets/pages/butuh-bantuan/body/hbb_1.jpg',
@@ -40,7 +40,7 @@
             'kategori' => 'Belajar & sekolah',
             'judul' => 'Masalah akademik',
             'ringkas' => 'Kesulitan belajar, kecemasan ujian, atau tekanan nilai di sekolah.',
-            'lanjut' => 'Kesulitan memahami pelajaran, stres menghadapi ujian, atau beban tugas yang terasa terlalu berat. Guru BK bisa membantu menyusun penyesuaian yang wajar.',
+            'lanjut' => 'Kesulitan memahami pelajaran, stres menghadapi ujian, atau beban tugas yang terasa terlalu berat. Kamu bisa mulai menuliskan beban belajarmu dan mencari dukungan yang sesuai.',
             'bg' => 'bg-[#fff0e2]',
             'teks' => 'text-[#a9692c]',
             'gambar' => 'assets/pages/butuh-bantuan/body/hbb_4.jpg',
@@ -48,16 +48,16 @@
     ];
 
     $pendamping = [
-        ['judul' => 'Guru BK', 'isi' => 'Bicara langsung di ruang BK pada jam sekolah, atau lewat menu Percakapan setelah masuk aplikasi.'],
+        ['judul' => 'Guru BK', 'isi' => 'Bicara langsung di ruang BK pada jam sekolah. Di aplikasi, kamu dapat menuliskan cerita di Ruang Cerita.'],
         ['judul' => 'Orang tua atau keluarga', 'isi' => 'Ceritakan kepada orang dewasa di rumah yang kamu percaya dan membuatmu aman untuk terbuka.'],
         ['judul' => 'Guru / wali kelas', 'isi' => 'Bila lebih nyaman, kamu boleh meminta bantuan wali kelas atau guru yang kamu percaya.'],
         ['judul' => 'Layanan profesional', 'isi' => 'Untuk masalah yang butuh penanganan lanjutan, sekolah dapat membantu merujuk ke tenaga profesional.'],
     ];
 
     $langkah = [
-        ['judul' => 'Masuk ke akun SAPA JIWA', 'isi' => 'Gunakan akun siswa yang diberikan sekolah.'],
+        ['judul' => 'Masuk ke akun SAPA JIWA', 'isi' => 'Gunakan akun SAPA JIWA milikmu.'],
         ['judul' => 'Buka Ruang Cerita', 'isi' => 'Tuliskan apa yang sedang kamu rasakan pada ruang percakapan pribadi.'],
-        ['judul' => 'Dapatkan pendampingan', 'isi' => 'Guru BK membaca ceritamu secara rahasia dan menanggapi pada jam sekolah.'],
+        ['judul' => 'Lanjutkan kapan saja', 'isi' => 'Ceritamu tersimpan di ruang pribadimu dan bisa kamu buka kembali.'],
     ];
 @endphp
 
@@ -106,16 +106,13 @@
                         data-dialog-target="dialog-{{ $item['slug'] }}"
                         aria-haspopup="dialog"
                         class="group flex flex-col sm:flex-row items-center sm:items-stretch overflow-hidden rounded-[1.6rem] border border-[#eee5fb] bg-white p-4 text-left shadow-[0_10px_30px_-24px_rgba(65,35,108,.55)] transition-all duration-200 hover:-translate-y-1 hover:border-[#d5c0f4] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a43c5] dark:border-purple-900/40 dark:bg-[#1A1429]">
-                    <div class="relative flex h-48 w-full sm:h-auto sm:w-44 md:w-48 lg:w-52 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-purple-50/40 p-2 dark:bg-purple-950/30"
-                         style="flex-shrink: 0;">
+                    <div class="relative flex h-48 w-full sm:h-auto sm:w-44 md:w-48 lg:w-52 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-purple-50/40 p-2 dark:bg-purple-950/30">
                         <img src="{{ asset($item['gambar']) }}" 
                              alt="{{ $item['judul'] }}" 
-                             class="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                             style="max-height: 180px; width: auto; object-fit: contain;" 
+                             class="max-h-[180px] w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                              loading="lazy">
                     </div>
-                    <div class="mt-3.5 flex min-w-0 flex-1 flex-col justify-between sm:mt-0 sm:pl-5"
-                         style="min-width: 0;">
+                    <div class="mt-3.5 flex min-w-0 flex-1 flex-col justify-between sm:mt-0 sm:pl-5">
                         <div>
                             <span class="inline-block rounded-full {{ $item['bg'] }} px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[.12em] {{ $item['teks'] }}">
                                 {{ $item['kategori'] }}
@@ -156,7 +153,7 @@
     <section class="mt-10 rounded-[1.7rem] border border-[#eee5fb] bg-white px-6 py-7 shadow-sm sm:px-9 dark:border-purple-900/40 dark:bg-[#1A1429]" aria-labelledby="cara-judul">
         <div class="max-w-[620px]">
             <p class="text-[10px] font-black uppercase tracking-[.16em] text-[#8a65bd] dark:text-purple-400">Mulai dari cerita kecilmu</p>
-            <h2 id="cara-judul" class="mt-1 font-heading text-2xl font-extrabold tracking-tight text-[#382653] dark:text-white">Bagaimana Cara Menghubungi Guru BK?</h2>
+            <h2 id="cara-judul" class="mt-1 font-heading text-2xl font-extrabold tracking-tight text-[#382653] dark:text-white">Bagaimana Cara Memulai di Ruang Cerita?</h2>
             <p class="mt-2 text-sm font-semibold leading-relaxed text-[#76698b] dark:text-slate-300">
                 Kamu tidak harus langsung menceritakan semuanya. Mulailah dari hal yang paling nyaman.
             </p>
@@ -172,25 +169,22 @@
         </ol>
         <div class="mt-6 flex flex-wrap gap-3">
             <a href="{{ route('story') }}" class="rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Mulai bercerita di Ruang Cerita</a>
-            <a href="{{ route('help') }}" class="rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-300 dark:hover:bg-purple-900/50">Panduan lengkap</a>
+            <a href="{{ route('tentang') }}" class="rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-300 dark:hover:bg-purple-900/50">Tentang SAPA JIWA</a>
         </div>
     </section>
 
     <section class="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2" aria-label="Situasi mendesak dan kontak sekolah">
         {{-- Kartu Situasi Mendesak (Berwarna Merah Sesuai Permintaan) --}}
-        <div class="relative isolate flex flex-col justify-between overflow-hidden rounded-[1.8rem] border-2 border-red-300 p-6 shadow-sm transition hover:shadow-md sm:p-7 dark:border-red-800 dark:bg-[#2d1217]"
-             style="background-color: #fff1f0; border-color: #fca5a5;">
+        <div class="relative isolate flex flex-col justify-between overflow-hidden rounded-[1.8rem] border-2 border-[#fca5a5] bg-[#fff1f0] p-6 shadow-sm transition hover:shadow-md sm:p-7 dark:border-red-800 dark:bg-[#2d1217]">
             <div aria-hidden="true" class="absolute -right-12 -top-12 -z-10 h-40 w-40 rounded-full bg-red-200/50 blur-2xl dark:bg-red-950/40"></div>
             
             <div>
                 <div class="flex items-start justify-between gap-3">
-                    <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black uppercase tracking-[.14em] shadow-xs"
-                          style="background-color: #fee2e2; color: #b91c1c;">
-                        <span class="h-2 w-2 rounded-full animate-pulse" style="background-color: #dc2626;"></span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#fee2e2] px-3 py-1 text-xs font-black uppercase tracking-[.14em] text-[#b91c1c] shadow-xs">
+                        <span class="h-2 w-2 rounded-full bg-[#dc2626] animate-pulse"></span>
                         SITUASI MENDESAK
                     </span>
-                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-xs"
-                         style="background-color: #fecaca; color: #dc2626;" aria-hidden="true">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fecaca] text-[#dc2626] shadow-xs" aria-hidden="true">
                         <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
                         </svg>
@@ -202,19 +196,18 @@
                 </h2>
 
                 <p class="mt-3 text-xs font-semibold leading-relaxed text-slate-700 sm:text-[13px] dark:text-slate-200">
-                    Jika kamu membutuhkan tempat bercerita, kamu dapat menghubungi Guru BK melalui ruang percakapan pribadi SAPA JIWA.
+                    Jika situasinya tidak aman, segera temui orang dewasa tepercaya atau petugas sekolah. Kamu juga dapat menuliskan apa yang kamu rasakan di ruang percakapan pribadi SAPA JIWA.
                 </p>
             </div>
 
             <div class="mt-6 pt-2">
                 <a href="{{ route('story') }}" 
-                   class="inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-purple-950/20 transition hover:-translate-y-0.5 sm:w-auto sm:text-sm"
-                   style="background-color: #46237a; color: #ffffff;">
+                   class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#46237a] px-6 py-3.5 text-xs font-extrabold text-white shadow-lg shadow-purple-950/20 transition hover:-translate-y-0.5 sm:w-auto sm:text-sm">
                     <span>Masuk ke Ruang Cerita</span>
                     <span aria-hidden="true">→</span>
                 </a>
                 <p class="mt-3 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                    *Terhubung dengan Guru BK melalui pendekatan Chat.
+                    *Ruang percakapan pribadi di dalam aplikasi.
                 </p>
             </div>
         </div>
@@ -232,8 +225,7 @@
                 <div class="mt-4 space-y-3">
                     {{-- Nama Sekolah & Alamat --}}
                     <div class="flex items-start gap-3 rounded-2xl border border-[#f0e8fa] bg-[#faf6ff] p-3.5 dark:border-purple-900/30 dark:bg-[#1E1632]">
-                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
-                             style="background-color: #6230b3; color: #ffffff;">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#6230b3] text-white shadow-xs">
                             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                             </svg>
@@ -249,8 +241,7 @@
                     {{-- Telepon dengan Logo Jelas --}}
                     <div class="flex items-center justify-between gap-3 rounded-2xl border border-[#f0e8fa] bg-[#faf6ff] p-3.5 dark:border-purple-900/30 dark:bg-[#1E1632]">
                         <div class="flex items-center gap-3">
-                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-xs"
-                                 style="background-color: #059669; color: #ffffff;">
+                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#059669] text-white shadow-xs">
                                 <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 00-1.02.24l-2.2 2.2a15.045 15.045 0 01-6.59-6.59l2.2-2.21a.96.96 0 00.25-1A11.36 11.36 0 018.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1zM19 12h2a9 9 0 00-9-9v2a7 7 0 017 7zm-4 0h2a5 5 0 00-5-5v2a3 3 0 013 3z"/>
                                 </svg>
@@ -263,8 +254,7 @@
                             </div>
                         </div>
                         <a href="tel:05414115327" 
-                           class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-black transition"
-                           style="background-color: #d1fae5; color: #065f46;">
+                           class="inline-flex items-center gap-1.5 rounded-full bg-[#d1fae5] px-3.5 py-1.5 text-[11px] font-black text-[#065f46] transition">
                             <span>Hubungi</span>
                             <span aria-hidden="true">📞</span>
                         </a>
@@ -275,7 +265,7 @@
             <div class="mt-5 border-t border-[#f0e8fa] pt-4 dark:border-purple-900/40">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <p class="text-[11px] font-semibold text-[#8b7d9f] dark:text-slate-400">
-                        Kerahasiaan percakapan hanya dibaca olehmu &amp; Guru BK.
+                        Kerahasiaan percakapan hanya dapat dibaca olehmu.
                     </p>
                     @guest
                         <a href="{{ route('login') }}" class="rounded-full bg-[#6230b3] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#51239d]">
@@ -340,8 +330,8 @@
             </p>
 
             <p class="mt-4 text-xs font-semibold leading-relaxed text-[#8b7d9f] dark:text-slate-300">
-                Kamu bisa menuliskan apa yang kamu rasakan lewat Ruang Cerita agar terhubung dengan Guru BK, atau
-                langsung menemui Guru BK di ruang BK pada jam sekolah.
+                Kamu bisa menuliskan apa yang kamu rasakan lewat Ruang Cerita, atau langsung menemui guru BK di
+                ruang BK pada jam sekolah.
             </p>
 
             <div class="mt-5 flex flex-wrap gap-2">
@@ -354,21 +344,3 @@
         </dialog>
     @endforeach
 @endsection
-
-@push('scripts')
-    <script>
-        // <dialog> modal: Esc, penahanan fokus, dan pengembalian fokus ke kartu
-        // ditangani browser. Skrip ini hanya membuka/menutup dialog.
-        document.querySelectorAll('[data-dialog-target]').forEach(function (trigger) {
-            trigger.addEventListener('click', function () {
-                document.getElementById(trigger.dataset.dialogTarget)?.showModal();
-            });
-        });
-
-        document.querySelectorAll('dialog [data-dialog-close]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                button.closest('dialog')?.close();
-            });
-        });
-    </script>
-@endpush

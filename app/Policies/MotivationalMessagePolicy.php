@@ -6,7 +6,10 @@ use App\Models\MotivationalMessage;
 use App\Models\User;
 
 /**
- * Otorisasi pesan motivasi: Guru BK membuat, semua peran membaca.
+ * Otorisasi pesan motivasi V2.
+ *
+ * Pesan motivasi dikelola melalui source code/seed. Semua pengguna hanya
+ * dapat membacanya.
  */
 class MotivationalMessagePolicy
 {
@@ -17,11 +20,11 @@ class MotivationalMessagePolicy
 
     public function create(User $actor): bool
     {
-        return $actor->isCounselor();
+        return false;
     }
 
     public function delete(User $actor, MotivationalMessage $message): bool
     {
-        return $actor->isCounselor();
+        return false;
     }
 }

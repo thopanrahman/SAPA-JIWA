@@ -4,7 +4,7 @@
  * Pesan tetap disimpan lewat HTTP; WebSocket hanya untuk pengiriman cepat.
  * Semua konten dimasukkan dengan textContent agar aman dari XSS.
  */
-export function chatRoom(conversationId, currentUserId) {
+export function chatRoom(conversationId = null, currentUserId = null) {
     return {
         conversationId,
         currentUserId,
@@ -19,7 +19,50 @@ export function chatRoom(conversationId, currentUserId) {
             return this.content.length;
         },
 
+        get realtimeBadgeClass() {
+            if (this.realtime === 'online') {
+                return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300';
+            }
+            if (this.realtime === 'connecting') {
+                return 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300';
+            }
+            return 'bg-slate-100 text-slate-600 dark:bg-[#27273A] dark:text-slate-300';
+        },
+
+        get realtimeDotClass() {
+            if (this.realtime === 'online') {
+                return 'bg-emerald-500';
+            }
+            if (this.realtime === 'connecting') {
+                return 'bg-amber-500';
+            }
+            return 'bg-slate-400';
+        },
+
+        get realtimeStatusText() {
+            if (this.realtime === 'online') {
+                return this.online.length > 1
+                    ? `Real-time aktif · ${this.online.length} pengguna`
+                    : 'Real-time aktif';
+            }
+            if (this.realtime === 'connecting') {
+                return 'Menghubungkan real-time…';
+            }
+            return 'Mode tanpa real-time';
+        },
+
+        get submitButtonText() {
+            return this.sending ? 'Mengirim...' : 'Kirim';
+        },
+
         init() {
+            if (this.conversationId === null && this.$el?.dataset?.conversationId) {
+                this.conversationId = Number(this.$el.dataset.conversationId);
+            }
+            if (this.currentUserId === null && this.$el?.dataset?.currentUserId) {
+                this.currentUserId = Number(this.$el.dataset.currentUserId);
+            }
+
             this.$refs.timeline?.querySelectorAll('[data-message-id]').forEach((element) => {
                 this.rendered.add(String(element.dataset.messageId));
             });
@@ -143,15 +186,29 @@ export function chatRoom(conversationId, currentUserId) {
             bubble.appendChild(content);
 
             (payload.attachments ?? []).forEach((attachment) => {
-                const link = document.createElement('a');
-                link.href = attachment.download_url;
-                link.className = `mt-2 inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs underline decoration-dotted underline-offset-2 ${
-                    mine
-                        ? 'bg-white/15 text-white hover:bg-white/25'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#1C1C2A] dark:text-slate-200'
-                }`;
-                link.textContent = `\u{1F4CE} ${attachment.name}`;
-                bubble.appendChild(link);
+                if (attachment.available && attachment.download_url) {
+                    const link = document.createElement('a');
+                    link.href = attachment.download_url;
+                    link.className = `mt-2 inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs underline decoration-dotted underline-offset-2 ${
+                        mine
+                            ? 'bg-white/15 text-white hover:bg-white/25'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#1C1C2A] dark:text-slate-200'
+                    }`;
+                    link.textContent = `\u{1F4CE} ${attachment.name}`;
+                    bubble.appendChild(link);
+                } else {
+                    const badge = document.createElement('span');
+                    badge.className = `mt-2 inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs ${
+                        mine
+                            ? 'bg-white/10 text-purple-100'
+                            : 'bg-slate-100 text-slate-500 dark:bg-[#1C1C2A] dark:text-slate-400'
+                    }`;
+                    badge.textContent =
+                        attachment.scan_status === 'pending'
+                            ? '\u{1F512} Lampiran sedang diperiksa...'
+                            : '\u{1F512} Lampiran tidak tersedia';
+                    bubble.appendChild(badge);
+                }
             });
 
             const meta = document.createElement('div');

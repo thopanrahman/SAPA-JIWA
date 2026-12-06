@@ -107,14 +107,17 @@
                 <h2 class="font-heading text-sm font-bold text-slate-900 dark:text-white">Statistik kategori keluhan</h2>
                 <div class="mt-4 space-y-3">
                     @foreach ($categoryCounts as $key => $count)
-                        @php($meta = config("sapa.complaint_categories.{$key}"))
+                        @php
+                            $meta = config("sapa.complaint_categories.{$key}", ['label' => ucfirst($key), 'color' => '#7C3AED']);
+                            $catClass = array_key_exists($key, config('sapa.complaint_categories', [])) ? 'sapa-cat-' . $key : 'sapa-cat-default';
+                        @endphp
                         <div>
                             <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
                                 <span class="font-medium">{{ $meta['label'] }}</span>
                                 <span>{{ $count }}</span>
                             </div>
                             <div class="mt-1 h-2 w-full rounded-full bg-slate-100 dark:bg-[#27273A]">
-                                <div class="h-2 rounded-full" style="width: {{ round($count / $totalCategory * 100) }}%; background-color: {{ $meta['color'] }};"></div>
+                                <div class="h-2 rounded-full {{ $catClass }} sapa-cat-bar" data-progress-width="{{ round($count / $totalCategory * 100) }}"></div>
                             </div>
                         </div>
                     @endforeach
@@ -130,7 +133,7 @@
                     <div class="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2 text-xs text-slate-600 dark:border-[#27273A] dark:text-slate-300">
                         <span class="w-24 shrink-0">{{ $meta['emoji'] }} {{ $meta['label'] }}</span>
                         <div class="h-2 flex-1 rounded-full bg-slate-100 dark:bg-[#27273A]">
-                            <div class="h-2 rounded-full bg-[#A855F7]" style="width: {{ round($count / $totalFeeling * 100) }}%;"></div>
+                            <div class="h-2 rounded-full bg-[#A855F7]" data-progress-width="{{ round($count / $totalFeeling * 100) }}"></div>
                         </div>
                         <span class="w-8 text-right font-medium">{{ $count }}</span>
                     </div>

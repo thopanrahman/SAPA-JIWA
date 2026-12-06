@@ -3,7 +3,7 @@
 @section('title', 'Reset Password — SAPA JIWA')
 
 @section('content')
-    <h2 class="text-xl font-semibold text-slate-900">Atur password baru</h2>
+    <h2 class="font-heading text-xl font-bold text-slate-900">Atur password baru</h2>
     <p class="mt-1 text-sm text-slate-500">Minimal 15 karakter. Gunakan frasa yang mudah Anda ingat.</p>
 
     <form method="POST" action="{{ route('password.store') }}" class="mt-6 space-y-4">
@@ -11,27 +11,27 @@
         <input type="hidden" name="token" value="{{ $token }}">
 
         <div>
-            <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
+            <label for="email" class="block text-xs font-bold uppercase tracking-wider text-purple-900">Email</label>
             <input id="email" name="email" type="email" value="{{ old('email', $email) }}" required
                    autocomplete="username"
-                   class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200">
+                   class="mt-1.5 block w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm shadow-2xs focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-[#7138D3]/20">
         </div>
 
         <div>
-            <label for="password" class="block text-sm font-medium text-slate-700">Password baru</label>
+            <label for="password" class="block text-xs font-bold uppercase tracking-wider text-purple-900">Password baru</label>
             <input id="password" name="password" type="password" required autocomplete="new-password"
-                   class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200">
+                   class="mt-1.5 block w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm shadow-2xs focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-[#7138D3]/20">
         </div>
 
         <div>
-            <label for="password_confirmation" class="block text-sm font-medium text-slate-700">Ulangi password baru</label>
+            <label for="password_confirmation" class="block text-xs font-bold uppercase tracking-wider text-purple-900">Ulangi password baru</label>
             <input id="password_confirmation" name="password_confirmation" type="password" required
                    autocomplete="new-password"
-                   class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm shadow-sm focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-200">
+                   class="mt-1.5 block w-full rounded-xl border border-purple-200 px-3.5 py-2.5 text-sm shadow-2xs focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-[#7138D3]/20">
         </div>
 
         <button type="submit"
-                class="w-full rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700">
+                class="w-full rounded-xl bg-[#7138D3] px-4 py-3 text-sm font-bold text-white shadow-md shadow-purple-700/20 transition hover:bg-[#5B21B6]">
             Simpan password baru
         </button>
     </form>

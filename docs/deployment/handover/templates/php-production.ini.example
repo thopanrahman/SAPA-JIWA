@@ -1,0 +1,36 @@
+; =============================================================================
+; REKOMENDASI KONFIGURASI PHP PRODUKSI — SAPA JIWA
+; =============================================================================
+; Terapkan pada:
+; - aaPanel      : App Store -> PHP 8.4 -> Settings -> Configuration
+; - Linux standar: /etc/php/8.4/fpm/conf.d/99-sapa-jiwa.ini
+;
+; Pastikan fungsi berikut TIDAK berada di disable_functions:
+;   proc_open, putenv, getenv, stream_socket_client, stream_set_timeout,
+;   serta pcntl_* (minimal pada PHP CLI untuk Laravel Reverb).
+; =============================================================================
+
+expose_php = Off
+display_errors = Off
+display_startup_errors = Off
+log_errors = On
+
+memory_limit = 256M
+upload_max_filesize = 12M
+post_max_size = 55M
+max_execution_time = 120
+max_input_time = 120
+max_input_vars = 3000
+
+date.timezone = UTC
+
+opcache.enable = 1
+opcache.enable_cli = 0
+opcache.memory_consumption = 128
+opcache.interned_strings_buffer = 16
+opcache.max_accelerated_files = 10000
+opcache.validate_timestamps = 0
+opcache.save_comments = 1
+
+realpath_cache_size = 4096K
+realpath_cache_ttl = 600

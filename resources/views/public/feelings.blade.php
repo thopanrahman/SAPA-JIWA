@@ -11,7 +11,7 @@
             'label' => 'Senang',
             'ringkas' => 'Ada hal baik yang ingin kamu syukuri atau bagikan.',
             'kenali' => 'Senang bisa muncul sebagai rasa ringan, ingin bercerita, atau keinginan berbagi kabar baik dengan orang lain.',
-            'langkah' => 'Tuliskan apa yang membuatmu senang hari ini. Kabar baik juga layak diceritakan kepada Guru BK.',
+            'langkah' => 'Tuliskan apa yang membuatmu senang hari ini. Kabar baik juga layak kamu bagikan kepada orang yang kamu percaya.',
             'bg' => 'bg-[#fff8dc]',
             'ring' => 'group-hover:border-[#eccb5f]',
             'teks' => 'text-[#a9821f]',
@@ -21,7 +21,7 @@
             'label' => 'Sedih',
             'ringkas' => 'Sesuatu terasa berat dan kamu butuh waktu.',
             'kenali' => 'Sedih bisa terasa sebagai lemas, ingin menyendiri, atau mudah menangis. Perasaan ini wajar dan tidak perlu dipaksa hilang.',
-            'langkah' => 'Beri dirimu waktu. Bila sedih berlangsung lama atau mengganggu belajar, ceritakan kepada Guru BK.',
+            'langkah' => 'Beri dirimu waktu. Bila sedih berlangsung lama atau mengganggu belajar, ceritakan kepada orang dewasa tepercaya atau guru BK di sekolah.',
             'bg' => 'bg-[#e9f1ff]',
             'ring' => 'group-hover:border-[#8fb4ea]',
             'teks' => 'text-[#3f6bb0]',
@@ -31,7 +31,7 @@
             'label' => 'Marah',
             'ringkas' => 'Batasmu merasa dilanggar atau ada yang terasa tidak adil.',
             'kenali' => 'Marah sering disertai jantung berdebar, otot tegang, atau keinginan membalas. Amarah memberi tahu bahwa ada hal penting bagimu.',
-            'langkah' => 'Tarik napas dan tunda keputusan besar. Bila perlu, sampaikan dengan tenang kepada Guru BK apa yang membuatmu marah.',
+            'langkah' => 'Tarik napas dan tunda keputusan besar. Bila perlu, sampaikan dengan tenang apa yang membuatmu marah kepada orang yang kamu percaya.',
             'bg' => 'bg-[#ffeaea]',
             'ring' => 'group-hover:border-[#eb9292]',
             'teks' => 'text-[#b04444]',
@@ -41,7 +41,7 @@
             'label' => 'Cemas',
             'ringkas' => 'Pikiran berputar pada hal yang belum pasti.',
             'kenali' => 'Cemas dapat terasa sebagai gelisah, sulit fokus, atau tegang menjelang ujian dan hal baru.',
-            'langkah' => 'Tuliskan kekhawatiranmu satu per satu, lalu tandai mana yang bisa kamu kendalikan. Guru BK dapat membantu menyusun langkahnya.',
+            'langkah' => 'Tuliskan kekhawatiranmu satu per satu, lalu tandai mana yang bisa kamu kendalikan. Kamu bisa menyusun langkah kecilnya di Ruang Cerita.',
             'bg' => 'bg-[#f2e8ff]',
             'ring' => 'group-hover:border-[#b891e8]',
             'teks' => 'text-[#7540c2]',
@@ -51,7 +51,7 @@
             'label' => 'Kecewa',
             'ringkas' => 'Harapan dan kenyataan belum bertemu.',
             'kenali' => 'Kecewa sering muncul setelah hasil yang tidak sesuai usaha, atau janji yang tidak ditepati.',
-            'langkah' => 'Akui rasa kecewa tanpa menyalahkan diri berlebihan. Ceritakan apa yang kamu harapkan kepada Guru BK.',
+            'langkah' => 'Akui rasa kecewa tanpa menyalahkan diri berlebihan. Ceritakan apa yang kamu harapkan kepada orang yang kamu percaya.',
             'bg' => 'bg-[#fff0e2]',
             'ring' => 'group-hover:border-[#e8b183]',
             'teks' => 'text-[#a9692c]',
@@ -61,7 +61,7 @@
             'label' => 'Bingung',
             'ringkas' => 'Terlalu banyak pilihan atau informasi.',
             'kenali' => 'Bingung bisa membuat kamu berhenti di tengah jalan, sulit memutuskan, atau merasa kehilangan arah.',
-            'langkah' => 'Pecah masalah menjadi bagian kecil dan pilih satu langkah pertama. Diskusikan prioritasnya bersama Guru BK.',
+            'langkah' => 'Pecah masalah menjadi bagian kecil dan pilih satu langkah pertama. Kamu bisa menuliskannya di Ruang Cerita untuk melihatnya lebih jelas.',
             'bg' => 'bg-[#e6f7f2]',
             'ring' => 'group-hover:border-[#86cdbb]',
             'teks' => 'text-[#2c7f68]',
@@ -71,7 +71,7 @@
             'label' => 'Lelah',
             'ringkas' => 'Tenaga dan pikiranmu sedang terkuras.',
             'kenali' => 'Lelah bukan hanya soal tidur: bisa juga karena tugas menumpuk, tekanan sosial, atau beban yang dipendam.',
-            'langkah' => 'Periksa istirahat dan beban harianmu. Bila lelah terus berlanjut, bicarakan dengan Guru BK agar ada penyesuaian yang wajar.',
+            'langkah' => 'Periksa istirahat dan beban harianmu. Bila lelah terus berlanjut, bicarakan dengan orang dewasa tepercaya atau guru BK di sekolah.',
             'bg' => 'bg-[#eef0ff]',
             'ring' => 'group-hover:border-[#93a0e4]',
             'teks' => 'text-[#4a56a8]',
@@ -139,7 +139,7 @@
                 <p class="text-[10px] font-black uppercase tracking-[.16em] text-[#c9f36b]">Kamu tidak sendiri</p>
                 <h2 id="cerita-judul" class="mt-2 font-heading text-xl font-extrabold leading-tight sm:text-2xl">Kalau ada yang mengganjal, kamu boleh bercerita.</h2>
                 <p class="mt-2 text-xs font-semibold leading-relaxed text-white/70">
-                    Tidak perlu menunggu terasa berat. Guru BK bisa mendengarkan dan membantu menyusun langkah kecil berikutnya.
+                    Tidak perlu menunggu terasa berat. Kamu bisa mulai menuliskan ceritamu dan menyusun langkah kecil berikutnya di Ruang Cerita.
                 </p>
                 <div class="mt-5 flex flex-wrap gap-3">
                     <a href="{{ route('story') }}" class="inline-flex items-center gap-2 rounded-full bg-[#c9f36b] px-5 py-3 text-[10px] font-extrabold text-[#241334] transition hover:bg-[#d7f88b]">
@@ -148,7 +148,7 @@
                     <a href="{{ route('bantuan') }}" class="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-[10px] font-extrabold text-white transition hover:bg-white/10">Butuh Bantuan</a>
                 </div>
             </div>
-            <img src="{{ asset('assets/pages/kenali-perasaan/body/body bawah.png') }}" alt="Ilustrasi siswa berbagi cerita dengan Guru BK" class="w-full max-w-[396px] justify-self-center object-contain lg:justify-self-end" width="396" height="173" loading="lazy">
+            <img src="{{ asset('assets/pages/kenali-perasaan/body/body bawah.png') }}" alt="Ilustrasi siswa menuliskan cerita" class="w-full max-w-[396px] justify-self-center object-contain lg:justify-self-end" width="396" height="173" loading="lazy">
         </div>
     </section>
 
@@ -185,7 +185,7 @@
 
             <div class="mt-5 flex flex-wrap gap-2">
                 <a href="{{ route('story') }}" class="rounded-full bg-[#6230b3] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">
-                    Ceritakan ke Guru BK
+                    Tulis di Ruang Cerita
                 </a>
                 <button type="button" data-dialog-close
                         class="rounded-full border border-[#e4d9f5] px-4 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50">
@@ -195,21 +195,3 @@
         </dialog>
     @endforeach
 @endsection
-
-@push('scripts')
-    <script>
-        // <dialog> modal: Esc, penahanan fokus, dan pengembalian fokus ke kartu
-        // ditangani browser. Skrip ini hanya membuka/menutup dialog.
-        document.querySelectorAll('[data-dialog-target]').forEach(function (trigger) {
-            trigger.addEventListener('click', function () {
-                document.getElementById(trigger.dataset.dialogTarget)?.showModal();
-            });
-        });
-
-        document.querySelectorAll('dialog [data-dialog-close]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                button.closest('dialog')?.close();
-            });
-        });
-    </script>
-@endpush

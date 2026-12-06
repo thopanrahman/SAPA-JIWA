@@ -1,138 +1,172 @@
-# Struktur Database SAPA JIWA (Tahap 3)
+# Struktur Database SAPA JIWA V2
 
-- Lingkup: implementasi `docs/ERD.md` memakai Laravel migrations di PostgreSQL 17.11.
-- Status: struktur tersedia dan teruji. Belum ada fitur aplikasi yang memakai tabel ini.
-- Prinsip: keluhan ≠ pesan, satu siswa satu percakapan, akses chat dibatasi assignment, rahasia tidak masuk repository.
+Dokumen ini menjelaskan skema yang benar-benar dipakai V2 pada PostgreSQL 17.11. Model data lama tetap dipertahankan agar kompatibel, tetapi tidak semua tabel dipakai oleh route V2.
 
-## 1. Daftar tabel
+## 1. Isolasi database
 
-| Tabel | Model | Fungsi |
+| Item | Nilai |
+|---|---|
+| Database aplikasi | `sapa_jiwa_v2` |
+| Database pengujian | `sapa_jiwa_v2_test` |
+| Koneksi | PostgreSQL lokal |
+| Migration V2 | `2026_12_06_000001_v2_roles_email_and_chat_simulation.php` |
+
+- V2 tidak pernah terhubung ke database V1.
+- Database V1 tidak dibaca, disalin, atau dimigrasikan oleh aplikasi V2.
+- Jangan menjalankan `migrate:fresh` pada database yang belum dikonfirmasi.
+- Nama database dan kredensial hanya berada di `.env` lokal; `.env` tidak di-commit.
+
+## 2. Tabel utama V2
+
+| Tabel | Model | Fungsi V2 |
 |---|---|---|
-| `users` | `User` | Akun siswa, Guru BK, Pengelola Sistem (role, status, verifikasi email) |
-| `password_reset_tokens` | — | Token reset password bawaan Laravel |
+| `users` | `User` | Akun `student`/`teacher`, email lowercase unik, verifikasi email |
+| `password_reset_tokens` | — | Token reset password Laravel |
 | `sessions` | — | Sesi login |
-| `classes` | `SchoolClass` | Kelas dan tahun ajaran |
-| `student_rosters` | `StudentRoster` | Roster resmi sekolah (NIS, nama, status, tautan akun opsional) |
-| `student_class_histories` | `StudentClassHistory` | Riwayat kelas siswa |
-| `activation_codes` | `ActivationCode` | Kode aktivasi per kelas (hash, kuota, masa berlaku) |
-| `activation_code_usages` | `ActivationCodeUsage` | Pemakaian kode oleh roster |
-| `complaints` | `Complaint` | Keluhan siswa (immutable, tanpa status) |
-| `conversations` | `Conversation` | Satu ruang percakapan permanen per siswa |
-| `conversation_assignments` | `ConversationAssignment` | Periode penugasan Guru BK |
-| `messages` | `Message` | Pesan chat (tanpa `complaint_id`) |
-| `attachments` | `Attachment` | Lampiran pesan, disimpan privat |
-| `complaint_visibilities` | `ComplaintVisibility` | Sembunyikan keluhan per akun |
-| `message_visibilities` | `MessageVisibility` | Sembunyikan pesan per akun |
-| `conversation_visibilities` | `ConversationVisibility` | Sembunyikan percakapan per akun |
-| `attachment_visibilities` | `AttachmentVisibility` | Sembunyikan lampiran per akun |
-| `announcements` | `Announcement` | Pengumuman Guru BK |
-| `motivational_messages` | `MotivationalMessage` | Pesan motivasi |
-| `notifications` | `Notification` | Notifikasi internal website (teks generik) |
+| `complaints` | `Complaint` | Cerita pribadi pemilik akun (immutable, tanpa status) |
+| `conversations` | `Conversation` | Satu ruang percakapan per akun |
+| `messages` | `Message` | Pesan pemilik ruang; `assignment_id` nullable |
+| `attachments` | `Attachment` | Lampiran privat dengan status pemindaian |
+| `complaint_visibilities` | `ComplaintVisibility` | Sembunyikan cerita dari tampilan sendiri |
+| `message_visibilities` | `MessageVisibility` | Sembunyikan pesan dari tampilan sendiri |
+| `conversation_visibilities` | `ConversationVisibility` | Sembunyikan percakapan dari tampilan sendiri |
+| `attachment_visibilities` | `AttachmentVisibility` | Sembunyikan lampiran dari tampilan sendiri |
+| `announcements` | `Announcement` | Pengumuman terbit, hanya baca |
+| `motivational_messages` | `MotivationalMessage` | Pesan motivasi publik |
+| `notifications` | `Notification` | Notifikasi milik sendiri |
 | `privacy_consents` | `PrivacyConsent` | Persetujuan kebijakan privasi per versi |
 | `audit_logs` | `AuditLog` | Audit append-only |
+| `system_alerts` | `SystemAlert` | Laporan kendala teknis |
+| `system_alert_histories` | `SystemAlertHistory` | Riwayat status kendala |
+| `backup_runs` | `BackupRun` | Riwayat backup/restore |
+| `system_settings` | `SystemSetting` | Pengaturan operasional non-rahasia |
 | `deletion_ledger_entries` | `DeletionLedgerEntry` | Tombstone penghapusan permanen |
 
-## 2. Aturan integritas yang ditegakkan database
+## 3. Tabel lama yang dipertahankan
+
+Tabel berikut masih ada karena kompatibilitas skema V1, tetapi **tidak dipakai route V2**:
+
+- `classes`
+- `student_rosters`
+- `student_class_histories`
+- `activation_codes`
+- `activation_code_usages`
+- `conversation_assignments`
+
+Konsekuensi:
+
+- Registrasi V2 tidak memakai NIS, kode aktivasi, atau roster.
+- Tidak ada route V2 untuk mengelola kelas, roster, kode aktivasi, atau assignment.
+- `conversation_assignments` tetap memiliki constraint agar data historis valid, tetapi V2 tidak membuat assignment baru.
+- Relasi roster ke akun masih dapat ditampilkan sebagai informasi akun bila `student_rosters.user_id` tertaut.
+
+## 4. Perubahan skema V2
+
+Migration V2 melakukan:
+
+1. Memeriksa duplikat email yang hanya berbeda kapitalisasi; migrasi berhenti bila ada.
+2. Mengubah seluruh `users.email` menjadi huruf kecil.
+3. Membuat indeks unik `users_email_lower_unique` pada `lower(email)`.
+4. Mengganti constraint `users_role_check` agar hanya menerima `student` dan `teacher`.
+5. Mengubah role lama di luar dua nilai tersebut menjadi `teacher`; role default menjadi `student`.
+6. Membuat `messages.assignment_id` nullable agar pesan dapat dikirim tanpa penugasan.
+7. Tidak menghapus tabel/kolom lama.
+
+Down migration mengembalikan constraint role lama dan menghapus indeks lowercase. Down migration tidak memasang kembali `NOT NULL` pada `assignment_id` bila sudah ada pesan tanpa assignment, agar data tidak hilang.
+
+## 5. Aturan integritas utama
 
 | Aturan | Mekanisme |
 |---|---|
-| Satu roster ↔ satu akun | UNIQUE `student_rosters.user_id` (nullable) |
-| Satu siswa ↔ satu percakapan | UNIQUE `conversations.student_user_id` |
-| Keluhan tanpa status & tanpa edit | Tidak ada kolom `status`/`updated_at` di `complaints` |
+| Role hanya `student`/`teacher` | CHECK `users_role_check` |
+| Email unik case-insensitive | UNIQUE INDEX `users_email_lower_unique` + validasi aplikasi |
+| Email unik persis | UNIQUE `users.email` (warisan V1) |
+| Satu akun satu percakapan | UNIQUE `conversations.student_user_id` |
+| Pesan tanpa assignment | `messages.assignment_id` nullable |
+| Keluhan tanpa status/edit | Tidak ada kolom `status`/`updated_at` di `complaints` |
 | Pesan tanpa `complaint_id` | Kolom tidak dibuat; diuji otomatis |
-| Penugasan tidak tumpang tindih | `EXCLUDE USING gist (conversation_id WITH =, tstzrange(assigned_at, ended_at) WITH &&)` |
-| Hanya satu assignment aktif | Partial UNIQUE `(conversation_id) WHERE ended_at IS NULL` |
-| Satu kode aktif per kelas | Partial UNIQUE `(class_id) WHERE revoked_at IS NULL` |
-| Kuota kode tidak terlampaui | CHECK `used_count <= max_uses` |
-| Kode kedaluwarsa konsisten | CHECK `expires_at > created_at` |
-| Satu roster satu pemakaian kode | UNIQUE `activation_code_usages.student_roster_id` |
 | Visibilitas tidak ganda | UNIQUE `(resource_id, user_id)` pada empat tabel visibilitas |
 | Persetujuan tidak ganda | UNIQUE `(user_id, policy_version)` |
-| Periode assignment valid | CHECK `ended_at IS NULL OR ended_at > assigned_at` |
-| Riwayat kelas valid | CHECK `ended_at IS NULL OR ended_at > started_at` |
-| Enum terbatas | CHECK dari tipe `enum` Laravel (`role`, `feeling`, `category`, `scan_status`, `source_type`, `student_status`) |
-| Audit tidak dapat diubah | Trigger `audit_logs_no_update` & `audit_logs_no_delete` (append-only) |
+| Audit append-only | Trigger `audit_logs_no_update` dan `audit_logs_no_delete` |
+| Assignment lama tidak tumpang tindih | Exclusion constraint + partial unique aktif |
+| Kode aktivasi lama tetap valid | Partial unique + CHECK kuota/kedaluwarsa |
 
-Semua kolom waktu memakai `timestamptz`.
+## 6. Indeks utama
 
-## 3. Indeks utama
+- `users_email_lower_unique` pada `lower(email)`.
+- `complaints(student_user_id, created_at)`.
+- `messages(conversation_id, created_at)`, `messages(assignment_id, created_at)`, `messages(sender_user_id, created_at)`.
+- `notifications(user_id, read_at, created_at)`.
+- `audit_logs(occurred_at)`, `(actor_user_id, occurred_at)`, `(action, occurred_at)`, `(target_type, target_id)`.
+- `system_alerts(affected_role, last_occurred_at)`, `(read_at, last_occurred_at)`, indeks deduplikasi.
+- Indeks roster/kelas/kode aktivasi tetap ada untuk kompatibilitas.
 
-- `complaints(student_user_id, created_at)`, `complaints(category, created_at)`, `complaints(is_urgent, created_at)`
-- `messages(conversation_id, created_at)`, `messages(assignment_id, created_at)`, `messages(sender_user_id, created_at)`
-- `conversation_assignments(conversation_id, assigned_at)`, `(teacher_user_id, assigned_at)`
-- `notifications(user_id, read_at, created_at)`
-- `student_rosters(class_id, student_status)`, `student_rosters(student_name)`, `student_rosters(nis)` UNIQUE
-- `student_class_histories(student_roster_id, started_at)`, `(class_id, started_at)`
-- `audit_logs(occurred_at)`, `(actor_user_id, occurred_at)`, `(action, occurred_at)`, `(target_type, target_id)`
-- `deletion_ledger_entries(subject_reference, deleted_at)`
+## 7. Foreign key dan penghapusan
 
-## 4. Strategi penghapusan (foreign key)
+| Relasi | Perilaku |
+|---|---|
+| `student_rosters.class_id` → `classes` | RESTRICT |
+| `student_rosters.user_id` → `users` | SET NULL |
+| `complaints.student_user_id` → `users` | CASCADE |
+| `conversations.student_user_id` → `users` | CASCADE |
+| `conversation_assignments.teacher_user_id` → `users` | RESTRICT |
+| `messages.conversation_id` → `conversations` | CASCADE |
+| `messages.assignment_id` → `conversation_assignments` | CASCADE, nullable |
+| `messages.sender_user_id` → `users` | CASCADE |
+| `attachments.message_id` → `messages` | CASCADE |
+| Tabel visibilitas | CASCADE |
+| `audit_logs.actor_user_id` → `users` | SET NULL |
+| `deletion_ledger_entries.performed_by` → `users` | SET NULL |
 
-| Relasi | Perilaku | Alasan |
-|---|---|---|
-| `student_rosters.class_id` → `classes` | RESTRICT | Kelas berisi siswa tidak boleh hilang diam-diam |
-| `student_class_histories.*` | RESTRICT | Riwayat kelas tidak boleh terhapus otomatis |
-| `student_rosters.user_id` → `users` | SET NULL | Akun dihapus, roster sekolah tetap ada |
-| `activation_codes.class_id`, `.created_by` | RESTRICT / SET NULL | Riwayat kode dipertahankan |
-| `activation_code_usages.student_roster_id` | SET NULL | Identitas boleh dilepas, agregat kuota tetap |
-| `complaints.student_user_id`, `conversations.student_user_id` | CASCADE | Penghapusan permanen siswa menghapus datanya |
-| `conversation_assignments.teacher_user_id` | RESTRICT | Riwayat penugasan tidak boleh hilang; akun BK dinonaktifkan |
-| `conversation_assignments.assigned_by` | SET NULL | Referensi pelaku perubahan boleh dilepas |
-| `messages.conversation_id`, `messages.assignment_id`, `messages.sender_user_id` | CASCADE | Pesan tidak bermakna tanpa percakapan/assignment |
-| `attachments.message_id` | CASCADE | Lampiran mengikuti pesan |
-| Tabel visibilitas | CASCADE | Baris visibilitas tidak bermakna tanpa sumbernya |
-| `audit_logs.actor_user_id` | SET NULL | Audit tetap tersimpan; hanya referensi aktor dikosongkan |
-| `deletion_ledger_entries.performed_by` | SET NULL | Tombstone tetap tersimpan |
+Menghapus akun akan menghapus keluhan, percakapan, pesan, dan lampiran miliknya, tetapi roster sekolah tetap ada dan `user_id` roster menjadi null. Prosedur penghapusan akun tidak disediakan sebagai route V2.
 
-Catatan: karena `messages.assignment_id` memakai CASCADE, penghapusan percakapan (yang juga menghapus assignment) tidak gagal oleh sisa pesan. Aplikasi tidak boleh menghapus satu assignment secara terpisah.
-
-## 5. Keputusan interpretasi ERD
-
-Hal-hal berikut tidak diatur eksplisit di ERD dan perlu dikonfirmasi pemilik proyek:
-
-1. **Nama primary key** mengikuti ERD (`user_id`, `complaint_id`, `student_roster_id`, dst.), bukan `id` bawaan Laravel. Model menyesuaikan lewat `$primaryKey`.
-2. **Tabel visibilitas** memakai PK surrogat `id` ditambah UNIQUE `(resource_id, user_id)`. ERD hanya menetapkan pasangan unik; kolom PK tambahan tidak mengubah semantik.
-3. **`announcements.author_id` dan `activation_codes.created_by` dibuat nullable + SET NULL** (ERD tidak menandai nullable) agar akun Guru BK dapat dihapus tanpa menghapus pengumuman/riwayat kode.
-4. **`motivational_messages.source_type`** diisi `counselor` atau `system`; ERD tidak menetapkan nilai.
-5. **`notifications`** adalah tabel kustom sesuai ERD, bukan tabel notifikasi bawaan Laravel (`Notifiable`/`DatabaseNotification`).
-6. **Nama tabel deletion ledger** menjadi `deletion_ledger_entries` (ERD: `DeletionLedger`), mengikuti konvensi jamak Laravel.
-7. **`messages.assignment_id` memakai ON DELETE CASCADE** (lihat bagian 4).
-8. **Trigger append-only pada `audit_logs`**, kecuali pengosongan `actor_user_id` oleh foreign key saat akun aktor dihapus.
-
-`ERD.md` belum diubah. Jika keputusan pada bagian ini disetujui, ERD akan diperbarui pada revisi berikutnya.
-
-## 6. Seeder data sintetis
+## 8. Seeder data sintetis
 
 `Database\Seeders\DemoDataSeeder` membuat:
 
-- 1 Pengelola Sistem, 2 Guru BK, 4 siswa (email `@sapa-jiwa.test`).
-- 2 kelas (7A, 7B), 15 roster, 15 riwayat kelas.
-- 3 kode aktivasi (kedaluwarsa, dicabut, aktif) dan 4 pemakaian kode.
-- 4 keluhan (1 urgent), 2 percakapan, 3 assignment (termasuk satu perpindahan Guru BK).
-- 6 pesan (termasuk pesan diedit dan pesan urgent), 2 lampiran (`clean`, `quarantined`).
-- 2 pengumuman, 2 pesan motivasi, 3 notifikasi, visibilitas contoh.
-- Persetujuan privasi, 3 audit log, 1 entri deletion ledger.
+- 4 akun: 1 `teacher`, 3 `student` (email `@sapa-jiwa.test`).
+- 2 cerita, 2 percakapan, 3 pesan (semua `assignment_id` null).
+- 2 pengumuman (satu draf), 2 pesan motivasi sistem.
+- Data pendukung seperti roster/kelas seperlunya untuk tampilan akun.
+- Tidak ada akun Guru BK, admin, assignment, kode aktivasi, atau data pribadi nyata.
 
-Password semua akun demo: `DemoPassword!2026` (hanya untuk lokal; bukan kredensial nyata).
+Seeder dilewati bila `guru.contoh@sapa-jiwa.test` sudah ada.
 
-Menjalankan:
+Menjalankan pada database V2 yang sudah dikonfirmasi:
 
 ```powershell
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 ```
 
 **Peringatan:** `migrate:fresh` menghapus seluruh tabel. Jangan dijalankan pada database berisi data penting.
 
-## 7. Pengujian
-
-`tests/Feature/DatabaseSchemaTest.php` menguji 13 skenario: pemisahan keluhan/pesan, unique percakapan dan roster, penolakan assignment tumpang tindih, penolakan visibilitas ganda, audit append-only, satu kode aktif per kelas, batas kuota, dan efek penghapusan akun siswa terhadap roster.
+## 9. Pengujian
 
 ```powershell
-php artisan test --filter=DatabaseSchemaTest
+php artisan test tests/Feature/DatabaseSchemaTest.php
 ```
 
-## 8. Langkah berikutnya (belum dikerjakan)
+`DatabaseSchemaTest` mencakup 14 skenario:
 
-- Policy/otorisasi dan query scope per assignment (Tahap 4–5).
-- Service registrasi dengan transaksi + row lock untuk kuota kode.
-- Prosedur penghapusan permanen + penulisan deletion ledger.
+- pemisahan keluhan/pesan;
+- pesan tanpa assignment;
+- role hanya `student`/`teacher`;
+- satu percakapan per akun;
+- satu roster satu akun;
+- assignment aktif tidak tumpang tindih;
+- assignment berurutan diterima;
+- visibilitas tidak ganda;
+- audit tidak dapat diubah/dihapus;
+- satu kode aktif per kelas (skema lama);
+- kuota kode (skema lama);
+- penghapusan akun menghapus data pribadi tetapi roster tetap;
+- seeder V2 hanya membuat dua role dan pesan tanpa assignment.
+
+Hasil penuh terakhir: **191 tes lulus, 1.960 assertion** (`php artisan test`, 6 Desember 2026).
+
+## 10. Batasan
+
+- Tabel lama tidak dibersihkan; hanya tidak dipakai route V2.
+- Belum ada prosedur UI untuk membuat/menonaktifkan akun.
+- Belum ada migration produksi; semua pengujian memakai database lokal terpisah.
+- Skema lengkap dan riwayat kolom ada di `database/migrations/` dan `docs/ERD.md`.

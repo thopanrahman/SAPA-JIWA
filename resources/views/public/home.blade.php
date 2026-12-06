@@ -1,7 +1,7 @@
 @extends('public.layout')
 
 @section('title', 'Beranda - SAPA JIWA')
-@section('description', 'Setiap perasaanmu berarti. SAPA JIWA adalah ruang aman untuk mengenali perasaan dan bercerita bersama Guru BK MTs Muhammadiyah 1 Samarinda.')
+@section('description', 'Setiap perasaanmu berarti. SAPA JIWA adalah ruang aman untuk mengenali perasaan dan menuliskan cerita secara pribadi di MTs Muhammadiyah 1 Samarinda.')
 
 @section('content')
     <section aria-labelledby="hero-judul" class="relative isolate overflow-hidden rounded-[2rem] border border-[#eadfff] bg-gradient-to-br from-[#f4eaff] via-[#fbf8ff] to-[#e8dcff] px-6 pb-7 pt-8 shadow-[0_18px_60px_-35px_rgba(91,48,151,.35)] sm:px-9 sm:pt-10 lg:min-h-[420px] lg:px-14 lg:py-12">
@@ -72,7 +72,7 @@
             <div class="relative z-10 max-w-[62%]">
                 <p class="text-[10px] font-black uppercase tracking-[.16em] text-[#8053bd]">Kenali ruangmu</p>
                 <h2 class="mt-2 font-heading text-xl font-extrabold leading-tight text-[#3b285a] sm:text-2xl">Tentang SAPA JIWA</h2>
-                <p class="mt-2 text-xs font-semibold leading-relaxed text-[#74638c]">Ruang aman untuk mengenali perasaan, bercerita, dan mendapatkan pendampingan dari Guru BK.</p>
+                <p class="mt-2 text-xs font-semibold leading-relaxed text-[#74638c]">Ruang aman untuk mengenali perasaan dan menuliskan cerita secara pribadi.</p>
                 <a href="{{ route('tentang') }}" class="mt-4 inline-flex rounded-full bg-[#6230b3] px-4 py-2.5 text-[10px] font-extrabold text-white transition hover:bg-[#51239d]">Pelajari Lebih Lanjut <span class="ml-2">→</span></a>
             </div>
             <div aria-hidden="true" class="absolute -bottom-10 -right-6 -z-0 h-52 w-52 rounded-full bg-[#d9c7f5]"></div>
@@ -88,7 +88,7 @@
         <div class="mt-5 grid gap-4 sm:grid-cols-3">
             <div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eee5ff] text-xs font-black text-[#7138d3]">1</span><p class="text-xs leading-relaxed text-[#76698b]"><strong class="block text-[#382653]">Kenali perasaanmu</strong> Tidak perlu buru-buru memberi nama. Mulai dengan memahami apa yang kamu rasakan.</p></div>
             <div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e8f5df] text-xs font-black text-[#5b9839]">2</span><p class="text-xs leading-relaxed text-[#76698b]"><strong class="block text-[#382653]">Ceritakan dengan nyaman</strong> Sampaikan hal yang ingin kamu bagikan melalui Ruang Cerita.</p></div>
-            <div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff2d9] text-xs font-black text-[#c18425]">3</span><p class="text-xs leading-relaxed text-[#76698b]"><strong class="block text-[#382653]">Dapatkan pendampingan</strong> Guru BK dapat mendengarkan dan mendampingimu melalui percakapan.</p></div>
+            <div class="flex gap-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fff2d9] text-xs font-black text-[#c18425]">3</span><p class="text-xs leading-relaxed text-[#76698b]"><strong class="block text-[#382653]">Lanjutkan kapan saja</strong> Ceritamu tersimpan di ruang pribadimu dan bisa kamu buka kembali.</p></div>
         </div>
     </section>
 
@@ -109,10 +109,10 @@
 
         <div class="mt-5 grid gap-3 sm:grid-cols-3">
             <p class="rounded-2xl bg-white/5 px-4 py-3 text-[11px] font-semibold leading-relaxed text-white/75 ring-1 ring-white/10">
-                <strong class="block text-white">Bicara dengan Guru BK</strong> Masuk aplikasi lalu buka menu Percakapan, atau datangi ruang BK pada jam sekolah.
+                <strong class="block text-white">Mulai dari Ruang Cerita</strong> Masuk aplikasi lalu buka menu Percakapan untuk menuliskan ceritamu, atau datangi ruang BK pada jam sekolah.
             </p>
             <p class="rounded-2xl bg-white/5 px-4 py-3 text-[11px] font-semibold leading-relaxed text-white/75 ring-1 ring-white/10">
-                <strong class="block text-white">Kerahasiaan</strong> Keluhan dan percakapan hanya dapat dibaca olehmu dan Guru BK yang berwenang.
+                <strong class="block text-white">Kerahasiaan</strong> Keluhan dan percakapan hanya dapat dibaca olehmu.
             </p>
             <p class="rounded-2xl bg-white/5 px-4 py-3 text-[11px] font-semibold leading-relaxed text-white/75 ring-1 ring-white/10">
                 <strong class="block text-white">Kontak resmi sekolah</strong> Informasi bantuan resmi sedang dikonfirmasi dengan pihak sekolah.

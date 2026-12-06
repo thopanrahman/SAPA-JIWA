@@ -22,14 +22,14 @@
                 <span class="rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700 ring-1 ring-amber-200">Pengelola Sistem</span>
             </div>
 
-            <section class="mt-8" x-data="{ open: false }">
+            <section class="mt-8" x-data="togglePanel" data-open-label="Sembunyikan status" data-closed-label="Lihat status fondasi">
                 <button type="button"
                         class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-                        x-on:click="open = ! open"
-                        :aria-expanded="open.toString()"
+                        x-on:click="toggle"
+                        :aria-expanded="expanded"
                         aria-controls="status-fondasi">
-                    <span x-text="open ? 'Sembunyikan status' : 'Lihat status fondasi'">Lihat status fondasi</span>
-                    <svg class="h-4 w-4 transition-transform" :class="open ? 'rotate-180' : ''" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <span x-text="toggleLabel">Lihat status fondasi</span>
+                    <svg class="h-4 w-4 transition-transform" :class="arrowClass" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
                     </svg>
                 </button>

@@ -6,19 +6,19 @@ use App\Events\MessageRead;
 use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\MessageVisibility;
-use App\Models\User;
-use App\Services\AssignmentService;
 use App\Services\MessageService;
 use App\Services\TimelineService;
 use App\Support\SafeBroadcast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Ruang percakapan siswa dan pemilihan/pergantian Guru BK.
+ * Ruang percakapan pribadi V2.
+ *
+ * Setiap pengguna hanya dapat membuka percakapannya sendiri. Tidak ada
+ * pemilihan atau penugasan Guru BK pada versi simulasi ini.
  */
 class ConversationController extends Controller
 {
@@ -33,28 +33,17 @@ class ConversationController extends Controller
         if ($conversation === null) {
             return redirect()
                 ->route('student.complaints.create')
-                ->with('status', 'Kirim keluhan pertama Anda untuk membuka ruang percakapan.');
+                ->with('status', 'Kirim cerita pertama Anda untuk membuka ruang percakapan.');
         }
 
         Gate::authorize('view', $conversation);
 
-        // Pesan yang ditujukan kepada siswa ditandai sudah dibaca.
+        // Pesan yang ditujukan kepada pemilik ruang ditandai sudah dibaca.
         $markedRead = $messages->markRead($conversation, $user);
 
         if ($markedRead > 0) {
             SafeBroadcast::dispatch(new MessageRead($conversation->conversation_id, $user->user_id));
         }
-
-        $activeAssignment = $conversation->assignments()
-            ->whereNull('ended_at')
-            ->with('teacher')
-            ->first();
-
-        $counselors = User::query()
-            ->where('role', User::ROLE_COUNSELOR)
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
 
         $hiddenMessageIds = MessageVisibility::query()
             ->where('user_id', $user->user_id)
@@ -68,36 +57,8 @@ class ConversationController extends Controller
 
         return view('student.conversations.show', [
             'conversation' => $conversation,
-            'activeAssignment' => $activeAssignment,
-            'counselors' => $counselors,
             'timeline' => $timelineItems->reject($isHidden)->values(),
             'hiddenMessages' => $timelineItems->filter($isHidden)->map(fn (array $item) => $item['message'])->values(),
-            'assignmentHistory' => $conversation->assignments()->with('teacher')->orderBy('assigned_at')->get(),
         ]);
-    }
-
-    public function assign(Request $request, AssignmentService $assignments): RedirectResponse
-    {
-        $validated = $request->validate([
-            'teacher_user_id' => [
-                'required',
-                'integer',
-                Rule::exists('users', 'user_id')->where('role', User::ROLE_COUNSELOR),
-            ],
-        ]);
-
-        $user = $request->user();
-
-        $conversation = Conversation::query()
-            ->where('student_user_id', $user->user_id)
-            ->firstOrFail();
-
-        $teacher = User::findOrFail($validated['teacher_user_id']);
-
-        $assignments->assign($conversation, $teacher, $user);
-
-        return redirect()
-            ->route('student.conversation.show')
-            ->with('status', 'Guru BK '.$teacher->name.' sekarang menangani percakapan Anda.');
     }
 }

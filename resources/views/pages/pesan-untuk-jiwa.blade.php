@@ -136,28 +136,8 @@
 @endphp
 
 @section('content')
-    <div x-data="{ 
-            activeModal: false,
-            modalTitle: '',
-            modalCategory: '',
-            modalContent: '',
-            modalTip: '',
-            quotesList: {{ json_encode($dailyQuotes) }},
-            currentQuoteIndex: 0,
-            get currentQuote() {
-                return this.quotesList[this.currentQuoteIndex];
-            },
-            nextQuote() {
-                this.currentQuoteIndex = (this.currentQuoteIndex + 1) % this.quotesList.length;
-            },
-            openMessage(title, category, content, tip) {
-                this.modalTitle = title;
-                this.modalCategory = category;
-                this.modalContent = content;
-                this.modalTip = tip;
-                this.activeModal = true;
-            }
-         }" 
+    <div x-data="pesanUntukJiwaPage"
+         data-quotes="{{ json_encode($dailyQuotes) }}"
          class="space-y-8 lg:space-y-12">
 
         {{-- 1. HERO SECTION --}}
@@ -209,9 +189,9 @@
                             <img src="{{ asset('assets/shared/schoolmates-waving.jpg') }}"
                                  alt="Ilustrasi siswa dan siswi MTs Muhammadiyah 1 Samarinda tersenyum semangat dan saling mendukung"
                                  class="h-[250px] w-full object-cover object-top sm:h-[300px]"
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                 data-img-fallback-sibling="flex">
 
-                            <div style="display: none;" class="flex min-h-[250px] flex-col items-center justify-center bg-gradient-to-b from-purple-100/70 to-indigo-100/50 p-6 text-center dark:from-purple-950/50 dark:to-[#171228]">
+                            <div class="sapa-initially-hidden flex min-h-[250px] flex-col items-center justify-center bg-gradient-to-b from-purple-100/70 to-indigo-100/50 p-6 text-center dark:from-purple-950/50 dark:to-[#171228]">
                                 <svg viewBox="0 0 340 220" class="h-44 w-full max-w-xs" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="170" cy="110" r="85" class="fill-purple-200/50 dark:fill-purple-900/40"/>
                                     <circle cx="120" cy="90" r="22" fill="#F6C39B"/>
@@ -249,7 +229,7 @@
                             Satu Pesan untuk Hari Ini
                         </span>
 
-                        <button @click="nextQuote()"
+                        <button @click="nextQuote"
                                 type="button"
                                 title="Klik untuk mengganti kutipan motivasi harian"
                                 class="inline-flex items-center gap-1 rounded-full border border-purple-100 bg-purple-50/80 px-2.5 py-1 text-[11px] font-bold text-purple-700 transition hover:bg-purple-100 dark:border-purple-800/60 dark:bg-purple-950/60 dark:text-purple-300 dark:hover:bg-purple-900/50">
@@ -265,12 +245,12 @@
                     </div>
 
                     <blockquote class="-mt-2 text-xl font-black leading-snug text-[#2B1B49] sm:text-2xl dark:text-white"
-                                x-text="currentQuote.quote">
+                                x-text="currentQuoteText">
                         “Kamu tidak harus menjadi sempurna untuk menjadi seseorang yang berharga.”
                     </blockquote>
 
                     <p class="mt-3 text-sm font-semibold leading-relaxed text-[#65577B] dark:text-slate-300"
-                       x-text="currentQuote.sub">
+                       x-text="currentQuoteSub">
                         Berikan dirimu kesempatan untuk tumbuh. Setiap langkah kecil tetap berarti.
                     </p>
 
@@ -323,11 +303,15 @@
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($cards as $card)
-                        <article @click="openMessage('{{ addslashes($card['title']) }}', '{{ addslashes($card['category']) }}', '{{ addslashes($card['content']) }}', '{{ addslashes($card['tip']) }}')"
+                        <article data-msg-title="{{ $card['title'] }}"
+                                 data-msg-category="{{ $card['category'] }}"
+                                 data-msg-content="{{ $card['content'] }}"
+                                 data-msg-tip="{{ $card['tip'] }}"
+                                 @click="openFromCard"
                                  role="button"
                                  tabindex="0"
-                                 @keydown.enter="openMessage('{{ addslashes($card['title']) }}', '{{ addslashes($card['category']) }}', '{{ addslashes($card['content']) }}', '{{ addslashes($card['tip']) }}')"
-                                 @keydown.space.prevent="openMessage('{{ addslashes($card['title']) }}', '{{ addslashes($card['category']) }}', '{{ addslashes($card['content']) }}', '{{ addslashes($card['tip']) }}')"
+                                 @keydown.enter="openFromCard"
+                                 @keydown.space.prevent="openFromCard"
                                  class="group relative flex flex-col justify-between cursor-pointer rounded-2xl border {{ $card['border_light'] }} {{ $card['bg_light'] }} {{ $card['dark_card'] }} p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 {{ $card['hover_border'] }} hover:shadow-md focus:outline-none focus:ring-2 focus:ring-purple-500">
                             
                             <div>

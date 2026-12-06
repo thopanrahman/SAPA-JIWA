@@ -1,3 +1,6 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/nunito';
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,8 +11,8 @@
 [x-cloak] { display: none !important; }
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', 'Nunito', ui-sans-serif, system-ui, sans-serif;
-    --font-heading: 'Nunito', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Nunito Variable', 'Nunito', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: 'Space Grotesk Variable', 'Space Grotesk', 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --color-primary: #7138D3;
     --color-secondary: #A855F7;
     --color-lavender: #EDE5FA;
@@ -22,9 +25,90 @@
 }
 
 html { scroll-padding-top: 1rem; }
-body { font-family: 'Plus Jakarta Sans', 'Nunito', sans-serif; }
+
+body {
+    font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-heading);
+}
+
+.sapa-public-layout .font-heading {
+    font-family: 'Nunito Variable', 'Nunito', 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
 
 /* Preflight Tailwind memberi `margin: 0` ke semua elemen (`*`), sehingga
    `margin: auto` bawaan <dialog> hilang dan modal menempel ke kiri atas.
    Kembalikan perilaku tengah untuk dialog modal. */
 dialog:modal { margin: auto; }
+
+/* Utilitas fallback elemen tersembunyi awal tanpa atribut HTML `style="display: none;"`
+   (ditampilkan lewat CSSOM oleh resources/js/image-fallbacks.js saat gambar gagal dimuat). */
+.sapa-initially-hidden {
+    display: none;
+}
+
+/* Kartu pastel Ruang Cerita (dipindahkan dari blok <style> inline public/story.blade.php) */
+.cerita-card-pastel {
+    background-color: #ede8f8;
+    border-color: #dcd1f3;
+}
+.cerita-card-pastel:hover {
+    border-color: #cfbff0;
+}
+.dark .cerita-card-pastel {
+    background-color: #1a1429 !important;
+    border-color: rgba(147, 51, 234, 0.3) !important;
+}
+.dark .cerita-card-pastel:hover {
+    border-color: rgba(168, 85, 247, 0.5) !important;
+}
+
+/* Palet kategori keluhan (config/sapa.php) tanpa atribut `style="..."` inline */
+.sapa-cat-akademik {
+    --sapa-cat: #3B82F6;
+    --sapa-cat-bg: rgba(59, 130, 246, 0.12);
+    --sapa-cat-bg-soft: rgba(59, 130, 246, 0.08);
+}
+.sapa-cat-pertemanan {
+    --sapa-cat: #EC4899;
+    --sapa-cat-bg: rgba(236, 72, 153, 0.12);
+    --sapa-cat-bg-soft: rgba(236, 72, 153, 0.08);
+}
+.sapa-cat-keluarga {
+    --sapa-cat: #EAB308;
+    --sapa-cat-bg: rgba(234, 179, 8, 0.12);
+    --sapa-cat-bg-soft: rgba(234, 179, 8, 0.08);
+}
+.sapa-cat-lingkungan {
+    --sapa-cat: #22C55E;
+    --sapa-cat-bg: rgba(34, 197, 94, 0.12);
+    --sapa-cat-bg-soft: rgba(34, 197, 94, 0.08);
+}
+.sapa-cat-pribadi {
+    --sapa-cat: #A855F7;
+    --sapa-cat-bg: rgba(168, 85, 247, 0.12);
+    --sapa-cat-bg-soft: rgba(168, 85, 247, 0.08);
+}
+.sapa-cat-default {
+    --sapa-cat: #7C3AED;
+    --sapa-cat-bg: rgba(124, 58, 237, 0.12);
+    --sapa-cat-bg-soft: rgba(124, 58, 237, 0.08);
+}
+
+.sapa-cat-badge {
+    color: var(--sapa-cat, #7C3AED);
+    border-color: var(--sapa-cat, #7C3AED);
+    background-color: var(--sapa-cat-bg-soft, rgba(124, 58, 237, 0.08));
+}
+.sapa-cat-pill {
+    color: var(--sapa-cat, #7C3AED);
+    background-color: var(--sapa-cat-bg, rgba(124, 58, 237, 0.12));
+}
+.sapa-cat-border-l {
+    border-left-color: var(--sapa-cat, #7C3AED);
+}
+.sapa-cat-bar {
+    background-color: var(--sapa-cat, #7C3AED);
+}

@@ -1,6 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.bk-dashboard')
 
 @section('title', 'Pesan Motivasi — SAPA JIWA')
+@section('header_title', 'Pesan Motivasi')
+@section('header_subtitle', 'Pesan singkat untuk siswa. Tidak memuat data pribadi.')
 
 @section('content')
     @php
@@ -8,20 +10,6 @@
     @endphp
 
     <div class="space-y-6">
-        {{-- Header --}}
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h1 class="font-heading text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Pesan motivasi</h1>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Pesan singkat untuk siswa. Tidak memuat data pribadi.
-                </p>
-            </div>
-            <a href="{{ route('counselor.dashboard') }}"
-               class="rounded-xl border border-purple-200 px-3 py-2 text-xs font-semibold text-[#7C3AED] transition hover:bg-purple-50 dark:border-purple-800/50 dark:text-purple-300 dark:hover:bg-purple-950/40">
-                Dashboard
-            </a>
-        </div>
-
         {{-- Form pesan baru --}}
         <section class="overflow-hidden rounded-3xl border border-purple-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-[#1C1C2A]">
             <div class="flex items-center gap-3 border-b border-purple-100 bg-gradient-to-r from-[#EDE5FA]/80 to-white px-5 py-4 dark:border-slate-800 dark:from-purple-950/40 dark:to-[#1C1C2A] sm:px-6">
@@ -32,17 +20,18 @@
                 </div>
                 <div>
                     <h2 class="text-sm font-bold text-slate-900 dark:text-white">Tulis pesan baru</h2>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Pesan akan tampil di beranda siswa.</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Pesan akan tampil di halaman Beranda (Pesan untuk Jiwa) tanpa data pribadi.</p>
                 </div>
             </div>
 
             <form method="POST" action="{{ route('counselor.motivations.store') }}"
-                  x-data="{ length: {{ strlen(old('content', '')) }} }"
+                  x-data="charCounter"
+                  data-initial-length="{{ strlen(old('content', '')) }}"
                   class="space-y-3 p-5 sm:p-6">
                 @csrf
                 <label for="content" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Pesan motivasi</label>
                 <textarea id="content" name="content" rows="3" required maxlength="1000"
-                          x-on:input="length = $event.target.value.length"
+                          x-on:input="updateLength"
                           placeholder="Tulis pesan motivasi singkat..."
                           class="block w-full rounded-2xl border border-purple-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-xs focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-slate-700 dark:bg-[#11111B] dark:text-white dark:focus:ring-purple-900/60">{{ old('content') }}</textarea>
                 @error('content')
@@ -106,7 +95,7 @@
 
                     @if (! $isSystem)
                         <form method="POST" action="{{ route('counselor.motivations.destroy', $message) }}"
-                              onsubmit="return confirm('Hapus pesan motivasi ini?');">
+                              data-confirm="Hapus pesan motivasi ini?">
                             @csrf
                             @method('DELETE')
                             <button type="submit"

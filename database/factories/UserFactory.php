@@ -45,17 +45,10 @@ class UserFactory extends Factory
         ]);
     }
 
-    public function counselor(): static
+    public function teacher(): static
     {
         return $this->state(fn (array $attributes) => [
-            'role' => User::ROLE_COUNSELOR,
-        ]);
-    }
-
-    public function systemAdmin(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'role' => User::ROLE_SYSTEM_ADMIN,
+            'role' => User::ROLE_TEACHER,
         ]);
     }
 }

@@ -8,10 +8,13 @@ use App\Models\Conversation;
 use App\Models\ConversationAssignment;
 use App\Models\Message;
 use App\Models\MessageVisibility;
+use App\Models\User;
 use App\Services\MessageService;
 use App\Services\TimelineService;
 use App\Support\SafeBroadcast;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -27,36 +30,14 @@ class ConversationController extends Controller
     {
         $counselor = $request->user();
 
-        $conversations = Conversation::query()
-            ->whereHas('assignments', fn ($query) => $query->where('teacher_user_id', $counselor->user_id))
-            ->with(['student.roster.schoolClass'])
-            ->orderByDesc('updated_at')
-            ->paginate(20);
+        $conversations = $this->conversationQuery($counselor)
+            ->paginate(20)
+            ->withQueryString();
 
-        $assignmentIds = ConversationAssignment::query()
-            ->where('teacher_user_id', $counselor->user_id)
-            ->pluck('assignment_id');
-
-        $unreadByConversation = Message::query()
-            ->whereIn('assignment_id', $assignmentIds)
-            ->where('sender_user_id', '!=', $counselor->user_id)
-            ->whereNull('read_at')
-            ->selectRaw('conversation_id, count(*) as total')
-            ->groupBy('conversation_id')
-            ->pluck('total', 'conversation_id');
-
-        $lastMessages = Message::query()
-            ->whereIn('assignment_id', $assignmentIds)
-            ->orderByDesc('created_at')
-            ->get()
-            ->unique('conversation_id')
-            ->keyBy('conversation_id');
-
-        return view('counselor.conversations.index', [
-            'conversations' => $conversations,
-            'unreadByConversation' => $unreadByConversation,
-            'lastMessages' => $lastMessages,
-        ]);
+        return view('counselor.conversations.index', array_merge(
+            $this->sidebarData($counselor),
+            ['conversations' => $conversations],
+        ));
     }
 
     public function show(Request $request, Conversation $conversation, TimelineService $timeline, MessageService $messages): View
@@ -89,15 +70,62 @@ class ConversationController extends Controller
             ->whereNull('ended_at')
             ->first();
 
-        return view('counselor.conversations.show', [
-            'conversation' => $conversation,
-            'activeAssignment' => $activeAssignment,
-            'timeline' => $timelineItems->reject($isHidden)->values(),
-            'hiddenMessages' => $timelineItems->filter($isHidden)->map(fn (array $item) => $item['message'])->values(),
-            'myAssignments' => $conversation->assignments()
-                ->where('teacher_user_id', $counselor->user_id)
-                ->orderBy('assigned_at')
-                ->get(),
-        ]);
+        return view('counselor.conversations.show', array_merge(
+            $this->sidebarData($counselor),
+            [
+                'conversations' => $this->conversationQuery($counselor)->limit(50)->get(),
+                'conversation' => $conversation,
+                'activeAssignment' => $activeAssignment,
+                'timeline' => $timelineItems->reject($isHidden)->values(),
+                'hiddenMessages' => $timelineItems->filter($isHidden)->map(fn (array $item) => $item['message'])->values(),
+                'myAssignments' => $conversation->assignments()
+                    ->where('teacher_user_id', $counselor->user_id)
+                    ->orderBy('assigned_at')
+                    ->get(),
+            ],
+        ));
+    }
+
+    /**
+     * Daftar percakapan yang terlihat oleh Guru BK, terbaru lebih dahulu.
+     */
+    private function conversationQuery(User $counselor): Builder
+    {
+        return Conversation::query()
+            ->whereHas('assignments', fn ($query) => $query->where('teacher_user_id', $counselor->user_id))
+            ->with(['student.roster.schoolClass'])
+            ->orderByDesc('updated_at');
+    }
+
+    /**
+     * Data ringkas untuk panel daftar percakapan di samping ruang chat.
+     *
+     * @return array{unreadByConversation: Collection, lastMessages: Collection}
+     */
+    private function sidebarData(User $counselor): array
+    {
+        $assignmentIds = ConversationAssignment::query()
+            ->where('teacher_user_id', $counselor->user_id)
+            ->pluck('assignment_id');
+
+        $unreadByConversation = Message::query()
+            ->whereIn('assignment_id', $assignmentIds)
+            ->where('sender_user_id', '!=', $counselor->user_id)
+            ->whereNull('read_at')
+            ->selectRaw('conversation_id, count(*) as total')
+            ->groupBy('conversation_id')
+            ->pluck('total', 'conversation_id');
+
+        $lastMessages = Message::query()
+            ->whereIn('assignment_id', $assignmentIds)
+            ->orderByDesc('created_at')
+            ->get()
+            ->unique('conversation_id')
+            ->keyBy('conversation_id');
+
+        return [
+            'unreadByConversation' => $unreadByConversation,
+            'lastMessages' => $lastMessages,
+        ];
     }
 }

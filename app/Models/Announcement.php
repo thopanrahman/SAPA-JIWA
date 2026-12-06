@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Pengumuman dari Guru BK. `published_at` kosong berarti masih draf.
+ * Pengumuman dari sekolah. `published_at` kosong berarti masih draf.
  */
 class Announcement extends Model
 {

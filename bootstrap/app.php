@@ -17,19 +17,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Di belakang reverse proxy yang mengakhiri TLS (mis. Render), Laravel
-        // perlu mempercayai header X-Forwarded-* agar HTTPS dan cookie Secure
-        // terdeteksi dengan benar. Kosongkan TRUSTED_PROXIES bila tidak memakai
-        // reverse proxy, atau isi daftar IP proxy yang dipisahkan koma.
-        $trustedProxies = env('TRUSTED_PROXIES');
-
-        if (is_string($trustedProxies) && $trustedProxies !== '') {
-            $middleware->trustProxies(
-                at: $trustedProxies === '*'
-                    ? '*'
-                    : array_values(array_filter(array_map('trim', explode(',', $trustedProxies)))),
-            );
-        }
+        // Trusted proxy dibaca dari config/trustedproxy.php (berbasis TRUSTED_PROXIES)
+        // agar kompatibel dengan `config:cache`, menolak wildcard '*', dan default
+        // kosong ([]) sehingga header X-Forwarded-* dari klien langsung diabaikan.
+        // Hanya 4 header proxy standar yang benar-benar diperlukan yang dipercaya.
+        $middleware->trustProxies(
+            headers: Request::HEADER_X_FORWARDED_FOR |
+                Request::HEADER_X_FORWARDED_HOST |
+                Request::HEADER_X_FORWARDED_PORT |
+                Request::HEADER_X_FORWARDED_PROTO,
+        );
 
         // Timeout sesi dan header keamanan untuk seluruh request web.
         $middleware->web(append: [
@@ -50,4 +47,19 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->reportable(function (\Throwable $exception): void {
+            try {
+                $request = app()->bound('request') ? app('request') : null;
+                $httpRequest = $request instanceof Request ? $request : null;
+
+                app(\App\Services\SystemAlertService::class)->reportException(
+                    $exception,
+                    $httpRequest,
+                    $httpRequest?->user(),
+                );
+            } catch (\Throwable) {
+                // Fail-safe: kegagalan pencatatan kendala tidak boleh memperburuk exception handler.
+            }
+        });
     })->create();

@@ -1,12 +1,12 @@
-@php($isStudent = auth()->user()->isStudent())
+@php($isOwner = true)
 
 <form method="POST" action="{{ route('messages.store', $conversation) }}" enctype="multipart/form-data"
-      class="space-y-2" data-composer @submit="submit($event)">
+      class="space-y-2" data-composer @submit="submit">
     @csrf
 
     <label for="content" class="sr-only">Tulis pesan</label>
     <textarea id="content" name="content" rows="2" required maxlength="5000" x-model="content"
-              placeholder="Tulis pesan untuk {{ $isStudent ? 'Guru BK' : 'siswa' }}..."
+              placeholder="Tulis pesan..."
               class="block w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#7C3AED] focus:outline-none focus:ring-1 focus:ring-[#7C3AED] dark:border-[#2D2D3F] dark:bg-[#11111B] dark:text-slate-100 dark:placeholder:text-slate-500"></textarea>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -21,7 +21,7 @@
                        class="sr-only" aria-label="Pilih lampiran">
             </label>
 
-            @if ($isStudent)
+            @if ($isOwner)
                 <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium transition hover:border-rose-300 hover:text-rose-600 dark:border-[#2D2D3F] dark:hover:border-rose-800 dark:hover:text-rose-300">
                     <input type="checkbox" name="is_urgent" value="1" class="h-3.5 w-3.5 rounded border-slate-300 text-rose-600 focus:ring-rose-500">
                     <span>Tandai prioritas</span>
@@ -38,13 +38,17 @@
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6"/>
             </svg>
-            <span x-text="sending ? 'Mengirim...' : 'Kirim'">Kirim</span>
+            <span x-text="submitButtonText">Kirim</span>
         </button>
     </div>
 
     <p class="text-[11px] leading-relaxed text-slate-400">
-        Maksimal 5 lampiran, 10 MB per berkas, 50 MB total. Berkas disimpan privat dan hanya dapat diunduh pihak berwenang.
+        Maksimal 5 lampiran, 10 MB per berkas, 50 MB total. Berkas diperiksa keamanannya, disimpan privat, dan hanya dapat diunduh pihak berwenang.
     </p>
+
+    @error('attachments')
+        <p class="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" role="alert">{{ $message }}</p>
+    @enderror
 
     <p class="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" x-show="error" x-text="error" x-cloak role="alert"></p>
 </form>

@@ -23,10 +23,10 @@
                  alt="Bagaimana kabarmu hari ini? Tak apa jika hari ini terasa berbeda. Kamu selalu punya ruang untuk bercerita. Mulai Bercerita"
                  class="w-full h-auto object-cover rounded-3xl transition-transform duration-300 group-hover:scale-[1.008]"
                  loading="eager"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                 data-img-fallback-sibling="flex">
 
             {{-- Fallback jika aset gambar tidak dapat dimuat --}}
-            <div style="display: none;" class="p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+            <div class="sapa-initially-hidden p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-8">
                 <div class="max-w-xl">
                     <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                         Bagaimana kabarmu hari ini?
@@ -140,10 +140,10 @@
                  alt="Guru BK Siap Mendengarkan - Kamu bisa bercerita kapan saja, baik tentang perasaan, masalah di sekolah, atau hal lainnya. Ayo Konsultasi"
                  class="w-full h-auto object-cover rounded-3xl transition-transform duration-300 group-hover:scale-[1.008]"
                  loading="lazy"
-                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                 data-img-fallback-sibling="flex">
 
             {{-- Fallback jika aset gambar tidak dapat dimuat --}}
-            <div style="display: none;" class="p-6 sm:p-8 flex flex-col justify-between">
+            <div class="sapa-initially-hidden p-6 sm:p-8 flex flex-col justify-between">
                 <div class="grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
                     <div class="sm:col-span-8">
                         <div class="mb-3 inline-flex items-center gap-2 rounded-xl bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700 dark:bg-purple-950/80 dark:text-purple-300">

@@ -2,6 +2,8 @@
 
 Dokumentasi pada folder ini adalah hasil audit kesiapan rilis (Tahap 7). Semua isinya adalah **persiapan dan penilaian**, bukan izin deployment. Tidak ada server, domain, DNS, `.env` produksi, migration produksi, atau layanan eksternal yang diubah saat dokumen ini disusun.
 
+> **Catatan V2 (6 Desember 2026):** dokumen 01–10 ditulis untuk V1 dan sebagian masih memuat asumsi tiga role serta fitur konselor/admin. Untuk lingkup dan hasil V2, baca [`../V2-SCOPE.md`](../V2-SCOPE.md), [`../V2-IMPLEMENTATION-REPORT.md`](../V2-IMPLEMENTATION-REPORT.md), dan evaluasi Railway/Neon di [`11-railway-neon-evaluation.md`](11-railway-neon-evaluation.md). Hasil aktual V2: **191 tes lulus, 1.960 assertion**; `npm run build` berhasil. Status produksi V2 tetap **belum layak** dan belum pernah dideploy.
+
 ## Status ringkas
 
 | Butir | Status |
@@ -27,6 +29,7 @@ Dokumentasi pada folder ini adalah hasil audit kesiapan rilis (Tahap 7). Semua i
 | 08 | `08-smoke-test.md` | Checklist smoke test pasca-deploy |
 | 09 | `09-laporan-kesiapan.md` | Status READY/BLOCKED/NOT VERIFIED/NOT APPLICABLE dan rekomendasi |
 | 10 | `10-render-demo.md` | Panduan **demo publik** di Render free tier: Docker, Postgres, Reverb same-origin, batas free tier, smoke test |
+| 11 | `11-railway-neon-evaluation.md` | Evaluasi Railway + Neon untuk V2: topologi, env, risiko, status belum diuji |
 
 Berkas pendukung yang sudah ada di repository, tetap dipakai: `deploy/env.production.example`, `deploy/nginx/sapa-jiwa.conf`, `deploy/systemd/*`, `docs/backup.md`, `docs/security-report.md`, `docs/uat/`.
 

@@ -26,6 +26,8 @@ class AuditLog extends Model
         'target_type',
         'target_id',
         'result',
+        'ip_address',
+        'user_agent',
         'metadata',
     ];
 

@@ -8,20 +8,20 @@
 
     <div class="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
         <p>
-            SAPA JIWA menyimpan data akun, keluhan, dan percakapan Anda untuk keperluan pendampingan oleh Guru BK.
-            Data bersifat privat dan hanya dapat diakses pihak yang berwenang.
+            SAPA JIWA menyimpan data akun, keluhan, dan percakapan Anda sebagai catatan pribadi di dalam aplikasi.
+            Data bersifat privat dan hanya dapat diakses oleh pemilik akun.
         </p>
         <p>
-            Keluhan dan pesan tidak dapat diubah atau dihapus setelah dikirim. Anda dapat menyembunyikannya dari
-            tampilan akun sendiri tanpa menghapusnya untuk Guru BK.
+            Keluhan tidak dapat diubah setelah dikirim. Keluhan, pesan, percakapan, dan lampiran dapat disembunyikan
+            dari tampilan akun sendiri tanpa dihapus dari sistem.
         </p>
         <p>
-            Sistem ini <strong>bukan layanan darurat</strong> dan bukan pengganti penilaian profesional Guru BK.
+            Sistem ini <strong>bukan layanan darurat</strong> dan bukan pengganti pendampingan profesional.
             Jika Anda dalam bahaya, segera temui orang dewasa tepercaya atau petugas sekolah.
         </p>
         <p>
-            Anda dapat meminta bantuan Guru BK terkait data Anda. Penghapusan permanen dilakukan melalui prosedur
-            yang disetujui sekolah.
+            Anda dapat menanyakan data akun Anda melalui prosedur sekolah. Penghapusan permanen dilakukan melalui
+            prosedur yang disetujui sekolah.
         </p>
     </div>
 

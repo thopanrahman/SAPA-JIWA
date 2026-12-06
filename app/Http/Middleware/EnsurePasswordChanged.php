@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Akun Guru BK wajib mengganti password awal sebelum memakai aplikasi.
+ * Ganti password akun.
  */
 class EnsurePasswordChanged
 {

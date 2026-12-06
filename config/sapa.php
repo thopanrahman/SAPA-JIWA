@@ -26,8 +26,7 @@ return [
 
     'session_absolute_lifetime' => [
         'student' => 12 * 60,
-        'counselor' => 12 * 60,
-        'system_admin' => 8 * 60,
+        'teacher' => 12 * 60,
     ],
 
     /*
@@ -114,13 +113,88 @@ return [
     'backup' => [
         'pg_dump' => env('PG_DUMP_PATH', 'pg_dump'),
         'pg_restore' => env('PG_RESTORE_PATH', 'pg_restore'),
+        // Path absolut di luar direktori aplikasi (mis. /var/backups/sapa-jiwa).
+        // Jika kosong, fallback ke storage/app/<directory>.
+        'path' => env('SAPA_BACKUP_PATH'),
         'directory' => env('SAPA_BACKUP_DIR', 'backups'),
-        'daily_retention_days' => 30,
-        'monthly_retention_months' => 3,
+        'daily_retention_days' => (int) env('SAPA_BACKUP_DAILY_RETENTION_DAYS', 30),
+        'monthly_retention_months' => (int) env('SAPA_BACKUP_MONTHLY_RETENTION_MONTHS', 3),
+        // Kunci enkripsi AES-256-GCM berformat base64:<32 byte> khusus dari environment.
+        'encryption_key' => env('SAPA_BACKUP_ENCRYPTION_KEY'),
+        'require_encryption' => (bool) env('SAPA_BACKUP_REQUIRE_ENCRYPTION', false),
+        // Eksekusi restore langsung dari Web UI dinonaktifkan default demi keamanan
+        // sampai SOP pemeliharaan & persetujuan server sekolah siap.
+        'allow_web_restore' => (bool) env('SAPA_BACKUP_ALLOW_WEB_RESTORE', false),
+        // Penyimpanan off-site: none | local_mount | s3
+        'offsite_driver' => env('SAPA_BACKUP_OFFSITE_DRIVER', 'none'),
+        'offsite_path' => env('SAPA_BACKUP_OFFSITE_PATH'),
+        'offsite_disk' => env('SAPA_BACKUP_OFFSITE_DISK', 's3'),
+        'offsite_prefix' => env('SAPA_BACKUP_OFFSITE_PREFIX', 'sapa-jiwa-backups'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Kebijakan Audit Log
+    |--------------------------------------------------------------------------
+    */
+
+    'audit' => [
+        'mask_ip' => (bool) env('SAPA_AUDIT_MASK_IP', false),
+        'retention_days' => (int) env('SAPA_AUDIT_RETENTION_DAYS', 365),
     ],
 
     'retention' => [
         'years_after_graduation' => 1,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sistem Notifikasi Kendala (System Alerts)
+    |--------------------------------------------------------------------------
+    */
+
+    'alerts' => [
+        'dedup_window_minutes' => (int) env('SAPA_ALERT_DEDUP_MINUTES', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pemindaian Malware Lampiran (ClamAV / clamd)
+    |--------------------------------------------------------------------------
+    |
+    | Menggunakan protokol INSTREAM / zINSTREAM secara streaming melalui Unix
+    | domain socket atau TCP loopback/internal. Kebijakan selalu fail-closed:
+    | kegagalan koneksi, timeout, error, atau respons tidak valid menolak
+    | unggahan secara sementara. Pada APP_ENV=production, bypass non-aktif
+    | tidak pernah diizinkan.
+    |
+    */
+
+    'clamav' => [
+        'enabled' => filter_var(
+            env('CLAMAV_ENABLED', env('SAPA_CLAMAV_ENABLED', false)),
+            FILTER_VALIDATE_BOOLEAN,
+        ),
+        // Hanya berlaku di luar production (local/testing) secara eksplisit.
+        // Pada APP_ENV=production nilai ini selalu diabaikan (fail-closed mutlak).
+        'allow_bypass_in_non_production' => filter_var(
+            env('CLAMAV_ALLOW_BYPASS_IN_NON_PRODUCTION', env('SAPA_CLAMAV_ALLOW_BYPASS', false)),
+            FILTER_VALIDATE_BOOLEAN,
+        ),
+        'command' => env('CLAMAV_COMMAND', 'zINSTREAM'),
+        'socket' => env('CLAMAV_SOCKET', env('SAPA_CLAMAV_SOCKET')),
+        'host' => env('CLAMAV_HOST', env('SAPA_CLAMAV_HOST', '127.0.0.1')),
+        'port' => (int) env('CLAMAV_PORT', env('SAPA_CLAMAV_PORT', 3310)),
+        'connect_timeout' => (int) env('CLAMAV_CONNECT_TIMEOUT', env('CLAMAV_TIMEOUT', env('SAPA_CLAMAV_TIMEOUT', 5))),
+        'timeout' => (int) env('CLAMAV_TIMEOUT', env('SAPA_CLAMAV_TIMEOUT', 15)),
+        'chunk_size' => (int) env('CLAMAV_CHUNK_SIZE', 65536),
+        'max_stream_bytes' => (int) env('CLAMAV_MAX_STREAM_BYTES', 15 * 1024 * 1024),
+        // Tindakan terhadap berkas terinfeksi: 'quarantine' (isolasi di private storage) atau 'delete'.
+        'infected_action' => env('CLAMAV_INFECTED_ACTION', 'quarantine'),
+        // Direktori terpisah di dalam disk `local` (storage/app/private) dan di luar `attachments/`
+        // agar tidak pernah terakses publik maupun ikut ter-backup dalam arsip lampiran bersih.
+        'staging_directory' => 'attachments-staging',
+        'quarantine_directory' => 'attachments-quarantine',
     ],
 
     /*

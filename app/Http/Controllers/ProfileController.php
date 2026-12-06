@@ -6,38 +6,23 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Profil akun terpusat untuk ketiga role.
+ * Profil akun untuk kedua role V2.
  *
  * Halaman ini hanya untuk akun sendiri: tidak ada parameter pengguna pada
- * route, sehingga tidak mungkin membuka profil orang lain dari sini.
- * NIS, nama resmi roster, kelas, tahun ajaran, NIP, role, dan status akun
- * bukan milik formulir ini dan ditolak secara eksplisit (`prohibited`).
+ * route. Role, status akun, dan status verifikasi bukan bagian dari formulir
+ * dan ditolak secara eksplisit.
  */
 class ProfileController extends Controller
 {
     public function show(Request $request): View
     {
-        $user = $this->profileUser($request);
-
-        if ($user->isStudent()) {
-            return view('profile.edit', [
-                'user' => $user,
-            ]);
-        }
-
-        // Guru BK menggunakan tampilan profil khusus dengan layout bk-dashboard
-        if ($user->isCounselor()) {
-            return view('guru-bk.profil', [
-                'user' => $user,
-            ]);
-        }
-
-        return view('profile.show', [
-            'user' => $user,
+        return view('profile.edit', [
+            'user' => $this->profileUser($request),
         ]);
     }
 
@@ -53,15 +38,20 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $rules = [
+        $request->merge([
+            'email' => Str::lower(trim((string) $request->input('email'))),
+        ]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
             'email' => [
                 'required',
                 'string',
-                'lowercase',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
             ],
+            'phone_number' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{6,30}$/'],
             // Identitas yang tidak boleh diubah dari halaman profil.
             'role' => ['prohibited'],
             'nip' => ['prohibited'],
@@ -71,18 +61,7 @@ class ProfileController extends Controller
             'student_name' => ['prohibited'],
             'class_id' => ['prohibited'],
             'academic_year' => ['prohibited'],
-        ];
-
-        if ($user->isStudent()) {
-            // Nama resmi siswa berasal dari roster sekolah.
-            $rules['name'] = ['prohibited'];
-            $rules['phone_number'] = ['prohibited'];
-        } else {
-            $rules['name'] = ['required', 'string', 'max:150'];
-            $rules['phone_number'] = ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{6,30}$/'];
-        }
-
-        $validated = $request->validate($rules);
+        ]);
 
         $emailChanged = $user->email !== $validated['email'];
         $changed = [];
@@ -97,18 +76,16 @@ class ProfileController extends Controller
             ]);
         }
 
-        if (! $user->isStudent()) {
-            if ($user->name !== $validated['name']) {
-                $changed[] = 'name';
-                $user->name = $validated['name'];
-            }
+        if ($user->name !== trim($validated['name'])) {
+            $changed[] = 'name';
+            $user->name = trim($validated['name']);
+        }
 
-            $phone = $validated['phone_number'] ?? null;
+        $phone = $validated['phone_number'] ?? null;
 
-            if ($user->phone_number !== $phone) {
-                $changed[] = 'phone_number';
-                $user->forceFill(['phone_number' => $phone]);
-            }
+        if ($user->phone_number !== $phone) {
+            $changed[] = 'phone_number';
+            $user->forceFill(['phone_number' => $phone]);
         }
 
         if ($changed === []) {
@@ -131,15 +108,16 @@ class ProfileController extends Controller
 
         if ($sensitiveEmailChange) {
             $user->sendEmailVerificationNotification();
+
+            return redirect()
+                ->route('verification.notice')
+                ->with('verification_email', $user->email)
+                ->with('status', 'Email diperbarui. Verifikasi email baru sebelum memakai aplikasi kembali.');
         }
 
-        return $sensitiveEmailChange
-            ? redirect()
-                ->route('verification.notice')
-                ->with('status', 'Email diperbarui. Verifikasi email baru sebelum memakai aplikasi kembali.')
-            : redirect()
-                ->route('profile.show')
-                ->with('status', 'Profil berhasil diperbarui.');
+        return redirect()
+            ->route('profile.show')
+            ->with('status', 'Profil berhasil diperbarui.');
     }
 
     private function profileUser(Request $request): User

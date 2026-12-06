@@ -6,59 +6,31 @@ use App\Models\Conversation;
 use App\Models\User;
 
 /**
- * Otorisasi percakapan.
+ * Otorisasi ruang cerita V2.
  *
- * Siswa hanya percakapannya sendiri. Guru BK hanya percakapan yang pernah
- * ditugaskan kepadanya; mengirim pesan hanya selama assignment aktif.
+ * Setiap pengguna hanya dapat mengakses percakapannya sendiri. Tidak ada role
+ * yang memiliki akses lintas pengguna.
  */
 class ConversationPolicy
 {
     public function viewAny(User $actor): bool
     {
-        return $actor->isSystemAdmin() || $actor->isCounselor();
+        return true;
     }
 
     public function view(User $actor, Conversation $conversation): bool
     {
-        if ($actor->isSystemAdmin()) {
-            return true;
-        }
-
-        if ($conversation->student_user_id === $actor->user_id) {
-            return true;
-        }
-
-        return $actor->isCounselor()
-            && $conversation->assignments()->where('teacher_user_id', $actor->user_id)->exists();
+        return (int) $conversation->student_user_id === (int) $actor->user_id;
     }
 
     public function create(User $actor): bool
     {
-        return $actor->isStudent();
+        return true;
     }
 
-    /**
-     * Mengirim pesan hanya pada assignment yang masih aktif.
-     */
     public function sendMessage(User $actor, Conversation $conversation): bool
     {
-        $hasActiveAssignment = $conversation->assignments()
-            ->whereNull('ended_at')
-            ->exists();
-
-        if (! $hasActiveAssignment) {
-            return false;
-        }
-
-        if ($conversation->student_user_id === $actor->user_id) {
-            return true;
-        }
-
-        return $actor->isCounselor()
-            && $conversation->assignments()
-                ->where('teacher_user_id', $actor->user_id)
-                ->whereNull('ended_at')
-                ->exists();
+        return $this->view($actor, $conversation);
     }
 
     /**
@@ -66,6 +38,6 @@ class ConversationPolicy
      */
     public function hide(User $actor, Conversation $conversation): bool
     {
-        return $this->view($actor, $conversation) && ! $actor->isSystemAdmin();
+        return $this->view($actor, $conversation);
     }
 }

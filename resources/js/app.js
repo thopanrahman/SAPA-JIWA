@@ -1,8 +1,48 @@
-import Alpine from 'alpinejs';
+import Alpine from '@alpinejs/csp';
+import {
+    publicShell,
+    studentShell,
+} from './alpine/layouts';
+import {
+    dismissible,
+    passwordToggle,
+    pesanUntukJiwaPage,
+    photoPreview,
+    profileModals,
+    studentComplaintForm,
+    submitState,
+    togglePanel,
+} from './alpine/shared-ui';
 import { chatRoom } from './chat';
+import { initConfirmForms } from './confirm-forms';
+import { initDialogs } from './dialogs';
 import './echo';
+import { initImageFallbacks } from './image-fallbacks';
+import { initPrintActions } from './print-actions';
+import { initProgressBars } from './progress-bars';
 
+initDialogs();
+initConfirmForms();
+initImageFallbacks();
+initPrintActions();
+initProgressBars();
+
+// Layout shells
+Alpine.data('studentShell', studentShell);
+Alpine.data('publicShell', publicShell);
+
+// Realtime & komunikasi
 Alpine.data('chatRoom', chatRoom);
+
+// Komponen UI bersama & Siswa/Publik
+Alpine.data('submitState', submitState);
+Alpine.data('passwordToggle', passwordToggle);
+Alpine.data('dismissible', dismissible);
+Alpine.data('togglePanel', togglePanel);
+Alpine.data('profileModals', profileModals);
+Alpine.data('photoPreview', photoPreview);
+Alpine.data('studentComplaintForm', studentComplaintForm);
+Alpine.data('pesanUntukJiwaPage', pesanUntukJiwaPage);
 
 window.Alpine = Alpine;
 

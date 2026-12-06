@@ -10,10 +10,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Pengiriman dan pengeditan pesan chat.
+ * Pengiriman dan pengeditan pesan chat V2.
  *
- * Pesan selalu terhubung ke assignment aktif saat dikirim; isi pesan tidak
- * pernah ditulis ke log atau audit.
+ * Pesan boleh dikirim tanpa penugasan Guru BK. Jika ada assignment lama yang
+ * masih aktif, pesan tetap dicatat pada assignment tersebut agar data historis
+ * tidak kehilangan relasi. Isi pesan tidak pernah ditulis ke log atau audit.
  */
 class MessageService
 {
@@ -31,19 +32,9 @@ class MessageService
                 ->lockForUpdate()
                 ->first();
 
-            if ($assignment === null) {
-                throw ValidationException::withMessages([
-                    'content' => 'Belum ada Guru BK yang ditugaskan pada percakapan ini.',
-                ]);
-            }
+            $isOwner = (int) $conversation->student_user_id === (int) $sender->user_id;
 
-            $isStudentOwner = $sender->isStudent()
-                && $conversation->student_user_id === $sender->user_id;
-
-            $isAssignedCounselor = $sender->isCounselor()
-                && $assignment->teacher_user_id === $sender->user_id;
-
-            if (! $isStudentOwner && ! $isAssignedCounselor) {
+            if (! $isOwner) {
                 throw ValidationException::withMessages([
                     'content' => 'Anda tidak berhak mengirim pesan pada percakapan ini.',
                 ]);
@@ -51,11 +42,10 @@ class MessageService
 
             $message = new Message([
                 'conversation_id' => $conversation->conversation_id,
-                'assignment_id' => $assignment->assignment_id,
+                'assignment_id' => $assignment?->assignment_id,
                 'sender_user_id' => $sender->user_id,
                 'content' => trim($data['content']),
-                // Hanya siswa yang boleh menandai pesan sebagai prioritas.
-                'is_urgent' => $sender->isStudent() && (bool) ($data['is_urgent'] ?? false),
+                'is_urgent' => (bool) ($data['is_urgent'] ?? false),
             ]);
             $message->created_at = now();
             $message->save();
@@ -79,31 +69,18 @@ class MessageService
     }
 
     /**
-     * Tandai pesan yang ditujukan kepada pengguna sebagai sudah dibaca.
+     * Tandai pesan yang ditujukan kepada pemilik ruang sebagai sudah dibaca.
      *
      * @return int jumlah pesan yang diperbarui
      */
     public function markRead(Conversation $conversation, User $viewer): int
     {
-        if ($viewer->isStudent()) {
-            return Message::query()
-                ->where('conversation_id', $conversation->conversation_id)
-                ->where('sender_user_id', '!=', $viewer->user_id)
-                ->whereNull('read_at')
-                ->update(['read_at' => now()]);
-        }
-
-        $assignmentIds = ConversationAssignment::query()
-            ->where('conversation_id', $conversation->conversation_id)
-            ->where('teacher_user_id', $viewer->user_id)
-            ->pluck('assignment_id');
-
-        if ($assignmentIds->isEmpty()) {
+        if ((int) $conversation->student_user_id !== (int) $viewer->user_id) {
             return 0;
         }
 
         return Message::query()
-            ->whereIn('assignment_id', $assignmentIds)
+            ->where('conversation_id', $conversation->conversation_id)
             ->where('sender_user_id', '!=', $viewer->user_id)
             ->whereNull('read_at')
             ->update(['read_at' => now()]);

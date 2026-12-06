@@ -4,6 +4,8 @@
 
 Dokumen ini menerjemahkan PRD SAPA JIWA menjadi kebutuhan yang dapat ditelusuri ke desain, implementasi dan pengujian. PRD tetap menjadi sumber utama aturan produk.
 
+> **Catatan V2:** SRS ini ditulis untuk V1 dan masih menyebut tiga role. Lingkup V2 yang berlaku dijelaskan di [`V2-SCOPE.md`](V2-SCOPE.md); hasil implementasi dan pengujian ada di [`V2-IMPLEMENTATION-REPORT.md`](V2-IMPLEMENTATION-REPORT.md).
+
 ## 2. Aktor
 
 - Siswa

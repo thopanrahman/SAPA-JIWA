@@ -1,0 +1,24 @@
+# Lokasi target: /etc/systemd/system/sapa-jiwa-reverb.service
+# Sesuaikan User, Group, WorkingDirectory, dan path PHP CLI:
+# - aaPanel      : User=www, Group=www, WorkingDirectory=/www/wwwroot/<DOMAIN_SEKOLAH>, ExecStart=/www/server/php/84/bin/php ...
+# - Linux standar: User=sapa, Group=www-data, WorkingDirectory=/var/www/sapa-jiwa, ExecStart=/usr/bin/php8.4 ...
+
+[Unit]
+Description=SAPA JIWA Laravel Reverb WebSocket Server
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/<DOMAIN_SEKOLAH>
+ExecStart=/www/server/php/84/bin/php artisan reverb:start --host=127.0.0.1 --port=8080
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/sapa-jiwa/reverb.log
+StandardError=append:/var/log/sapa-jiwa/reverb.err.log
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

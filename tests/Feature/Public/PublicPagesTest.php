@@ -8,7 +8,7 @@ use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
 /**
- * Enam halaman publik SAPA JIWA.
+ * Enam halaman publik SAPA JIWA. Kedua role melihat alur yang sama.
  */
 class PublicPagesTest extends TestCase
 {
@@ -86,39 +86,24 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee(route('login'), false)
             ->assertSee(route('register'), false)
-            ->assertSee(route('student.conversation.show'), false);
+            ->assertDontSee(route('student.conversation.show'), false)
+            ->assertDontSee(route('student.complaints.create'), false);
     }
 
-    public function test_ruang_cerita_menampilkan_alur_percakapan_untuk_siswa(): void
+    public function test_ruang_cerita_menampilkan_alur_yang_sama_untuk_kedua_role(): void
     {
-        $student = $this->makeUser(User::ROLE_STUDENT);
+        foreach ([User::ROLE_STUDENT, User::ROLE_TEACHER] as $role) {
+            $user = $this->makeUser($role, ['email' => 'cerita.'.$role.'@sapa-jiwa.test']);
 
-        $this->actingAs($student)
-            ->get(route('story'))
-            ->assertOk()
-            ->assertSee(route('student.conversation.show'), false)
-            ->assertSee(route('student.complaints.create'), false)
-            ->assertDontSee(route('counselor.conversations.index'), false);
-    }
-
-    public function test_ruang_cerita_tidak_menawarkan_alur_siswa_kepada_guru_bk_dan_pengelola(): void
-    {
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-        $admin = $this->makeUser(User::ROLE_SYSTEM_ADMIN);
-
-        $this->actingAs($counselor)
-            ->get(route('story'))
-            ->assertOk()
-            ->assertSee(route('counselor.conversations.index'), false)
-            ->assertSee('Anda masuk sebagai Guru BK')
-            ->assertDontSee(route('register'), false);
-
-        $this->actingAs($admin)
-            ->get(route('story'))
-            ->assertOk()
-            ->assertSee(route('admin.dashboard'), false)
-            ->assertSee('Anda masuk sebagai Pengelola Sistem')
-            ->assertDontSee(route('register'), false);
+            $this->actingAs($user)
+                ->get(route('story'))
+                ->assertOk()
+                ->assertSee(route('student.conversation.show'), false)
+                ->assertSee(route('student.complaints.create'), false)
+                ->assertDontSee('/bk', false)
+                ->assertDontSee('/admin', false)
+                ->assertDontSee('Anda masuk sebagai');
+        }
     }
 
     public function test_tujuh_dialog_perasaan_memiliki_atribut_aksesibilitas(): void
@@ -136,10 +121,12 @@ class PublicPagesTest extends TestCase
         $this->assertSame(7, substr_count($response->getContent(), 'aria-haspopup="dialog"'));
     }
 
-    public function test_halaman_bantuan_lama_tetap_berjalan(): void
+    public function test_halaman_bantuan_publik_tersedia(): void
     {
-        $this->get(route('help'))
+        $this->get(route('bantuan'))
             ->assertOk()
-            ->assertSee('Informasi bantuan resmi sedang dikonfirmasi dengan pihak sekolah.');
+            ->assertSee('Butuh Bantuan')
+            ->assertSee('orang dewasa tepercaya')
+            ->assertSee(route('story'), false);
     }
 }

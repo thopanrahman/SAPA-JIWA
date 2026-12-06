@@ -9,60 +9,68 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
+/**
+ * Penyembunyian V2 hanya memengaruhi tampilan akun pemilik. Data keluhan
+ * tetap tersimpan dan tidak pernah dibagikan ke akun lain.
+ */
 class ComplaintVisibilityTest extends TestCase
 {
     use CreatesAccounts;
     use RefreshDatabase;
 
-    public function test_siswa_dapat_menyembunyikan_keluhan_dari_tampilan_sendiri(): void
+    public function test_pemilik_dapat_menyembunyikan_keluhan_dari_tampilan_sendiri(): void
     {
-        $student = $this->makeUser(User::ROLE_STUDENT);
-        $complaint = $this->createComplaint($student);
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $complaint = $this->createComplaint($owner);
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->post(route('student.complaints.toggle-visibility', $complaint))
             ->assertRedirect();
 
         $this->assertDatabaseHas('complaint_visibilities', [
             'complaint_id' => $complaint->complaint_id,
-            'user_id' => $student->user_id,
+            'user_id' => $owner->user_id,
         ]);
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->get(route('student.complaints.index'))
             ->assertOk()
             ->assertSee('Disembunyikan');
     }
 
-    public function test_keluhan_tetap_terlihat_oleh_guru_bk(): void
+    public function test_keluhan_tetap_tersimpan_setelah_disembunyikan(): void
     {
-        $student = $this->makeUser(User::ROLE_STUDENT);
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-        $complaint = $this->createComplaint($student, ['content' => 'Keluhan yang disembunyikan.']);
+        $owner = $this->makeUser(User::ROLE_TEACHER);
+        $complaint = $this->createComplaint($owner, ['content' => 'Keluhan yang disembunyikan.']);
 
-        $this->actingAs($student)->post(route('student.complaints.toggle-visibility', $complaint));
+        $this->actingAs($owner)->post(route('student.complaints.toggle-visibility', $complaint));
 
-        $this->actingAs($counselor)
-            ->get(route('counselor.complaints.index'))
+        $this->assertDatabaseHas('complaints', [
+            'complaint_id' => $complaint->complaint_id,
+            'content' => 'Keluhan yang disembunyikan.',
+        ]);
+
+        $this->actingAs($owner)
+            ->get(route('student.complaints.show', $complaint))
             ->assertOk()
             ->assertSee('Keluhan yang disembunyikan.');
     }
 
     public function test_keluhan_dapat_ditampilkan_kembali(): void
     {
-        $student = $this->makeUser(User::ROLE_STUDENT);
-        $complaint = $this->createComplaint($student);
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $complaint = $this->createComplaint($owner);
 
-        $this->actingAs($student)->post(route('student.complaints.toggle-visibility', $complaint));
-        $this->actingAs($student)->post(route('student.complaints.toggle-visibility', $complaint));
+        $this->actingAs($owner)->post(route('student.complaints.toggle-visibility', $complaint));
+        $this->actingAs($owner)->post(route('student.complaints.toggle-visibility', $complaint));
 
         $this->assertSame(0, ComplaintVisibility::count());
     }
 
-    public function test_siswa_tidak_dapat_menyembunyikan_keluhan_siswa_lain(): void
+    public function test_pengguna_lain_tidak_dapat_menyembunyikan_keluhan_orang_lain(): void
     {
         $owner = $this->makeUser(User::ROLE_STUDENT);
-        $other = $this->makeUser(User::ROLE_STUDENT);
+        $other = $this->makeUser(User::ROLE_TEACHER);
         $complaint = $this->createComplaint($owner);
 
         $this->actingAs($other)
@@ -72,10 +80,10 @@ class ComplaintVisibilityTest extends TestCase
         $this->assertSame(0, ComplaintVisibility::count());
     }
 
-    private function createComplaint(User $student, array $overrides = []): Complaint
+    private function createComplaint(User $owner, array $overrides = []): Complaint
     {
         return Complaint::create(array_merge([
-            'student_user_id' => $student->user_id,
+            'student_user_id' => $owner->user_id,
             'feeling' => 'kecewa',
             'category' => 'pribadi',
             'content' => 'Isi keluhan uji.',

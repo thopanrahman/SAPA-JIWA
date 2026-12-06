@@ -11,10 +11,9 @@
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
      class="fixed inset-0 z-50 flex items-center justify-center bg-[#110C1D]/65 p-4 backdrop-blur-xs"
-     style="display: none;"
-     @keydown.escape.window="activeModal = false">
+     @keydown.escape.window="closeModal">
 
-    <div @click.away="activeModal = false"
+    <div @click.away="closeModal"
          x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="opacity-0 scale-95"
          x-transition:enter-end="opacity-100 scale-100"
@@ -28,7 +27,7 @@
         <div class="pointer-events-none absolute -bottom-12 -left-12 h-32 w-32 rounded-full bg-indigo-200/30 blur-2xl dark:bg-indigo-900/20"></div>
 
         {{-- Tombol Tutup Silang --}}
-        <button @click="activeModal = false"
+        <button @click="closeModal"
                 class="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-purple-50 text-slate-500 transition-colors hover:bg-purple-100 hover:text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 dark:hover:bg-purple-900/60 dark:hover:text-white"
                 aria-label="Tutup modal pesan">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -76,7 +75,7 @@
                 <span>Ingin Bercerita?</span>
                 <span aria-hidden="true">→</span>
             </a>
-            <button @click="activeModal = false"
+            <button @click="closeModal"
                     class="rounded-xl bg-[#7138D3] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-600/25 transition hover:bg-[#5E2BB8] dark:bg-purple-500 dark:text-slate-950 dark:hover:bg-purple-400">
                 Tutup &amp; Pahami
             </button>

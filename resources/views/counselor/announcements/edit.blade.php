@@ -1,13 +1,18 @@
-@extends('layouts.app')
+@extends('layouts.bk-dashboard')
 
 @section('title', 'Ubah Pengumuman — SAPA JIWA')
+@section('header_title', 'Ubah Pengumuman')
+@section('header_subtitle', 'Perbarui isi pengumuman atau atur status penerbitannya.')
 
 @section('content')
-    <a href="{{ route('counselor.announcements.index') }}" class="text-sm font-medium text-teal-700 hover:underline">&larr; Kembali ke pengumuman</a>
+    <div class="space-y-5">
+        <div>
+            <a href="{{ route('counselor.announcements.index') }}"
+               class="inline-flex items-center gap-1.5 text-xs font-bold text-[#7C3AED] hover:underline dark:text-purple-300">
+                &larr; Kembali ke pengumuman
+            </a>
+        </div>
 
-    <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">Ubah pengumuman</h1>
-
-    <div class="mt-5">
         @include('counselor.announcements._form')
     </div>
 @endsection

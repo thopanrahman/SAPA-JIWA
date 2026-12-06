@@ -1,0 +1,18 @@
+# Lokasi target: /etc/systemd/system/sapa-jiwa-scheduler.service
+# Dipasangkan dengan sapa-jiwa-scheduler.timer (atau gunakan crontab-sapa-jiwa.example sebagai alternatif).
+# Sesuaikan User, Group, WorkingDirectory, dan path PHP CLI.
+
+[Unit]
+Description=SAPA JIWA Laravel Scheduler (schedule:run)
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/<DOMAIN_SEKOLAH>
+ExecStart=/www/server/php/84/bin/php artisan schedule:run
+StandardOutput=append:/var/log/sapa-jiwa/scheduler.log
+StandardError=append:/var/log/sapa-jiwa/scheduler.err.log
+NoNewPrivileges=true
+PrivateTmp=true

@@ -6,30 +6,22 @@ use App\Models\Message;
 use App\Models\User;
 
 /**
- * Otorisasi pesan chat.
+ * Otorisasi pesan chat V2.
  *
- * Akses Guru BK ditentukan assignment pesan, bukan sekadar percakapan:
- * Guru BK baru tidak membaca pesan lama, Guru BK lama tidak membaca pesan
- * setelah assignment berakhir.
+ * Pengguna hanya dapat membaca pesan pada percakapannya sendiri dan hanya
+ * dapat mengedit pesan yang ia kirim. Tidak ada akses lintas pengguna.
  */
 class MessagePolicy
 {
     public function view(User $actor, Message $message): bool
     {
-        if ($actor->isSystemAdmin()) {
+        if ((int) $message->sender_user_id === (int) $actor->user_id) {
             return true;
         }
 
-        if ($message->sender_user_id === $actor->user_id) {
-            return true;
-        }
-
-        if ($message->conversation()->where('student_user_id', $actor->user_id)->exists()) {
-            return true;
-        }
-
-        return $actor->isCounselor()
-            && $message->assignment()->where('teacher_user_id', $actor->user_id)->exists();
+        return $message->conversation()
+            ->where('student_user_id', $actor->user_id)
+            ->exists();
     }
 
     /**
@@ -37,7 +29,7 @@ class MessagePolicy
      */
     public function update(User $actor, Message $message): bool
     {
-        return $message->sender_user_id === $actor->user_id;
+        return (int) $message->sender_user_id === (int) $actor->user_id;
     }
 
     /**
@@ -50,6 +42,6 @@ class MessagePolicy
 
     public function hide(User $actor, Message $message): bool
     {
-        return $this->view($actor, $message) && ! $actor->isSystemAdmin();
+        return $this->view($actor, $message);
     }
 }

@@ -1,5 +1,58 @@
 <?php
 
+$reverbAllowedOrigins = (static function (): array {
+    $normalizeHost = static function (string $entry): ?string {
+        $entry = trim($entry);
+
+        // Tolak nilai kosong atau wildcard '*' agar koneksi WebSocket hanya
+        // diterima dari domain yang secara eksplisit diizinkan.
+        if ($entry === '' || $entry === '*') {
+            return null;
+        }
+
+        if (str_contains($entry, '://')) {
+            $host = parse_url($entry, PHP_URL_HOST);
+
+            return is_string($host) && $host !== '' ? strtolower($host) : null;
+        }
+
+        $host = parse_url('https://'.$entry, PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? strtolower($host) : strtolower($entry);
+    };
+
+    $configured = trim((string) env('REVERB_ALLOWED_ORIGINS', ''));
+    $origins = [];
+
+    if ($configured !== '') {
+        foreach (explode(',', $configured) as $raw) {
+            $host = $normalizeHost($raw);
+            if ($host !== null) {
+                $origins[] = $host;
+            }
+        }
+    } else {
+        $appHost = parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST);
+        if (is_string($appHost) && $appHost !== '') {
+            $origins[] = strtolower($appHost);
+        }
+
+        $reverbHost = $normalizeHost((string) env('REVERB_HOST', ''));
+        if ($reverbHost !== null && ! in_array($reverbHost, ['0.0.0.0', '127.0.0.1'], true)) {
+            $origins[] = $reverbHost;
+        }
+    }
+
+    if (env('APP_ENV', 'production') !== 'production') {
+        $origins[] = 'localhost';
+        $origins[] = '127.0.0.1';
+    }
+
+    $origins = array_values(array_unique(array_filter($origins)));
+
+    return $origins !== [] ? $origins : ['localhost'];
+})();
+
 return [
 
     /*
@@ -82,14 +135,14 @@ return [
                     'scheme' => env('REVERB_SCHEME', 'https'),
                     'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
                 ],
-                'allowed_origins' => ['*'],
+                'allowed_origins' => $reverbAllowedOrigins,
                 'ping_interval' => env('REVERB_APP_PING_INTERVAL', 60),
                 'activity_timeout' => env('REVERB_APP_ACTIVITY_TIMEOUT', 30),
                 'max_connections' => env('REVERB_APP_MAX_CONNECTIONS'),
                 'max_message_size' => env('REVERB_APP_MAX_MESSAGE_SIZE', 10_000),
                 'accept_client_events_from' => env('REVERB_APP_ACCEPT_CLIENT_EVENTS_FROM', 'members'),
                 'rate_limiting' => [
-                    'enabled' => env('REVERB_APP_RATE_LIMITING_ENABLED', false),
+                    'enabled' => env('REVERB_APP_RATE_LIMITING_ENABLED', true),
                     'max_attempts' => env('REVERB_APP_RATE_LIMIT_MAX_ATTEMPTS', 60),
                     'decay_seconds' => env('REVERB_APP_RATE_LIMIT_DECAY_SECONDS', 60),
                     'terminate_on_limit' => env('REVERB_APP_RATE_LIMIT_TERMINATE', false),

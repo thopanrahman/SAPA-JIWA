@@ -7,6 +7,7 @@
 @endphp
 
 <div x-show="openPhotoModal"
+     x-cloak
      x-transition:enter="transition ease-out duration-200"
      x-transition:enter-start="opacity-0"
      x-transition:enter-end="opacity-100"
@@ -14,15 +15,14 @@
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-     style="display: none;"
-     @keydown.escape.window="openPhotoModal = false">
+     @keydown.escape.window="closePhoto">
 
-    <div @click.away="openPhotoModal = false"
-         x-data="{ previewUrl: null }"
+    <div @click.away="closePhoto"
+         x-data="photoPreview"
          class="relative w-full max-w-md rounded-3xl border border-purple-200/70 bg-white p-6 shadow-2xl sm:p-7 dark:border-slate-800 dark:bg-[#1C1C2A]">
 
         <button type="button"
-                @click="openPhotoModal = false"
+                @click="closePhoto"
                 class="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
                 aria-label="Tutup modal">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -56,7 +56,7 @@
                                name="avatar"
                                accept="image/png,image/jpeg,image/webp"
                                required
-                               @change="const file = $event.target.files[0]; if(file) { previewUrl = URL.createObjectURL(file); }"
+                               @change="handleFileChange"
                                class="hidden">
                     </label>
                 </div>
@@ -67,7 +67,7 @@
 
                 <div class="flex justify-end gap-2.5 pt-2">
                     <button type="button"
-                            @click="openPhotoModal = false"
+                            @click="closePhoto"
                             class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
                         Batal
                     </button>
@@ -82,7 +82,7 @@
                 Endpoint unggah foto profil belum tersedia pada konfigurasi route backend saat ini. Silakan hubungi pengelola sistem atau Guru BK untuk pembaruan foto profil.
             </div>
             <div class="mt-5 flex justify-end">
-                <button type="button" @click="openPhotoModal = false" class="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white">Tutup</button>
+                <button type="button" @click="closePhoto" class="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white">Tutup</button>
             </div>
         @endif
     </div>

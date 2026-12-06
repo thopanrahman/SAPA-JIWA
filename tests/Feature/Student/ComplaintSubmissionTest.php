@@ -9,6 +9,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
+/**
+ * Pengiriman cerita V2 terbuka untuk kedua role dan tidak memerlukan
+ * pemilihan atau penugasan Guru BK.
+ */
 class ComplaintSubmissionTest extends TestCase
 {
     use CreatesAccounts;
@@ -36,6 +40,23 @@ class ComplaintSubmissionTest extends TestCase
         $this->assertNull($complaint->getAttribute('updated_at'));
 
         $response->assertRedirect(route('student.complaints.show', $complaint));
+    }
+
+    public function test_guru_dapat_mengirim_keluhan_sendiri(): void
+    {
+        $teacher = $this->makeUser(User::ROLE_TEACHER);
+
+        $this->actingAs($teacher)->get(route('student.complaints.create'))->assertOk();
+
+        $this->actingAs($teacher)->post(route('student.complaints.store'), [
+            'feeling' => 'lelah',
+            'category' => 'pribadi',
+            'content' => 'Cerita pribadi dari akun guru.',
+        ])->assertRedirect();
+
+        $complaint = Complaint::firstOrFail();
+        $this->assertSame($teacher->user_id, $complaint->student_user_id);
+        $this->assertSame('Cerita pribadi dari akun guru.', $complaint->content);
     }
 
     public function test_penanda_prioritas_disimpan(): void
@@ -96,18 +117,6 @@ class ComplaintSubmissionTest extends TestCase
         ])->assertSessionHasErrors('content');
     }
 
-    public function test_guru_bk_tidak_dapat_mengirim_keluhan(): void
-    {
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-
-        $this->actingAs($counselor)->get(route('student.complaints.create'))->assertForbidden();
-        $this->actingAs($counselor)->post(route('student.complaints.store'), [
-            'feeling' => 'sedih',
-            'category' => 'akademik',
-            'content' => 'Bukan wewenang Guru BK.',
-        ])->assertForbidden();
-    }
-
     public function test_tamu_diarahkan_ke_login(): void
     {
         $this->get(route('student.complaints.create'))->assertRedirect(route('login'));
@@ -124,7 +133,7 @@ class ComplaintSubmissionTest extends TestCase
             'content' => 'Keluhan uji.',
         ]);
 
-        $this->actingAs($student)->put("/siswa/keluhan/{$complaint->complaint_id}", [])->assertStatus(405);
-        $this->actingAs($student)->delete("/siswa/keluhan/{$complaint->complaint_id}")->assertStatus(405);
+        $this->actingAs($student)->put("/keluhan/{$complaint->complaint_id}", [])->assertStatus(405);
+        $this->actingAs($student)->delete("/keluhan/{$complaint->complaint_id}")->assertStatus(405);
     }
 }

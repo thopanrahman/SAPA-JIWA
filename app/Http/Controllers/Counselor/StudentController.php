@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Counselor;
 
 use App\Http\Controllers\Controller;
+use App\Models\SchoolClass;
 use App\Models\StudentRoster;
 use App\Services\StudentDeletionService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,11 +19,12 @@ use Illuminate\View\View;
  */
 class StudentController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         Gate::authorize('viewAny', StudentRoster::class);
 
         $search = trim((string) $request->query('q', ''));
+        $classId = $request->integer('class_id');
 
         $rosters = StudentRoster::query()
             ->with('schoolClass')
@@ -31,13 +34,33 @@ class StudentController extends Controller
                         ->orWhere('student_name', 'ilike', "%{$search}%");
                 });
             })
+            ->when($classId > 0, fn ($query) => $query->where('class_id', $classId))
             ->orderBy('student_name')
             ->paginate(20)
             ->withQueryString();
 
+        $totalStudents = StudentRoster::count();
+        $activeStudents = StudentRoster::where('student_status', 'active')->count();
+        $activatedAccounts = StudentRoster::where('student_status', 'active')
+            ->whereNotNull('user_id')
+            ->count();
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'totalStudents' => $totalStudents,
+                'activeStudents' => $activeStudents,
+                'activatedAccounts' => $activatedAccounts,
+            ]);
+        }
+
         return view('counselor.students.index', [
             'rosters' => $rosters,
             'search' => $search,
+            'classId' => $classId,
+            'classes' => SchoolClass::orderBy('class_name')->get(),
+            'totalStudents' => $totalStudents,
+            'activeStudents' => $activeStudents,
+            'activatedAccounts' => $activatedAccounts,
         ]);
     }
 

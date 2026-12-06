@@ -1,35 +1,18 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth" x-data="{ darkMode: false }"
-      x-init="
-          darkMode = localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (darkMode) document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark');
-          $watch('darkMode', val => {
-              localStorage.setItem('theme', val ? 'dark' : 'light');
-              if (val) document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark');
-          });
-      ">
+<html lang="id" class="scroll-smooth" x-data="publicShell">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#faf7ff">
     <title>@yield('title', 'SAPA JIWA')</title>
-    <meta name="description" content="@yield('description', 'SAPA JIWA — ruang aman untuk mengenali perasaan dan bercerita bersama Guru BK MTs Muhammadiyah 1 Samarinda.')">
+    <meta name="description" content="@yield('description', 'SAPA JIWA - ruang aman untuk mengenali perasaan dan menuliskan cerita secara pribadi di MTs Muhammadiyah 1 Samarinda.')">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
-    <script>
-        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="{{ asset('assets/js/theme-init.js') }}"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="min-h-screen bg-[#faf7ff] font-sans text-[#241b3a] antialiased selection:bg-[#d9c5ff] selection:text-[#32156d] dark:bg-[#0F0E17] dark:text-[#EAE7F2] transition-colors duration-200">
+<body class="sapa-public-layout min-h-screen bg-[#faf7ff] font-sans text-[#241b3a] antialiased selection:bg-[#d9c5ff] selection:text-[#32156d] dark:bg-[#0F0E17] dark:text-[#EAE7F2] transition-colors duration-200">
     <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-[#5424a8] focus:shadow-lg">Lompat ke konten</a>
 
     <header class="relative z-30 border-b border-violet-100/80 bg-white/90 backdrop-blur-xl dark:border-purple-900/40 dark:bg-[#161224]/90 transition-colors">
@@ -50,10 +33,10 @@
 
             <div class="flex shrink-0 items-center gap-2.5">
                 {{-- Tombol Toggle Tema (Terang / Gelap) Referensi 4.png --}}
-                <button @click="darkMode = !darkMode"
+                <button @click="toggleTheme"
                         type="button"
                         class="flex h-9 w-9 items-center justify-center rounded-full border border-violet-100 bg-white text-[#6030aa] shadow-xs transition hover:bg-violet-50 dark:border-purple-800/60 dark:bg-[#201833] dark:text-purple-300 dark:hover:bg-[#2A1F45]"
-                        :title="darkMode ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'"
+                        :title="themeTitle"
                         aria-label="Alihkan mode tema gelap/terang">
                     <svg x-show="!darkMode" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>

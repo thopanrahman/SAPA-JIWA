@@ -26,14 +26,18 @@
         <env name="DB_CONNECTION" value="pgsql"/>
         <env name="DB_HOST" value="127.0.0.1"/>
         <env name="DB_PORT" value="5432"/>
-        <env name="DB_DATABASE" value="sapa_jiwa_test"/>
+        <env name="DB_DATABASE" value="sapa_jiwa_v2_test"/>
         <env name="DB_USERNAME" value="sapa_jiwa_app"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="TRUSTED_PROXIES" value=""/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Bypass eksplisit khusus APP_ENV=testing untuk test umum tanpa daemon clamd; test ClamAV mengaktifkan CLAMAV_ENABLED=true secara eksplisit. -->
+        <env name="CLAMAV_ENABLED" value="false"/>
+        <env name="CLAMAV_ALLOW_BYPASS_IN_NON_PRODUCTION" value="true"/>
     </php>
 </phpunit>

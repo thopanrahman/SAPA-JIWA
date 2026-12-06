@@ -105,12 +105,11 @@
     ];
 @endphp
 
-<div class="mx-auto max-w-5xl space-y-8" 
-     x-data="{ 
-         selectedFeeling: '{{ old('feeling', '') }}', 
-         selectedCategory: '{{ old('category', '') }}',
-         contentLength: {{ strlen(old('content', '')) }}
-     }">
+<div class="mx-auto max-w-5xl space-y-8"
+     x-data="studentComplaintForm"
+     data-initial-feeling="{{ old('feeling', '') }}"
+     data-initial-category="{{ old('category', '') }}"
+     data-initial-length="{{ strlen(old('content', '')) }}">
 
     {{-- Tombol Navigasi Kembali --}}
     <div>
@@ -133,7 +132,7 @@
             Tulis Keluhan Saya
         </h1>
         <p class="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-            Setiap perasaanmu berharga dan didengar. Ceritakan apa yang sedang kamu rasakan dengan tenang. Keluhan ini bersifat rahasia dan hanya dapat dibaca olehmu serta Guru BK.
+            Setiap perasaanmu berharga dan didengar. Ceritakan apa yang sedang kamu rasakan dengan tenang. Cerita ini bersifat pribadi dan tersimpan di ruang akunmu.
         </p>
     </div>
 
@@ -172,7 +171,7 @@
                     @endphp
 
                     <label class="group relative flex cursor-pointer flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md focus-within:ring-2 focus-within:ring-purple-500"
-                           :class="selectedFeeling === '{{ $slug }}' ? 'border-purple-600 bg-purple-50/90 shadow-md ring-2 ring-purple-500/80 dark:border-purple-400 dark:bg-purple-950/50' : 'border-slate-200 bg-white hover:border-purple-300 dark:border-slate-800 dark:bg-[#161622] dark:hover:border-purple-700'">
+                           :class="feelingCardClass('{{ $slug }}')">
                         
                         {{-- Radio Input Asli --}}
                         <input type="radio" 
@@ -184,7 +183,7 @@
                                required>
 
                         {{-- Indikator Centang Terpilih --}}
-                        <div x-show="selectedFeeling === '{{ $slug }}'" 
+                        <div x-show="isFeeling('{{ $slug }}')" 
                              x-cloak
                              class="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-purple-600 text-white shadow-xs">
                             <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
@@ -252,7 +251,7 @@
                     @endphp
 
                     <label class="relative flex cursor-pointer flex-col justify-between rounded-2xl border p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-md focus-within:ring-2 focus-within:ring-purple-500 {{ $cStyle['border_default'] }} {{ $cStyle['bg_default'] }}"
-                           :class="selectedCategory === '{{ $slug }}' ? '{{ $cStyle['active_class'] }}' : ''">
+                           :class="categoryCardClass('{{ $slug }}', '{{ $cStyle['active_class'] }}')">
                         
                         {{-- Radio Input Kategori --}}
                         <input type="radio" 
@@ -271,8 +270,8 @@
                             
                             {{-- Indikator Saat Dipilih --}}
                             <div class="flex h-5 w-5 items-center justify-center rounded-full border border-current"
-                                 :class="selectedCategory === '{{ $slug }}' ? '{{ $cStyle['pill_color'] }} border-transparent' : 'opacity-30'">
-                                <span x-show="selectedCategory === '{{ $slug }}'" x-cloak class="text-[10px] font-bold leading-none">✓</span>
+                                 :class="categoryPillClass('{{ $slug }}', '{{ $cStyle['pill_color'] }}')">
+                                <span x-show="isCategory('{{ $slug }}')" x-cloak class="text-[10px] font-bold leading-none">✓</span>
                             </div>
                         </div>
 
@@ -312,14 +311,14 @@
                           rows="8" 
                           required 
                           maxlength="5000"
-                          x-on:input="contentLength = $event.target.value.length"
+                          x-on:input="updateContentLength"
                           class="block w-full rounded-2xl border border-slate-300 bg-[#FAF9FC] p-4 text-sm sm:text-base leading-relaxed text-slate-800 shadow-2xs transition-colors placeholder:text-slate-400 focus:border-purple-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-purple-500/15 dark:border-slate-700 dark:bg-[#151520] dark:text-slate-100 dark:focus:bg-[#1C1C2A]"
-                          placeholder="Tuliskan apa yang sedang terjadi, bagaimana perasaanmu, dan bantuan apa yang kamu harapkan dari Guru BK...">{{ old('content') }}</textarea>
+                          placeholder="Tuliskan apa yang sedang terjadi, bagaimana perasaanmu, dan bantuan apa yang kamu harapkan...">{{ old('content') }}</textarea>
                 
                 {{-- Penghitung Karakter --}}
                 <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                     <span>Maksimal 5.000 karakter.</span>
-                    <span :class="contentLength > 4500 ? 'text-amber-600 font-bold' : ''">
+                    <span :class="counterClass">
                         <span x-text="contentLength"></span> / 5.000
                     </span>
                 </div>
@@ -374,7 +373,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
         </svg>
         <p class="leading-relaxed">
-            Jika kamu sedang berada dalam bahaya mendesak atau situasi darurat di sekolah, segera temui Guru BK, wali kelas, atau orang dewasa yang kamu percayai secara langsung. SAPA JIWA hadir sebagai ruang pendampingan yang aman untukmu.
+            Jika kamu sedang berada dalam bahaya mendesak atau situasi darurat, segera temui guru, wali kelas, atau orang dewasa yang kamu percayai secara langsung. SAPA JIWA hadir sebagai ruang pendampingan yang aman untukmu.
         </p>
     </div>
 

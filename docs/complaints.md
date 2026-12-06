@@ -1,8 +1,6 @@
-# Keluhan dan Perasaan Siswa (Tahap 6)
+# Keluhan dan Perasaan SAPA JIWA V2
 
-- Lingkup: pilihan perasaan, kategori berwarna, form dan penyimpanan keluhan, penanda prioritas, riwayat siswa, tampilan Guru BK, serta penyembunyian per akun.
-- Belum termasuk: chat, penugasan Guru BK, notifikasi prioritas (tahap berikutnya).
-- Sumber aturan: `PRD.md` bagian 5–7, `docs/design.md` bagian 8.
+Dokumen ini menjelaskan perilaku keluhan V2. Keluhan adalah ruang cerita pribadi pemilik akun; tidak ada pembacaan oleh Guru BK atau admin di aplikasi V2.
 
 ## 1. Perasaan dan kategori
 
@@ -18,82 +16,96 @@ Pilihan perasaan (7):
 | `bingung` | Bingung | 😶 |
 | `lelah` | Lelah | 😴 |
 
-Kategori keluhan beserta warna (sesuai PRD):
+Kategori (5):
 
 | Nilai | Label | Warna |
 |---|---|---|
-| `akademik` | Akademik | `#3B82F6` (biru) |
-| `pertemanan` | Pertemanan | `#EC4899` (pink) |
-| `keluarga` | Keluarga | `#EAB308` (kuning) |
-| `lingkungan` | Lingkungan | `#22C55E` (hijau) |
-| `pribadi` | Pribadi | `#A855F7` (ungu) |
+| `akademik` | Akademik | `#3B82F6` |
+| `pertemanan` | Pertemanan | `#EC4899` |
+| `keluarga` | Keluarga | `#EAB308` |
+| `lingkungan` | Lingkungan | `#22C55E` |
+| `pribadi` | Pribadi | `#A855F7` |
 
-Label, emoji, dan warna disimpan di `config/sapa.php`. Warna dipakai sebagai style inline agar tidak bergantung pada kelas Tailwind dinamis.
+Label, emoji, dan warna berasal dari `config/sapa.php`.
 
-## 2. Aturan keluhan
+## 2. Aturan data
 
-- Keluhan adalah record terpisah dari pesan chat dan **tidak memiliki status**.
-- Setelah dikirim, keluhan **tidak dapat diedit atau dihapus** oleh siapa pun. Tidak ada route `PUT/PATCH/DELETE`.
-- Siswa dapat mengirim banyak keluhan.
-- **Keluhan pertama** membuat satu ruang percakapan permanen untuk siswa (`conversations`). Keluhan berikutnya memakai percakapan yang sama. Chat dan penugasan dikerjakan pada tahap berikutnya.
-- `is_urgent` adalah penanda prioritas, **bukan kategori**. Hanya siswa yang mengirim keluhan yang dapat menandainya.
-- Teks keluhan wajib diisi, maksimal 5.000 karakter.
+- Keluhan terpisah dari pesan chat; `messages` tidak memiliki `complaint_id`.
+- Keluhan tidak memiliki status dan tidak dapat diedit/dihapus setelah dikirim.
+- `is_urgent` adalah penanda prioritas, bukan kategori.
+- Isi wajib, maksimal 5.000 karakter.
+- Keluhan pertama membuat satu ruang percakapan permanen untuk pemilik akun.
+- Keluhan berikutnya memakai ruang percakapan yang sama.
+- Keluhan dapat disembunyikan dari tampilan akun sendiri tanpa menghapus data global.
 
-## 3. Hak akses
+## 3. Hak akses V2
 
-| Peran | Hak |
+| Aktor | Hak |
 |---|---|
-| Siswa | Kirim keluhan; melihat daftar dan detail keluhannya sendiri; menyembunyikan/menampilkan kembali dari akunnya |
-| Guru BK | Melihat semua keluhan siswa, termasuk keluhan sebelum penugasannya; **tidak** dapat mengubah atau menghapus |
-| Pengelola Sistem | Policy mengizinkan akses operasional (teraudit); belum ada antarmuka khusus |
+| Pemilik akun (`student` atau `teacher`) | Membuat, melihat daftar/detail keluhan sendiri, menyembunyikan/menampilkan kembali |
+| Pengguna lain | Tidak dapat melihat, mengubah, menghapus, atau menyembunyikan |
+| Guru BK / Admin | Tidak memiliki route atau UI keluhan di V2 |
 
-Semua pemeriksaan dilakukan di server lewat `ComplaintPolicy` dan middleware role. Mengganti ID pada URL menghasilkan HTTP 403 (diuji otomatis).
+`ComplaintPolicy` menegakkan:
 
-## 4. Penyembunyian per akun
+- `viewAny` dan `create`: semua pengguna terautentikasi;
+- `view` dan `hide`: hanya `student_user_id === actor.user_id`;
+- `update` dan `delete`: selalu `false`.
 
-- Siswa dapat menyembunyikan keluhan dari tampilan akunnya (`complaint_visibilities`, unik per keluhan+akun).
-- Penyembunyian **bukan penghapusan global**: Guru BK tetap melihat keluhan, dan siswa lain tidak terpengaruh.
-- Tombol yang sama mengembalikan keluhan ke tampilan.
-- Aksi dicatat sebagai audit `complaint.hidden` / `complaint.unhidden`.
+Mengganti ID keluhan pada URL menghasilkan 403/404; tidak ada akses lintas akun.
 
-## 5. Tampilan Guru BK
-
-- Daftar keluhan: filter nama/NIS, kelas, kategori, dan "prioritas saja"; diurutkan dari yang terbaru.
-- Detail keluhan: isi, perasaan, kategori, penanda prioritas, data siswa (nama, kelas, NIS), dan jumlah keluhan siswa tersebut.
-- Catatan kewenangan ditampilkan agar Guru BK tidak menyalin isi keluhan ke luar sistem tanpa prosedur.
-
-## 6. Route
+## 4. Route
 
 | Method | URI | Nama |
 |---|---|---|
-| GET | `/siswa/keluhan` | `student.complaints.index` |
-| GET | `/siswa/keluhan/baru` | `student.complaints.create` |
-| POST | `/siswa/keluhan` | `student.complaints.store` |
-| GET | `/siswa/keluhan/{complaint}` | `student.complaints.show` |
-| POST | `/siswa/keluhan/{complaint}/sembunyikan` | `student.complaints.toggle-visibility` |
-| GET | `/counselor/keluhan` | `counselor.complaints.index` |
-| GET | `/counselor/keluhan/{complaint}` | `counselor.complaints.show` |
+| GET | `/keluhan` | `student.complaints.index` |
+| GET | `/keluhan/baru` | `student.complaints.create` |
+| POST | `/keluhan` | `student.complaints.store` |
+| GET | `/keluhan/{complaint}` | `student.complaints.show` |
+| POST | `/keluhan/{complaint}/sembunyikan` | `student.complaints.toggle-visibility` |
 
-## 7. Audit
+Tidak ada route `PUT/PATCH/DELETE` untuk keluhan.
 
-`complaint.submitted` (kategori + status prioritas, tanpa isi keluhan), `complaint.hidden`, `complaint.unhidden`.
+## 5. Validasi dan throttle
 
-Isi keluhan **tidak** pernah ditulis ke audit log atau log aplikasi.
+- `feeling` harus salah satu dari 7 nilai.
+- `category` harus salah satu dari 5 nilai.
+- `content` wajib, 1–5.000 karakter.
+- `is_urgent` opsional dan boolean.
+- Pengiriman dibatasi 10 permintaan per 5 menit per pengguna.
+
+## 6. Penyembunyian
+
+- `complaint_visibilities` unik per `(complaint_id, user_id)`.
+- Menyembunyikan hanya menghilangkan keluhan dari daftar tampilan akun; data tetap ada.
+- Aksi yang sama menampilkan kembali keluhan.
+- Audit: `complaint.hidden`, `complaint.unhidden`.
+- Isi keluhan tidak ditulis ke audit atau log.
+
+## 7. Notifikasi
+
+`NotificationService::complaintSubmitted()` sengaja tidak membuat notifikasi lintas pengguna. Tidak ada Guru BK/admin yang menerima keluhan baru di V2.
 
 ## 8. Pengujian
 
 ```powershell
-php artisan test --filter 'Complaint'
+php artisan test tests/Feature/Student/ComplaintSubmissionTest.php tests/Feature/Student/ComplaintAccessTest.php tests/Feature/Student/ComplaintVisibilityTest.php
 ```
 
-Berkas uji:
+Cakupan:
 
-- `tests/Feature/Student/ComplaintSubmissionTest.php` — kirim, prioritas, percakapan tunggal, validasi, role, route ubah/hapus tidak ada.
-- `tests/Feature/Student/ComplaintAccessTest.php` — isolasi antar siswa, akses Guru BK, filter kategori/prioritas/kelas/NIS.
-- `tests/Feature/Student/ComplaintVisibilityTest.php` — sembunyikan/tampilkan, Guru BK tetap melihat, tolak sembunyikan milik orang lain.
+- pembuatan keluhan kedua role;
+- pembuatan ruang percakapan pertama dan penggunaan ulang ruang yang sama;
+- validasi perasaan, kategori, isi, dan prioritas;
+- isolasi antar akun;
+- penyembunyian dan penampilan kembali;
+- tidak ada route ubah/hapus.
 
-## 9. Batasan tahap ini
+Hasil penuh terakhir: **191 tes lulus, 1.960 assertion**.
 
-- Belum ada notifikasi prioritas kepada Guru BK (menunggu modul notifikasi/penugasan).
-- Belum ada penggabungan timeline keluhan + pesan (menunggu chat).
-- Belum ada dashboard statistik kategori/perasaan dan ekspor laporan.
+## 9. Batasan
+
+- Tidak ada pengiriman nyata ke Guru BK.
+- Tidak ada status, tindak lanjut, atau catatan konselor.
+- Tidak ada lampiran pada keluhan; lampiran hanya pada pesan chat.
+- Tidak ada ekspor atau laporan keluhan.

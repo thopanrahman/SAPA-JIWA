@@ -4,6 +4,8 @@
 - Status: rancangan awal berdasarkan keputusan pemilik kebutuhan dan Dokumen Perencanaan v1.0 (7 November 2026).
 - Catatan: detail yang membutuhkan persetujuan sekolah ditandai sebagai validasi sebelum produksi.
 
+> **Catatan V2:** dokumen ini adalah rancangan historis V1. Perubahan V2 (dua role, registrasi mandiri, konseling simulasi, tanpa area admin/konselor) dijelaskan di [`V2-SCOPE.md`](V2-SCOPE.md) dan implementasinya di [`V2-IMPLEMENTATION-REPORT.md`](V2-IMPLEMENTATION-REPORT.md). Bila ada perbedaan, ketentuan V2 yang berlaku.
+
 ## 1. Prinsip desain
 
 1. Modular monolith: satu aplikasi Laravel dengan modul domain yang terpisah secara logis; bukan microservices.

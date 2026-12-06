@@ -1,0 +1,12 @@
+# Lokasi target: /etc/systemd/system/sapa-jiwa-scheduler.timer
+# Aktifkan dengan: sudo systemctl enable --now sapa-jiwa-scheduler.timer
+
+[Unit]
+Description=Jalankan Laravel Scheduler SAPA JIWA setiap 1 menit
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

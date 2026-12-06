@@ -6,32 +6,26 @@ use App\Models\Complaint;
 use App\Models\User;
 
 /**
- * Otorisasi keluhan.
+ * Otorisasi keluhan V2.
  *
- * Keluhan bersifat immutable: tidak ada izin update/delete untuk role mana pun.
- * Guru BK membaca semua keluhan lama sesuai PRD; siswa hanya keluhannya sendiri.
+ * Keluhan bersifat immutable dan hanya dapat dilihat pemiliknya. Tidak ada
+ * role yang memiliki akses membaca keluhan pengguna lain.
  */
 class ComplaintPolicy
 {
     public function viewAny(User $actor): bool
     {
-        // Siswa melihat daftar keluhannya sendiri; Guru BK melihat semua;
-        // Pengelola memiliki akses operasional yang diaudit.
         return true;
     }
 
     public function view(User $actor, Complaint $complaint): bool
     {
-        if ($actor->isSystemAdmin() || $actor->isCounselor()) {
-            return true;
-        }
-
-        return $complaint->student_user_id === $actor->user_id;
+        return (int) $complaint->student_user_id === (int) $actor->user_id;
     }
 
     public function create(User $actor): bool
     {
-        return $actor->isStudent();
+        return true;
     }
 
     public function update(User $actor, Complaint $complaint): bool
@@ -49,6 +43,6 @@ class ComplaintPolicy
      */
     public function hide(User $actor, Complaint $complaint): bool
     {
-        return $complaint->student_user_id === $actor->user_id;
+        return $this->view($actor, $complaint);
     }
 }

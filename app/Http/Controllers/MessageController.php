@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Throwable;
 
 /**
  * Pengiriman, pengeditan, dan penyembunyian pesan.
@@ -40,14 +41,24 @@ class MessageController extends Controller
         $files = $request->file('attachments', []);
         $files = is_array($files) ? array_values(array_filter($files)) : [$files];
 
+        $stagedAttachments = [];
+
         if ($files !== []) {
-            $attachments->assertValid($files);
+            $stagedAttachments = $attachments->prepareAndScan($files, $request->user());
         }
 
-        $message = $messages->send($conversation, $request->user(), $validated);
+        try {
+            $message = $messages->send($conversation, $request->user(), $validated);
 
-        if ($files !== []) {
-            $attachments->storeFor($message, $files);
+            if ($stagedAttachments !== []) {
+                $attachments->publishStaged($message, $stagedAttachments);
+            }
+        } catch (Throwable $exception) {
+            if ($stagedAttachments !== []) {
+                $attachments->cleanupStaged($stagedAttachments);
+            }
+
+            throw $exception;
         }
 
         $message->load('sender', 'attachments');

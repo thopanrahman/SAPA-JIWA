@@ -7,9 +7,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Otorisasi lampiran: mengikuti akses pesan induknya.
+ * Otorisasi lampiran V2: mengikuti akses pesan induknya.
  *
- * File disimpan privat dan hanya dapat diunduh melalui route terotorisasi.
+ * File disimpan privat dan hanya dapat diunduh oleh pemilik percakapan atau
+ * pengirim pesan yang bersangkutan.
  */
 class AttachmentPolicy
 {

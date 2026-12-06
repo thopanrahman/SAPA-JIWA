@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * Pesan chat.
  *
  * Tidak memiliki `complaint_id`: keluhan dan pesan adalah entitas terpisah.
- * Setiap pesan wajib menunjuk assignment yang berlaku saat pesan dibuat.
+ * `assignment_id` opsional karena simulasi V2 tidak menugaskan Guru BK.
  */
 class Message extends Model
 {

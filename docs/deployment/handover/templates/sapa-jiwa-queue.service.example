@@ -1,0 +1,23 @@
+# Lokasi target (OPSIONAL — belum wajib pada rilis awal karena 0 job ShouldQueue):
+#   /etc/systemd/system/sapa-jiwa-queue.service
+# Sesuaikan User, Group, WorkingDirectory, dan path PHP CLI sesuai lingkungan server.
+
+[Unit]
+Description=SAPA JIWA Laravel Queue Worker (Opsional)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=www
+Group=www
+WorkingDirectory=/www/wwwroot/<DOMAIN_SEKOLAH>
+ExecStart=/www/server/php/84/bin/php artisan queue:work --sleep=1 --tries=3 --timeout=90
+Restart=always
+RestartSec=3
+StandardOutput=append:/var/log/sapa-jiwa/queue.log
+StandardError=append:/var/log/sapa-jiwa/queue.err.log
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

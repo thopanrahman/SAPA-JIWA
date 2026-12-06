@@ -22,15 +22,26 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ReportController extends Controller
 {
-    public function index(Request $request, ReportService $reports): View
+    public function index(Request $request, ReportService $reports): View|JsonResponse
     {
         Gate::authorize('viewAny', \App\Models\Complaint::class);
 
         $filters = $reports->filtersFrom($request);
+        $summary = $reports->summary($filters);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'total' => $summary['total'],
+                'urgent' => $summary['urgent'],
+                'classCount' => $summary['by_class']->count(),
+                'by_category' => $summary['by_category']->all(),
+                'by_feeling' => $summary['by_feeling']->all(),
+            ]);
+        }
 
         return view('counselor.reports.index', [
             'filters' => $filters,
-            'summary' => $reports->summary($filters),
+            'summary' => $summary,
             'classes' => SchoolClass::orderBy('class_name')->get(),
             'categories' => config('sapa.complaint_categories'),
             'feelings' => config('sapa.feelings'),

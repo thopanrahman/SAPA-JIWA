@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 /**
- * Ganti password, termasuk kewajiban Guru BK mengganti password awal.
+ * Ganti password akun.
  */
 class PasswordChangeController extends Controller
 {

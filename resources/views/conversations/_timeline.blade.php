@@ -26,13 +26,13 @@
             @php
                 $complaint = $item['complaint'];
                 $category = $categories[$complaint->category] ?? ['label' => $complaint->category, 'color' => '#7C3AED'];
+                $catClass = array_key_exists($complaint->category, $categories) ? 'sapa-cat-' . $complaint->category : 'sapa-cat-default';
                 $feeling = $feelings[$complaint->feeling] ?? ['label' => $complaint->feeling, 'emoji' => '•'];
             @endphp
-            <article class="rounded-2xl border border-purple-100 border-l-4 bg-[#EDE5FA]/50 p-4 dark:border-[#2D2D3F] dark:bg-purple-950/20"
-                     style="border-left-color: {{ $category['color'] }};" data-entry="complaint">
+            <article class="rounded-2xl border border-purple-100 border-l-4 bg-[#EDE5FA]/50 p-4 dark:border-[#2D2D3F] dark:bg-purple-950/20 {{ $catClass }} sapa-cat-border-l"
+                     data-entry="complaint">
                 <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span class="rounded-full px-2.5 py-0.5 font-semibold"
-                          style="color: {{ $category['color'] }}; background-color: {{ $category['color'] }}1F;">
+                    <span class="rounded-full px-2.5 py-0.5 font-semibold {{ $catClass }} sapa-cat-pill">
                         {{ $category['label'] }}
                     </span>
                     <span class="text-slate-600 dark:text-slate-300">{{ $feeling['emoji'] }} {{ $feeling['label'] }}</span>
@@ -72,8 +72,8 @@
                     @unless ($mine)
                         <p class="text-[11px] font-semibold text-[#7C3AED] dark:text-purple-300">
                             {{ $senderName }}
-                            @if ($message->sender?->isCounselor())
-                                <span class="font-normal text-slate-400">· Guru BK</span>
+                            @if ($message->sender?->isTeacher())
+                                <span class="font-normal text-slate-400">· Guru</span>
                             @endif
                         </p>
                     @endunless
@@ -92,14 +92,23 @@
                         <ul class="mt-2 space-y-1.5">
                             @foreach ($message->attachments as $attachment)
                                 <li class="flex flex-wrap items-center gap-2">
-                                    <a href="{{ route('attachments.download', $attachment) }}"
-                                       class="inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs underline decoration-dotted underline-offset-2 {{ $mine
-                                           ? 'bg-white/15 text-white hover:bg-white/25'
-                                           : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-[#27273A]' }}">
-                                        <span aria-hidden="true">&#128206;</span>
-                                        <span class="truncate">{{ $attachment->original_name }}</span>
-                                        <span class="shrink-0 opacity-70">{{ number_format($attachment->size_bytes / 1024, 0) }} KB</span>
-                                    </a>
+                                    @if ($attachment->isAvailable() && $attachment->hasSafePublishedStorageKey())
+                                        <a href="{{ route('attachments.download', $attachment) }}"
+                                           class="inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs underline decoration-dotted underline-offset-2 {{ $mine
+                                               ? 'bg-white/15 text-white hover:bg-white/25'
+                                               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-[#27273A]' }}">
+                                            <span aria-hidden="true">&#128206;</span>
+                                            <span class="truncate">{{ $attachment->original_name }}</span>
+                                            <span class="shrink-0 opacity-70">{{ number_format($attachment->size_bytes / 1024, 0) }} KB</span>
+                                        </a>
+                                    @else
+                                        <span class="inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs {{ $mine
+                                            ? 'bg-white/10 text-purple-100'
+                                            : 'bg-slate-100 text-slate-500 dark:bg-[#1C1C2A] dark:text-slate-400' }}">
+                                            <span aria-hidden="true">&#128274;</span>
+                                            <span>{{ $attachment->isPending() ? 'Lampiran sedang diperiksa...' : 'Lampiran tidak tersedia' }}</span>
+                                        </span>
+                                    @endif
                                     <form method="POST" action="{{ route('attachments.hide', $attachment) }}">
                                         @csrf
                                         <button type="submit"

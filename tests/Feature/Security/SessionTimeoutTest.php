@@ -7,6 +7,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
+/**
+ * Batas sesi V2 sama untuk kedua role: idle 30 menit dan absolut 12 jam.
+ */
 class SessionTimeoutTest extends TestCase
 {
     use CreatesAccounts;
@@ -21,52 +24,39 @@ class SessionTimeoutTest extends TestCase
                 'auth.login_at' => now()->subMinutes(10)->getTimestamp(),
                 'auth.last_activity' => now()->subMinutes(31)->getTimestamp(),
             ])
-            ->get(route('student.dashboard'));
+            ->get(route('dashboard'));
 
         $response->assertRedirect(route('login'));
         $this->assertGuest();
     }
 
-    public function test_batas_absolut_siswa_12_jam_diakhiri(): void
+    public function test_batas_absolut_12_jam_diakhiri_untuk_kedua_role(): void
     {
-        $user = $this->makeUser(User::ROLE_STUDENT);
+        foreach ([User::ROLE_STUDENT, User::ROLE_TEACHER] as $role) {
+            $user = $this->makeUser($role, ['email' => 'sesi.'.$role.'@sapa-jiwa.test']);
 
-        $response = $this->actingAs($user)
-            ->withSession([
-                'auth.login_at' => now()->subHours(13)->getTimestamp(),
-                'auth.last_activity' => now()->getTimestamp(),
-            ])
-            ->get(route('student.dashboard'));
+            $response = $this->actingAs($user)
+                ->withSession([
+                    'auth.login_at' => now()->subHours(13)->getTimestamp(),
+                    'auth.last_activity' => now()->getTimestamp(),
+                ])
+                ->get(route('dashboard'));
 
-        $response->assertRedirect(route('login'));
-        $this->assertGuest();
-    }
-
-    public function test_batas_absolut_pengelola_8_jam_diakhiri(): void
-    {
-        $admin = $this->makeUser(User::ROLE_SYSTEM_ADMIN);
-
-        $response = $this->actingAs($admin)
-            ->withSession([
-                'auth.login_at' => now()->subHours(9)->getTimestamp(),
-                'auth.last_activity' => now()->getTimestamp(),
-            ])
-            ->get(route('admin.dashboard'));
-
-        $response->assertRedirect(route('login'));
-        $this->assertGuest();
+            $response->assertRedirect(route('login'));
+            $this->assertGuest();
+        }
     }
 
     public function test_sesi_aktif_tetap_berjalan(): void
     {
-        $user = $this->makeUser(User::ROLE_STUDENT);
+        $user = $this->makeUser(User::ROLE_TEACHER);
 
         $this->actingAs($user)
             ->withSession([
                 'auth.login_at' => now()->subHours(1)->getTimestamp(),
                 'auth.last_activity' => now()->subMinutes(2)->getTimestamp(),
             ])
-            ->get(route('student.dashboard'))
+            ->get(route('dashboard'))
             ->assertOk();
 
         $this->assertAuthenticatedAs($user);

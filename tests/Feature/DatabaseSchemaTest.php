@@ -33,11 +33,36 @@ class DatabaseSchemaTest extends TestCase
         $this->assertFalse(Schema::hasColumn('complaints', 'status'));
     }
 
-    public function test_pesan_wajib_merujuk_ke_assignment(): void
+    public function test_pesan_boleh_tanpa_assignment_dan_memiliki_kolom_jejak(): void
     {
         $this->assertTrue(Schema::hasColumn('messages', 'assignment_id'));
         $this->assertTrue(Schema::hasColumn('messages', 'edited_at'));
         $this->assertTrue(Schema::hasColumn('messages', 'read_at'));
+
+        $owner = $this->createUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+
+        $message = new Message([
+            'conversation_id' => $conversation->conversation_id,
+            'assignment_id' => null,
+            'sender_user_id' => $owner->user_id,
+            'content' => 'Pesan tanpa penugasan Guru BK.',
+        ]);
+        $message->save();
+
+        $this->assertNull($message->fresh()->assignment_id);
+    }
+
+    public function test_role_hanya_menerima_student_dan_teacher(): void
+    {
+        $student = $this->createUser(User::ROLE_STUDENT);
+        $teacher = $this->createUser(User::ROLE_TEACHER);
+
+        $this->assertSame(User::ROLE_STUDENT, $student->role);
+        $this->assertSame(User::ROLE_TEACHER, $teacher->role);
+
+        $this->expectException(QueryException::class);
+        $this->createUser(User::ROLE_COUNSELOR);
     }
 
     public function test_satu_siswa_hanya_boleh_punya_satu_percakapan(): void
@@ -58,7 +83,6 @@ class DatabaseSchemaTest extends TestCase
         ]);
 
         $first = $this->createUser(User::ROLE_STUDENT);
-        $second = $this->createUser(User::ROLE_STUDENT);
 
         $roster = StudentRoster::create([
             'nis' => 'UJI-0001',
@@ -82,11 +106,11 @@ class DatabaseSchemaTest extends TestCase
 
     public function test_assignment_aktif_tidak_boleh_tumpang_tindih(): void
     {
-        [$conversation, $counselor] = $this->createConversationWithCounselor();
+        [$conversation, $teacher] = $this->createConversationWithTeacher();
 
         $first = new ConversationAssignment([
             'conversation_id' => $conversation->conversation_id,
-            'teacher_user_id' => $counselor->user_id,
+            'teacher_user_id' => $teacher->user_id,
         ]);
         $first->assigned_at = now()->subDays(2);
         $first->save();
@@ -95,7 +119,7 @@ class DatabaseSchemaTest extends TestCase
 
         $second = new ConversationAssignment([
             'conversation_id' => $conversation->conversation_id,
-            'teacher_user_id' => $counselor->user_id,
+            'teacher_user_id' => $teacher->user_id,
         ]);
         $second->assigned_at = now()->subDay();
         $second->save();
@@ -103,11 +127,11 @@ class DatabaseSchemaTest extends TestCase
 
     public function test_assignment_berurutan_tanpa_tumpang_tindih_diterima(): void
     {
-        [$conversation, $counselor] = $this->createConversationWithCounselor();
+        [$conversation, $teacher] = $this->createConversationWithTeacher();
 
         $first = new ConversationAssignment([
             'conversation_id' => $conversation->conversation_id,
-            'teacher_user_id' => $counselor->user_id,
+            'teacher_user_id' => $teacher->user_id,
         ]);
         $first->assigned_at = now()->subDays(10);
         $first->ended_at = now()->subDays(5);
@@ -115,7 +139,7 @@ class DatabaseSchemaTest extends TestCase
 
         $second = new ConversationAssignment([
             'conversation_id' => $conversation->conversation_id,
-            'teacher_user_id' => $counselor->user_id,
+            'teacher_user_id' => $teacher->user_id,
         ]);
         $second->assigned_at = now()->subDays(5);
         $second->save();
@@ -131,11 +155,11 @@ class DatabaseSchemaTest extends TestCase
 
     public function test_penyembunyian_pesan_tidak_boleh_ganda_untuk_akun_yang_sama(): void
     {
-        [$conversation, $counselor] = $this->createConversationWithCounselor();
+        [$conversation, $teacher] = $this->createConversationWithTeacher();
 
         $assignment = new ConversationAssignment([
             'conversation_id' => $conversation->conversation_id,
-            'teacher_user_id' => $counselor->user_id,
+            'teacher_user_id' => $teacher->user_id,
         ]);
         $assignment->assigned_at = now()->subDay();
         $assignment->save();
@@ -238,7 +262,7 @@ class DatabaseSchemaTest extends TestCase
         ]);
 
         $student = $this->createUser(User::ROLE_STUDENT);
-        $counselor = $this->createUser(User::ROLE_COUNSELOR);
+        $teacher = $this->createUser(User::ROLE_TEACHER);
 
         $roster = StudentRoster::create([
             'nis' => 'UJI-0004',
@@ -252,7 +276,7 @@ class DatabaseSchemaTest extends TestCase
 
         $assignment = new ConversationAssignment([
             'conversation_id' => $conversation->conversation_id,
-            'teacher_user_id' => $counselor->user_id,
+            'teacher_user_id' => $teacher->user_id,
         ]);
         $assignment->assigned_at = now()->subDay();
         $assignment->save();
@@ -281,30 +305,31 @@ class DatabaseSchemaTest extends TestCase
         $this->assertNull($roster->fresh()->user_id);
     }
 
-    public function test_seeder_data_demo_berjalan(): void
+    public function test_seeder_data_demo_berjalan_dengan_data_sintetis_v2(): void
     {
         $this->seed();
 
-        $this->assertGreaterThan(0, User::count());
+        $this->assertSame(4, User::count());
+        $this->assertSame(3, User::where('role', User::ROLE_STUDENT)->count());
+        $this->assertSame(1, User::where('role', User::ROLE_TEACHER)->count());
         $this->assertSame(2, Conversation::count());
-        $this->assertSame(0, Message::whereNull('assignment_id')->count());
-        $this->assertTrue(
-            Message::query()->exists(),
-            'Seeder harus membuat contoh pesan.'
-        );
+        $this->assertSame(3, Message::count());
+        $this->assertSame(0, Message::whereNotNull('assignment_id')->count());
+        $this->assertSame(0, User::whereNotIn('role', [User::ROLE_STUDENT, User::ROLE_TEACHER])->count());
+        $this->assertTrue(Message::query()->exists(), 'Seeder harus membuat contoh pesan.');
     }
 
     /**
      * @return array{0: Conversation, 1: User}
      */
-    private function createConversationWithCounselor(): array
+    private function createConversationWithTeacher(): array
     {
         $student = $this->createUser(User::ROLE_STUDENT);
-        $counselor = $this->createUser(User::ROLE_COUNSELOR);
+        $teacher = $this->createUser(User::ROLE_TEACHER);
 
         $conversation = Conversation::create(['student_user_id' => $student->user_id]);
 
-        return [$conversation, $counselor];
+        return [$conversation, $teacher];
     }
 
     private function createUser(string $role): User

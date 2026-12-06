@@ -6,10 +6,10 @@ use App\Models\Announcement;
 use App\Models\User;
 
 /**
- * Otorisasi pengumuman.
+ * Otorisasi pengumuman V2.
  *
- * Guru BK membuat, mengubah, dan menghapus pengumuman. Siswa hanya membaca
- * pengumuman yang sudah diterbitkan.
+ * Pengumuman dikelola melalui source code/seed, bukan melalui aplikasi.
+ * Semua pengguna hanya dapat membaca pengumuman yang sudah diterbitkan.
  */
 class AnnouncementPolicy
 {
@@ -20,25 +20,21 @@ class AnnouncementPolicy
 
     public function view(User $actor, Announcement $announcement): bool
     {
-        if ($actor->isCounselor() || $actor->isSystemAdmin()) {
-            return true;
-        }
-
         return $announcement->published_at !== null && $announcement->published_at->isPast();
     }
 
     public function create(User $actor): bool
     {
-        return $actor->isCounselor();
+        return false;
     }
 
     public function update(User $actor, Announcement $announcement): bool
     {
-        return $actor->isCounselor();
+        return false;
     }
 
     public function delete(User $actor, Announcement $announcement): bool
     {
-        return $actor->isCounselor();
+        return false;
     }
 }

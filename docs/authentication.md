@@ -1,114 +1,176 @@
-# Autentikasi dan Otorisasi SAPA JIWA (Tahap 4)
+# Autentikasi dan Otorisasi SAPA JIWA V2
 
-- Lingkup: login/logout tiga role, middleware, policy, keamanan sesi dan password, verifikasi email, reset password, kewajiban ganti password awal, persetujuan privasi.
-- Belum termasuk: registrasi siswa (kode aktivasi), fitur keluhan/chat, dashboard bisnis.
-- Sumber aturan: `PRD.md`, `docs/design.md` bagian keamanan, `AGENTS.md`.
+Dokumen ini menjelaskan perilaku autentikasi V2 yang benar-benar diterapkan di kode. Untuk keputusan lingkup, lihat [`V2-SCOPE.md`](V2-SCOPE.md).
 
-## 1. Alur autentikasi
+## 1. Role
 
-1. Pengguna membuka `/login` dan mengirim email + password.
-2. Sistem menolak akun nonaktif dan selalu memakai pesan generik `Email atau password tidak sesuai.`
-3. Setelah berhasil: **session ID dirotasi** (cegah session fixation), `auth.login_at` dan `auth.last_activity` dicatat, `last_seen_at` diperbarui, dan aktivitas `auth.login` ditulis ke audit log.
-4. Pengguna diarahkan ke `/dashboard`, lalu diteruskan sesuai role.
-5. Logout menghapus sesi, memvalidasi ulang CSRF token, dan menulis audit `auth.logout`.
-
-## 2. Role dan middleware
-
-| Alias | Kelas | Fungsi |
+| Role | Label | Hak akses |
 |---|---|---|
-| `role:counselor` | `EnsureUserHasRole` | Menolak role yang tidak disebut dengan HTTP 403 |
-| `password.changed` | `EnsurePasswordChanged` | Memaksa akun dengan `must_change_password` ke `/password/change` |
-| `privacy.consent` | `EnsurePrivacyConsented` | Memaksa persetujuan kebijakan versi aktif |
-| — | `EnforceSessionTimeout` | Idle 30 menit + batas absolut per role (dipasang di grup `web`) |
+| `student` | Siswa | Semua halaman dan fitur V2 |
+| `teacher` | Guru | Semua halaman dan fitur V2 |
 
-Urutan pada area terproteksi: `auth` → `verified` → `password.changed` → `privacy.consent` → `role:*`.
+- Role hanya identitas akun. Tidak ada halaman, fitur, atau hak istimewa khusus salah satu role.
+- Role tidak diterima dari formulir profil dan tidak dapat diubah pengguna.
+- `users_role_check` di PostgreSQL hanya mengizinkan `student` dan `teacher`.
+- `ROLE_COUNSELOR` dan `ROLE_SYSTEM_ADMIN` tetap ada sebagai konstanta historis, tetapi tidak dapat dipakai membuat akun; `isCounselor()` dan `isSystemAdmin()` selalu `false`.
+- Middleware `role:*` masih tersedia untuk kompatibilitas kode lama, tetapi tidak membatasi route V2.
 
-| Area | Prefix | Role |
-|---|---|---|
-| Siswa | `/siswa` | `student` |
-| Guru BK | `/counselor` | `counselor` |
-| Pengelola | `/admin` | `system_admin` |
+## 2. Registrasi
 
-## 3. Policy
+`GET/POST /register` hanya untuk tamu dan dibatasi 5 permintaan/menit.
 
-| Policy | Aturan inti |
+Field yang diterima:
+
+- `name` — wajib, maksimal 150 karakter.
+- `email` — wajib, format email, maksimal 255 karakter, di-`trim` dan diubah ke huruf kecil.
+- `role` — wajib, hanya `student` atau `teacher`.
+- `password` — minimal 15 karakter, maksimal 72 byte.
+- `password_confirmation` — wajib sama.
+
+Perilaku:
+
+- Email unik secara case-insensitive melalui indeks `users_email_lower_unique`; validasi aplikasi juga memakai email yang sudah dinormalisasi.
+- Password disimpan dengan cast `hashed` Laravel (bcrypt).
+- `email_verified_at` diisi `null`; pengguna **tidak** langsung login.
+- Setelah akun dibuat, sistem mengirim tautan verifikasi dan mengarahkan ke `verification.notice`.
+- Audit `auth.registered` mencatat role, tanpa password atau isi data sensitif.
+
+## 3. Login dan logout
+
+`GET/POST /login` hanya untuk tamu; POST dibatasi 10 permintaan/menit ditambah throttle kegagalan per email + IP.
+
+Alur login:
+
+1. Email dinormalisasi ke huruf kecil.
+2. Validasi hanya meminta `email` dan `password`.
+3. Akun nonaktif dan kredensial salah memakai pesan generik `Email atau password tidak sesuai.`
+4. Role tidak pernah dibaca dari input; setelah kredensial valid, role diambil dari database.
+5. Akun dengan email belum terverifikasi langsung di-logout dan diarahkan ke halaman verifikasi.
+6. Login berhasil meregenerasi session ID, mencatat `auth.login_at` dan `auth.last_activity`, memperbarui `last_seen_at`, dan menulis audit `auth.login`.
+7. Pengguna diarahkan ke `dashboard` atau URL yang sebelumnya dituju.
+
+Logout:
+
+- `POST /logout`, hanya untuk pengguna terautentikasi.
+- Memvalidasi CSRF, menulis audit `auth.logout`, menghapus autentikasi, menginvalidasi sesi, dan meregenerasi token.
+
+## 4. Verifikasi email
+
+| Method | URI | Nama route | Keterangan |
+|---|---|---|---|
+| GET | `/email/verify` | `verification.notice` | Halaman pemberitahuan, dapat dibuka tanpa login |
+| GET | `/email/verify/{id}/{hash}` | `verification.verify` | Signed URL Laravel |
+| POST | `/email/verification-notification` | `verification.send` | Kirim ulang, throttle 3/menit + 10/jam per email/IP |
+
+- Tautan memakai `signed` middleware dan hash email, sehingga tidak dapat dipalsukan.
+- Verifikasi berhasil: jika pengguna sedang login sebagai akun tersebut, diarahkan ke dashboard; jika tidak, diarahkan ke login dengan pesan sukses.
+- Pengguna yang belum terverifikasi tidak dapat membuka route dengan middleware `verified`.
+- Pesan kirim ulang membedakan email tidak ditemukan, sudah terverifikasi, dan berhasil dikirim.
+- Di lokal `MAIL_MAILER=log`; tautan tercatat di `storage/logs/laravel.log`.
+
+## 5. Reset dan ganti password
+
+Reset:
+
+- `GET/POST /forgot-password` — respons selalu generik, baik email terdaftar maupun tidak.
+- `GET /reset-password/{token}` dan `POST /reset-password`.
+- Token sekali pakai, berlaku 60 menit, throttle 6/menit.
+- Setelah reset, semua sesi lama pengguna dihapus dan audit `password.reset` ditulis.
+- Pengguna diarahkan ke login; reset tidak otomatis memasukkan pengguna.
+
+Ganti password:
+
+- `GET/POST /password/change` untuk pengguna login.
+- Memverifikasi password saat ini, menerapkan aturan 15 karakter/72 byte, meregenerasi sesi, dan mencatat audit.
+- Middleware `password.changed` tetap ada untuk kompatibilitas akun lama dengan `must_change_password = true`, tetapi registrasi V2 selalu mengisi `false`.
+
+## 6. Sesi dan cookie
+
+- Idle timeout mengikuti `SESSION_LIFETIME` (default 30 menit).
+- Batas absolut 12 jam untuk `student` dan `teacher`.
+- Session ID diregenerasi saat login dan ganti password.
+- Cookie `HttpOnly`, `SameSite=Lax`, dan terenkripsi Laravel.
+- Produksi wajib HTTPS dan `SESSION_SECURE_COOKIE=true`.
+- Timeout menginvalidasi sesi dan mengarahkan ke login dengan alasan yang jelas.
+
+## 7. Persetujuan privasi
+
+- Route: `GET/POST /privasi`.
+- Versi kebijakan dari `config('sapa.privacy_policy_version')` (default `1.0`).
+- Tanpa persetujuan versi aktif, middleware `privacy.consent` mengarahkan pengguna ke halaman privasi.
+- Persetujuan disimpan di `privacy_consents`, unik per `user_id` + `policy_version`.
+- Audit `privacy.consent.accepted` ditulis tanpa isi data pribadi.
+
+## 8. Middleware area terautentikasi
+
+Urutan: `auth` → `verified` → `password.changed` → `privacy.consent`.
+
+Tidak ada middleware role pada route V2. Semua pengguna terverifikasi yang sudah menyetujui privasi memakai area yang sama.
+
+## 9. Otorisasi resource
+
+| Policy | Aturan V2 |
 |---|---|
-| `UserPolicy` | Pengelola melihat semua akun; pengguna hanya akunnya sendiri; hanya Pengelola membuat akun |
-| `StudentRosterPolicy` | Pengelola mengubah; Guru BK membaca; siswa hanya roster miliknya |
-| `ComplaintPolicy` | Guru BK membaca semua keluhan; siswa hanya miliknya; **tidak ada** izin ubah/hapus |
-| `ConversationPolicy` | Guru BK hanya percakapan yang pernah ditugaskan; kirim pesan hanya saat assignment aktif |
-| `MessagePolicy` | Akses dihitung dari **assignment pesan**: Guru BK baru tidak membaca pesan lama, Guru BK lama tidak membaca pesan setelah assignment berakhir; hanya pengirim yang boleh mengedit |
+| `ComplaintPolicy` | Hanya pemilik keluhan yang dapat melihat/menyembunyikan |
+| `ConversationPolicy` | Hanya pemilik percakapan yang dapat melihat/mengirim/menyembunyikan |
+| `MessagePolicy` | Hanya pemilik percakapan yang dapat melihat pesan; hanya pengirim yang dapat mengedit/menyembunyikan pesannya |
+| `AttachmentPolicy` | Hanya pemilik pesan induk yang dapat mengunduh/menyembunyikan |
+| `AnnouncementPolicy` | Semua pengguna terautentikasi dapat membaca pengumuman terbit; draf ditolak |
+| `NotificationPolicy` | Hanya pemilik notifikasi |
 
-Policy ditemukan otomatis oleh Laravel (`App\Models\X` ↔ `App\Policies\XPolicy`).
+Pemeriksaan dilakukan di server. Mengganti ID resource pada URL tidak membuka akses pengguna lain.
 
-## 4. Keamanan sesi dan cookie
+## 10. Throttle yang relevan
 
-- `SESSION_LIFETIME=30` (idle 30 menit, sesuai PRD).
-- Batas absolut: siswa & Guru BK 12 jam, Pengelola 8 jam (`config/sapa.php`).
-- Cookie: `HttpOnly`, `SameSite=Lax`, terenkripsi Laravel. Untuk produksi wajib `SESSION_SECURE_COOKIE=true` + HTTPS.
-- Session ID dirotasi saat login dan saat ganti password.
-- Ganti password dan reset password menghapus sesi lain milik pengguna.
-- Konfigurasi DB: `DB_TIMEZONE=UTC` agar timestamp `timestamptz` tidak bergeser.
+| Aksi | Batas |
+|---|---|
+| Login | 10/menit + throttle kegagalan per email/IP |
+| Registrasi | 5/menit |
+| Kirim ulang verifikasi | 3/menit, 10/jam per email/IP |
+| Lupa/reset password | 6/menit |
+| Ganti password | 6/menit |
+| Kirim/edit pesan | 30/menit per pengguna |
+| Unggah lampiran | 15/menit per pengguna |
+| Unduh lampiran | 60/menit per pengguna |
+| Kirim keluhan | 10 per 5 menit per pengguna |
+| Lapor kendala | 10 per 5 menit |
 
-## 5. Password
+## 11. Audit
 
-- Minimal **15 karakter**, tanpa komposisi wajib (frasa diizinkan).
-- Maksimum **72 byte** (batas bcrypt); input lebih panjang ditolak, tidak dipotong diam-diam.
-- Hash bcrypt (cast `hashed`), `BCRYPT_ROUNDS=12`.
-- Pengecekan password bocor (HaveIBeenPwned) tidak diaktifkan karena kebutuhan jaringan; dapat ditambahkan sebelum produksi.
+Event autentikasi yang dicatat:
 
-## 6. Verifikasi email
+- `auth.registered`
+- `auth.login`
+- `auth.logout`
+- `auth.login_failed`
+- `auth.lockout`
+- `email.verified`
+- `email.verification_resent`
+- `password.reset`
+- `password.changed`
+- `privacy.consent.accepted`
 
-- `User` mengimplementasikan `MustVerifyEmail`.
-- Rute: `/email/verify`, `/email/verify/{id}/{hash}` (bertanda tangan), `POST /email/verification-notification` (throttle 6/menit).
-- Selama email belum terverifikasi, area terproteksi dialihkan ke halaman verifikasi.
-- Di lokal, `MAIL_MAILER=log`, jadi tautan verifikasi dan reset tercatat di `storage/logs/laravel.log`.
-
-## 7. Reset password
-
-- `/forgot-password` selalu memberi respons sama, baik email terdaftar maupun tidak (cegah enumerasi akun).
-- Token sekali pakai dari `password_reset_tokens`, berlaku 60 menit, throttle 60 detik.
-- Setelah reset: password diperbarui, `must_change_password` dimatikan, sesi lama dihapus, audit `password.reset` ditulis.
-
-## 8. Kewajiban ganti password awal
-
-- Akun Guru BK yang dibuat Pengelola (`POST /admin/users`) dibuat dengan `must_change_password = true`.
-- Middleware `password.changed` mengalihkan ke `/password/change` sebelum halaman lain dapat dibuka.
-- Setelah berhasil, `must_change_password = false`; sesi lain diputus.
-
-## 9. Persetujuan privasi
-
-- Versi kebijakan: `config('sapa.privacy_policy_version')` (default `1.0`, env `SAPA_PRIVACY_VERSION`).
-- Tanpa persetujuan versi aktif, pengguna dialihkan ke `/privasi`.
-- Persetujuan disimpan di `privacy_consents` (unik per `user_id` + `policy_version`) dan dicatat sebagai audit `privacy.consent.accepted`.
-- Menaikkan versi kebijakan memaksa persetujuan ulang.
-
-## 10. Audit yang dicatat
-
-`auth.login`, `auth.logout`, `password.changed`, `password.reset`, `email.verified`, `privacy.consent.accepted`, `user.created`, `user.activated`, `user.deactivated`.
-
-Audit **tidak** memuat password, isi keluhan, atau isi chat.
-
-## 11. Batasan yang diketahui
-
-- Belum ada registrasi mandiri siswa, 2FA, "ingat saya", maupun manajemen sesi per perangkat.
-- Halaman Pengelola baru mencakup daftar akun, detail akun, pembuatan akun Guru BK, dan aktivasi/nonaktivasi.
-- Rate limit login memakai cache; pada produksi gunakan cache bersama (Redis/database) agar konsisten antar-proses.
+Audit tidak memuat password, token, isi keluhan, atau isi pesan.
 
 ## 12. Pengujian
 
-```powershell
-php artisan test
-```
-
-Berkas uji terkait:
+Berkas terkait:
 
 - `tests/Feature/Auth/AuthenticationTest.php`
-- `tests/Feature/Auth/RoleAccessTest.php`
-- `tests/Feature/Auth/PasswordSecurityTest.php`
-- `tests/Feature/Auth/PasswordResetTest.php`
+- `tests/Feature/Auth/StudentRegistrationTest.php`
 - `tests/Feature/Auth/EmailVerificationTest.php`
+- `tests/Feature/Auth/PasswordResetTest.php`
+- `tests/Feature/Auth/PasswordSecurityTest.php`
 - `tests/Feature/Auth/PrivacyConsentTest.php`
-- `tests/Feature/Security/SessionTimeoutTest.php`
-- `tests/Feature/Security/LoginThrottleTest.php`
+- `tests/Feature/Auth/RoleAccessTest.php`
 - `tests/Feature/Authorization/PolicyTest.php`
+- `tests/Feature/Security/SessionTimeoutTest.php`
+
+Hasil penuh terakhir: **191 tes lulus, 1.960 assertion** (`php artisan test`, 6 Desember 2026).
+
+## 13. Batasan
+
+- Belum ada 2FA, “ingat saya”, atau manajemen sesi per perangkat.
+- Email produksi belum dikonfigurasi; lokal memakai `MAIL_MAILER=log`.
+- Belum ada halaman admin untuk membuat/menonaktifkan akun. Akun nonaktif tetap ditolak saat login.
+- Uji end-to-end email nyata dan UAT sekolah belum dilakukan.

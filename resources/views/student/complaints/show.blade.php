@@ -19,12 +19,12 @@
     @php
         $feeling = config('sapa.feelings')[$complaint->feeling] ?? ['label' => $complaint->feeling, 'emoji' => '•'];
         $category = config('sapa.complaint_categories')[$complaint->category] ?? ['label' => $complaint->category, 'color' => '#8B5CF6'];
+        $catClass = array_key_exists($complaint->category, config('sapa.complaint_categories', [])) ? 'sapa-cat-' . $complaint->category : 'sapa-cat-default';
     @endphp
 
     <article class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-[#1C1C2A]">
         <div class="flex flex-wrap items-center gap-2.5 text-xs">
-            <span class="rounded-full px-3 py-1 font-bold ring-1"
-                  style="color: {{ $category['color'] }}; border-color: {{ $category['color'] }}; background-color: {{ $category['color'] }}18;">
+            <span class="rounded-full px-3 py-1 font-bold ring-1 {{ $catClass }} sapa-cat-badge">
                 {{ $category['label'] }}
             </span>
 
@@ -65,7 +65,7 @@
                 </button>
             </form>
             <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                Menyembunyikan hanya mengubah tampilan di akun Anda. Guru BK yang berwenang tetap dapat membaca catatan keluhan ini.
+                Menyembunyikan hanya mengubah tampilan di akun Anda. Cerita tetap tersimpan di ruang pribadimu.
             </p>
         </div>
     </article>

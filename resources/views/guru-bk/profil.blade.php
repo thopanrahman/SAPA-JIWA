@@ -36,10 +36,9 @@
     $passwordModalOpen = $errors->hasAny(['current_password', 'password', 'password_confirmation']);
 @endphp
 
-<div x-data="{
-        editModalOpen: {{ $editModalOpen ? 'true' : 'false' }},
-        passwordModalOpen: {{ $passwordModalOpen ? 'true' : 'false' }}
-     }"
+<div x-data="profileModals"
+     data-edit-open="{{ $editModalOpen ? '1' : '0' }}"
+     data-password-open="{{ $passwordModalOpen ? '1' : '0' }}"
      class="space-y-6">
 
     {{-- =====================================================================
@@ -89,17 +88,17 @@
                 <img src="{{ $headingImage }}"
                      alt="Ilustrasi Guru BK berjilbab mendampingi siswa"
                      class="h-48 w-auto max-w-full object-contain mix-blend-multiply sm:h-60 lg:h-64 lg:pr-2 dark:mix-blend-normal dark:opacity-85 dark:brightness-90"
-                     onerror="this.style.display='none'">
+                     data-img-fallback-hide="self">
             </div>
         </div>
     </section>
 
     {{-- Notifikasi flash --}}
     @if (session('status') || session('success'))
-        <div x-data="{ show: true }" x-show="show" x-transition
+        <div x-data="dismissible" x-show="open" x-transition
              class="flex items-center justify-between rounded-2xl border border-emerald-200 bg-[#DDF3D2]/80 px-4 py-3 text-xs font-semibold text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200">
             <span>{{ session('success') ?? session('status') }}</span>
-            <button type="button" @click="show = false" class="text-emerald-800 hover:opacity-75 dark:text-emerald-300" aria-label="Tutup notifikasi">
+            <button type="button" @click="dismiss" class="text-emerald-800 hover:opacity-75 dark:text-emerald-300" aria-label="Tutup notifikasi">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -121,7 +120,8 @@
                         <img src="{{ $guruAvatar }}"
                              alt="Foto profil {{ $displayName }}"
                              class="h-full w-full object-cover object-top"
-                             onerror="this.parentElement.classList.add('bg-[#EDE5FA]'); this.style.display='none';">
+                             data-img-fallback-parent-class="bg-[#EDE5FA]"
+                             data-img-fallback-hide="self">
                     </div>
 
                     {{-- Foto kedua, juga bulat, sebagai aksen --}}
@@ -130,11 +130,11 @@
                         <img src="{{ $guruAvatar2 }}"
                              alt="Ilustrasi Guru BK"
                              class="h-full w-full object-cover"
-                             onerror="this.parentElement.style.display='none'">
+                             data-img-fallback-hide="parent">
                     </div>
 
                     <button type="button"
-                            @click="editModalOpen = true"
+                            @click="openEdit"
                             title="Ubah informasi profil"
                             aria-label="Ubah informasi profil"
                             class="absolute right-0 bottom-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#7C3AED] text-white shadow-sm transition-colors hover:bg-purple-700 dark:border-[#1C1C2A]">
@@ -184,7 +184,7 @@
                     </div>
 
                     <button type="button"
-                            @click="editModalOpen = true"
+                            @click="openEdit"
                             class="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-purple-700">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
@@ -267,7 +267,7 @@
 
                 <div class="mt-5 space-y-3">
                     <button type="button"
-                            @click="passwordModalOpen = true"
+                            @click="openBkPassword"
                             class="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#7C3AED] px-4 py-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-purple-700 sm:text-sm">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
@@ -363,7 +363,7 @@
                 <img src="{{ $guruAvatar }}"
                      alt="Guru BK berjilbab"
                      class="h-full w-full object-cover object-top"
-                     onerror="this.parentElement.style.display='none'">
+                     data-img-fallback-hide="parent">
             </div>
         </section>
     </div>

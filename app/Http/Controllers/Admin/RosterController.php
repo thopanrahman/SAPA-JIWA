@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\SchoolClass;
 use App\Models\StudentRoster;
 use App\Services\AuditLogger;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 
 /**
  * Pengelolaan roster siswa: daftar, penambahan manual, melihat detail,
- * mengubah data resmi, memindahkan kelas, dan impor CSV/XLSX.
+ * pemantauan kesesuaian akun, koreksi data resmi, mutasi kelas, dan impor CSV/XLSX.
  */
 class RosterController extends Controller
 {
@@ -32,9 +33,14 @@ class RosterController extends Controller
         $search = trim((string) $request->query('q', ''));
         $classId = $request->integer('class_id');
         $status = trim((string) $request->query('status', ''));
+        $account = trim((string) $request->query('account', ''));
 
         if (! in_array($status, ['active', 'inactive', 'graduated'], true)) {
             $status = '';
+        }
+
+        if (! in_array($account, ['linked', 'unlinked', 'mismatch'], true)) {
+            $account = '';
         }
 
         $rosters = StudentRoster::query()
@@ -47,16 +53,50 @@ class RosterController extends Controller
             })
             ->when($classId > 0, fn ($query) => $query->where('class_id', $classId))
             ->when($status !== '', fn ($query) => $query->where('student_status', $status))
+            ->when($account === 'linked', fn ($query) => $query->whereNotNull('user_id'))
+            ->when($account === 'unlinked', fn ($query) => $query->whereNull('user_id'))
+            ->when($account === 'mismatch', function ($query): void {
+                $query->whereNotNull('user_id')
+                    ->where(function ($inner): void {
+                        $inner->where(function ($pair): void {
+                            $pair->where('student_status', 'active')
+                                ->whereHas('user', fn ($u) => $u->where('is_active', false));
+                        })->orWhere(function ($pair): void {
+                            $pair->where('student_status', '!=', 'active')
+                                ->whereHas('user', fn ($u) => $u->where('is_active', true));
+                        })->orWhereHas('user', fn ($u) => $u->whereNull('email_verified_at'));
+                    });
+            })
             ->orderBy('student_name')
             ->paginate(20)
             ->withQueryString();
 
+        $summary = [
+            'total' => StudentRoster::count(),
+            'linked' => StudentRoster::whereNotNull('user_id')->count(),
+            'unlinked' => StudentRoster::whereNull('user_id')->count(),
+            'mismatch' => StudentRoster::query()
+                ->whereNotNull('user_id')
+                ->where(function ($inner): void {
+                    $inner->where(function ($pair): void {
+                        $pair->where('student_status', 'active')
+                            ->whereHas('user', fn ($u) => $u->where('is_active', false));
+                    })->orWhere(function ($pair): void {
+                        $pair->where('student_status', '!=', 'active')
+                            ->whereHas('user', fn ($u) => $u->where('is_active', true));
+                    })->orWhereHas('user', fn ($u) => $u->whereNull('email_verified_at'));
+                })
+                ->count(),
+        ];
+
         return view('admin.rosters.index', [
             'rosters' => $rosters,
-            'classes' => SchoolClass::orderBy('class_name')->get(),
+            'classes' => SchoolClass::orderByDesc('academic_year')->orderBy('class_name')->get(),
             'search' => $search,
             'classId' => $classId,
             'status' => $status,
+            'account' => $account,
+            'summary' => $summary,
         ]);
     }
 
@@ -113,8 +153,17 @@ class RosterController extends Controller
             'classHistories' => fn ($query) => $query->with('schoolClass')->orderByDesc('started_at'),
         ]);
 
+        $auditLogs = AuditLog::query()
+            ->with('actor')
+            ->where('target_type', 'student_rosters')
+            ->where('target_id', (string) $studentRoster->student_roster_id)
+            ->orderByDesc('occurred_at')
+            ->limit(15)
+            ->get();
+
         return view('admin.rosters.show', [
             'roster' => $studentRoster,
+            'auditLogs' => $auditLogs,
         ]);
     }
 
@@ -122,7 +171,7 @@ class RosterController extends Controller
     {
         Gate::authorize('update', $studentRoster);
 
-        $studentRoster->load(['schoolClass']);
+        $studentRoster->load(['schoolClass', 'user']);
 
         $classes = SchoolClass::query()
             ->where('is_active', true)

@@ -1,0 +1,8 @@
+# Lokasi target: /etc/cron.d/sapa-jiwa (chmod 644, pemilik root:root)
+# Menjalankan Laravel Scheduler setiap 1 menit (sapa:backup, sapa:ops:check, sapa:retention-notify).
+# Sesuaikan user (www untuk aaPanel / sapa untuk Linux standar), direktori aplikasi, dan path PHP CLI.
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+* * * * * www cd /www/wwwroot/<DOMAIN_SEKOLAH> && /www/server/php/84/bin/php artisan schedule:run >> /var/log/sapa-jiwa/scheduler.log 2>&1

@@ -1,12 +1,13 @@
 @extends('public.layout')
 
 @section('title', 'Pesan untuk Jiwa - SAPA JIWA')
-@section('description', 'Pengingat singkat untuk siswa. Halaman statis tanpa data pribadi Guru BK maupun siswa.')
+@section('description', 'Pengingat singkat untuk siswa. Halaman statis tanpa data pribadi pengguna.')
 
 @php
-    // Halaman ini sengaja statis: tidak ada query ke motivational_messages.
-    // Tabel tersebut belum memiliki penanda publikasi, sehingga isinya
-    // (termasuk penulis dan pesan dari Guru BK) tidak boleh ditampilkan di sini.
+    // Pesan bawaan sistem dan pesan motivasi tambahan (hanya isi pesan & label
+    // generik, tanpa nama/email penulis maupun data pribadi apa pun).
+    $counselorMotivations = $counselorMotivations ?? collect();
+
     $messages = [
         ['slug' => 'selesai-hari-ini', 'kategori' => 'Tentang proses', 'judul' => 'Kamu tidak harus selesai hari ini', 'isi' => 'Cukup satu langkah kecil yang jujur. Sisanya bisa menyusul.', 'bg' => 'bg-[#f2e8ff]', 'teks' => 'text-[#7540c2]'],
         ['slug' => 'perasaan-bukan-kesalahan', 'kategori' => 'Tentang perasaan', 'judul' => 'Perasaan bukan kesalahan', 'isi' => 'Sedih, marah, atau cemas adalah tanda ada hal yang perlu diperhatikan, bukan tanda kamu lemah.', 'bg' => 'bg-[#e9f1ff]', 'teks' => 'text-[#3f6bb0]'],
@@ -82,6 +83,19 @@
         </div>
 
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($counselorMotivations as $motiv)
+                <button type="button"
+                        data-dialog-target="dialog-motiv-{{ $motiv->motivation_id }}"
+                        aria-haspopup="dialog"
+                        class="group flex flex-col rounded-[1.4rem] border border-[#eee5fb] bg-white p-5 text-left shadow-[0_10px_30px_-24px_rgba(65,35,108,.55)] transition hover:-translate-y-1 hover:border-[#d5c0f4] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a43c5] dark:border-purple-900/40 dark:bg-[#1A1429]">
+                    <span class="inline-block self-start rounded-full bg-[#f2e8ff] px-3 py-1 text-[10px] font-black uppercase tracking-[.12em] text-[#7540c2]">
+                        {{ $motiv->source_type === 'system' ? 'Pesan SAPA JIWA' : 'Pesan Motivasi' }}
+                    </span>
+                    <span class="mt-3 line-clamp-3 block text-sm font-bold leading-relaxed text-[#382653] dark:text-white">{{ $motiv->content }}</span>
+                    <span class="mt-auto pt-4 block text-[10px] font-extrabold uppercase tracking-[.1em] text-[#7540c2] group-hover:underline dark:text-purple-400">Baca selengkapnya →</span>
+                </button>
+            @endforeach
+
             @foreach ($messages as $message)
                 <button type="button"
                         data-dialog-target="dialog-{{ $message['slug'] }}"
@@ -122,6 +136,43 @@
         </div>
     </section>
 
+    @foreach ($counselorMotivations as $motiv)
+        <dialog id="dialog-motiv-{{ $motiv->motivation_id }}"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="dialog-motiv-{{ $motiv->motivation_id }}-judul"
+                class="w-full max-w-lg rounded-[1.6rem] border border-[#eee5fb] bg-white p-6 text-[#241b3a] shadow-xl backdrop:bg-[#1b1c31]/60 dark:border-purple-900/40 dark:bg-[#1A1429] dark:text-white">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <span class="inline-block rounded-full bg-[#f2e8ff] px-3 py-1 text-[10px] font-black uppercase tracking-[.12em] text-[#7540c2]">
+                        {{ $motiv->source_type === 'system' ? 'Pesan SAPA JIWA' : 'Pesan Motivasi' }}
+                    </span>
+                    <h2 id="dialog-motiv-{{ $motiv->motivation_id }}-judul" class="mt-2 font-heading text-xl font-extrabold text-[#382653] dark:text-white">
+                        Pesan Motivasi untuk Kamu
+                    </h2>
+                </div>
+                <button type="button" data-dialog-close
+                        class="shrink-0 rounded-full border border-[#e4d9f5] px-3 py-1.5 text-xs font-bold text-[#5f5375] transition hover:bg-violet-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a43c5] dark:border-purple-800/60 dark:text-slate-300 dark:hover:bg-purple-950/60">
+                    Tutup
+                </button>
+            </div>
+
+            <p class="mt-4 whitespace-pre-line rounded-xl bg-[#f2e8ff] px-4 py-3 text-sm font-semibold leading-relaxed text-[#3b285a]">{{ $motiv->content }}</p>
+
+            <p class="mt-4 text-xs font-semibold italic leading-relaxed text-[#8b7d9f] dark:text-purple-300/70">
+                Pesan dari SAPA JIWA MTs Muhammadiyah 1 Samarinda untuk kamu.
+            </p>
+
+            <div class="mt-5 flex flex-wrap gap-2">
+                <a href="{{ route('story') }}" class="rounded-full bg-[#6230b3] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Buka Ruang Cerita</a>
+                <button type="button" data-dialog-close
+                        class="rounded-full border border-[#e4d9f5] px-4 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-slate-300 dark:hover:bg-purple-950/60">
+                    Tutup &amp; pahami
+                </button>
+            </div>
+        </dialog>
+    @endforeach
+
     @foreach ($messages as $message)
         <dialog id="dialog-{{ $message['slug'] }}"
                 role="dialog"
@@ -146,7 +197,7 @@
             </p>
 
             <div class="mt-5 flex flex-wrap gap-2">
-                <a href="{{ route('story') }}" class="rounded-full bg-[#6230b3] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Ceritakan ke Guru BK</a>
+                <a href="{{ route('story') }}" class="rounded-full bg-[#6230b3] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Buka Ruang Cerita</a>
                 <button type="button" data-dialog-close
                         class="rounded-full border border-[#e4d9f5] px-4 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-slate-300 dark:hover:bg-purple-950/60">
                     Tutup &amp; pahami
@@ -155,21 +206,3 @@
         </dialog>
     @endforeach
 @endsection
-
-@push('scripts')
-    <script>
-        // <dialog> modal: Esc, penahanan fokus, dan pengembalian fokus ke kartu
-        // ditangani browser. Skrip ini hanya membuka/menutup dialog.
-        document.querySelectorAll('[data-dialog-target]').forEach(function (trigger) {
-            trigger.addEventListener('click', function () {
-                document.getElementById(trigger.dataset.dialogTarget)?.showModal();
-            });
-        });
-
-        document.querySelectorAll('dialog [data-dialog-close]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                button.closest('dialog')?.close();
-            });
-        });
-    </script>
-@endpush

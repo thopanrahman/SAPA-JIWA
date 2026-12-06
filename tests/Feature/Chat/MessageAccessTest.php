@@ -10,18 +10,53 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesAccounts;
 use Tests\TestCase;
 
+/**
+ * Chat V2 adalah ruang pribadi pemilik akun; tidak ada penerima lintas akun.
+ */
 class MessageAccessTest extends TestCase
 {
     use CreatesAccounts;
     use RefreshDatabase;
 
+    public function test_pemilik_dapat_mengirim_pesan_tanpa_penugasan_guru(): void
+    {
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+
+        $this->actingAs($owner)
+            ->post(route('messages.store', $conversation), ['content' => 'Halo ruang cerita.'])
+            ->assertRedirect();
+
+        $message = Message::firstOrFail();
+        $this->assertSame($owner->user_id, $message->sender_user_id);
+        $this->assertNull($message->assignment_id);
+        $this->assertSame('Halo ruang cerita.', $message->content);
+    }
+
+    public function test_guru_juga_memiliki_ruang_pesan_pribadi(): void
+    {
+        $owner = $this->makeUser(User::ROLE_TEACHER);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+
+        $this->actingAs($owner)
+            ->postJson(route('messages.store', $conversation), ['content' => 'Pesan dari akun guru.'])
+            ->assertOk()
+            ->assertJsonPath('message.content', 'Pesan dari akun guru.');
+
+        $this->assertDatabaseHas('messages', [
+            'conversation_id' => $conversation->conversation_id,
+            'sender_user_id' => $owner->user_id,
+            'assignment_id' => null,
+        ]);
+    }
+
     public function test_pengirim_dapat_mengedit_pesan_dan_penanda_diedit_tersimpan(): void
     {
-        [$student, $counselor, $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+        $message = $this->send($owner, $conversation, 'Pesan awal.');
 
-        $message = $this->send($student, $conversation, 'Pesan awal.');
-
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->patch(route('messages.update', $message), ['content' => 'Pesan setelah diedit.'])
             ->assertRedirect();
 
@@ -29,8 +64,8 @@ class MessageAccessTest extends TestCase
         $this->assertSame('Pesan setelah diedit.', $message->content);
         $this->assertNotNull($message->edited_at);
 
-        $this->actingAs($counselor)
-            ->get(route('counselor.conversations.show', $conversation))
+        $this->actingAs($owner)
+            ->get(route('student.conversation.show'))
             ->assertOk()
             ->assertSee('Pesan setelah diedit.')
             ->assertSee('Diedit');
@@ -38,97 +73,68 @@ class MessageAccessTest extends TestCase
 
     public function test_pengguna_lain_tidak_dapat_mengedit_pesan(): void
     {
-        [$student, $counselor, $conversation] = $this->assignedConversation();
-        $message = $this->send($student, $conversation, 'Pesan milik siswa.');
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $other = $this->makeUser(User::ROLE_TEACHER);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+        $message = $this->send($owner, $conversation, 'Pesan milik pemilik ruang.');
 
-        $this->actingAs($counselor)
-            ->patch(route('messages.update', $message), ['content' => 'Diubah BK.'])
+        $this->actingAs($other)
+            ->patch(route('messages.update', $message), ['content' => 'Diubah pengguna lain.'])
             ->assertForbidden();
+
+        $this->assertSame('Pesan milik pemilik ruang.', $message->fresh()->content);
     }
 
-    public function test_pesan_dapat_disembunyikan_per_akun_tanpa_menghilangkan_untuk_pihak_lain(): void
+    public function test_pesan_dapat_disembunyikan_lalu_ditampilkan_kembali(): void
     {
-        [$student, $counselor, $conversation] = $this->assignedConversation();
-        $message = $this->send($student, $conversation, 'Pesan yang akan disembunyikan.');
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+        $message = $this->send($owner, $conversation, 'Pesan yang akan disembunyikan.');
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->post(route('messages.hide', $message))
             ->assertRedirect();
 
         $this->assertDatabaseHas('message_visibilities', [
             'message_id' => $message->message_id,
-            'user_id' => $student->user_id,
+            'user_id' => $owner->user_id,
         ]);
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->get(route('student.conversation.show'))
             ->assertOk()
             ->assertSee('Pesan yang Anda sembunyikan');
 
-        $this->actingAs($counselor)
-            ->get(route('counselor.conversations.show', $conversation))
-            ->assertOk()
-            ->assertSee('Pesan yang akan disembunyikan.');
-    }
-
-    public function test_pesan_dapat_ditampilkan_kembali(): void
-    {
-        [$student, , $conversation] = $this->assignedConversation();
-        $message = $this->send($student, $conversation, 'Pesan uji.');
-
-        $this->actingAs($student)->post(route('messages.hide', $message));
-        $this->actingAs($student)->post(route('messages.hide', $message));
+        $this->actingAs($owner)->post(route('messages.hide', $message));
 
         $this->assertSame(0, MessageVisibility::count());
     }
 
-    public function test_pesan_dari_guru_bk_ditandai_terbaca_saat_siswa_membuka(): void
+    public function test_pengguna_lain_tidak_dapat_menyembunyikan_pesan(): void
     {
-        [$student, $counselor, $conversation] = $this->assignedConversation();
-        $message = $this->send($counselor, $conversation, 'Balasan Guru BK.');
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $other = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+        $message = $this->send($owner, $conversation, 'Pesan pribadi.');
 
-        $this->assertNull($message->read_at);
+        $this->actingAs($other)
+            ->post(route('messages.hide', $message))
+            ->assertForbidden();
 
-        $this->actingAs($student)->get(route('student.conversation.show'))->assertOk();
-
-        $this->assertNotNull($message->fresh()->read_at);
+        $this->assertSame(0, MessageVisibility::count());
     }
 
-    public function test_pesan_siswa_ditandai_terbaca_saat_guru_bk_membuka(): void
+    public function test_pesan_tidak_dapat_dikirim_ke_percakapan_orang_lain(): void
     {
-        [$student, $counselor, $conversation] = $this->assignedConversation();
-        $message = $this->send($student, $conversation, 'Pesan siswa.');
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $other = $this->makeUser(User::ROLE_TEACHER);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
-        $this->actingAs($counselor)->get(route('counselor.conversations.show', $conversation))->assertOk();
-
-        $this->assertNotNull($message->fresh()->read_at);
-    }
-
-    public function test_siswa_tidak_dapat_mengirim_pesan_sebelum_memilih_guru_bk(): void
-    {
-        $student = $this->makeUser(User::ROLE_STUDENT);
-        $conversation = Conversation::create(['student_user_id' => $student->user_id]);
-
-        $this->actingAs($student)
+        $this->actingAs($other)
             ->post(route('messages.store', $conversation), ['content' => 'Halo.'])
             ->assertForbidden();
 
         $this->assertSame(0, Message::count());
-    }
-
-    /**
-     * @return array{0: User, 1: User, 2: Conversation}
-     */
-    private function assignedConversation(): array
-    {
-        $student = $this->makeUser(User::ROLE_STUDENT);
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-        $conversation = Conversation::create(['student_user_id' => $student->user_id]);
-
-        $this->actingAs($student)
-            ->post(route('student.conversation.assign'), ['teacher_user_id' => $counselor->user_id]);
-
-        return [$student, $counselor, $conversation];
     }
 
     private function send(User $sender, Conversation $conversation, string $content): Message

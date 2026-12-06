@@ -63,7 +63,7 @@ class ComplaintController extends Controller
 
         return redirect()
             ->route('student.complaints.show', $complaint)
-            ->with('status', 'Keluhan terkirim. Guru BK akan membacanya sesuai kewenangannya.');
+            ->with('status', 'Cerita tersimpan di ruangmu.');
     }
 
     public function show(Request $request, Complaint $complaint): View
@@ -103,7 +103,7 @@ class ComplaintController extends Controller
             $visibility->save();
 
             AuditLogger::log('complaint.hidden', $request->user(), 'complaints', (string) $complaint->complaint_id);
-            $message = 'Keluhan disembunyikan dari tampilan Anda. Guru BK tetap dapat melihatnya.';
+            $message = 'Cerita disembunyikan dari tampilan Anda.';
         } else {
             $existing->delete();
 

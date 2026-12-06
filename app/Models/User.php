@@ -5,14 +5,19 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 /**
- * Akun SAPA JIWA (siswa, Guru BK, atau Pengelola Sistem).
+ * Akun SAPA JIWA.
+ *
+ * V2 hanya memiliki dua role publik: `student` dan `teacher`. Keduanya
+ * memakai pengalaman yang sama; role adalah identitas, bukan hak istimewa.
  *
  * Primary key mengikuti kamus data ERD (`user_id`), bukan `id`.
  */
@@ -24,6 +29,12 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public const ROLE_STUDENT = 'student';
 
+    public const ROLE_TEACHER = 'teacher';
+
+    /**
+     * Konstanta lama dipertahankan agar kode/ERD historis tetap dapat dibaca.
+     * Role ini tidak lagi dapat dibuat dan seluruh helper-nya selalu false.
+     */
     public const ROLE_COUNSELOR = 'counselor';
 
     public const ROLE_SYSTEM_ADMIN = 'system_admin';
@@ -55,6 +66,16 @@ class User extends Authenticatable implements MustVerifyEmail
             'must_change_password' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Email selalu disimpan dalam huruf kecil agar unik tanpa memandang kapitalisasi.
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::make(
+            set: fn (string $value): string => Str::lower(trim($value)),
+        );
     }
 
     public function roster(): HasOne
@@ -97,14 +118,25 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === self::ROLE_STUDENT;
     }
 
-    public function isCounselor(): bool
+    public function isTeacher(): bool
     {
-        return $this->role === self::ROLE_COUNSELOR;
+        return $this->role === self::ROLE_TEACHER;
     }
 
+    /**
+     * Role V1 tidak lagi memiliki hak apa pun di V2.
+     */
+    public function isCounselor(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Role V1 tidak lagi memiliki hak apa pun di V2.
+     */
     public function isSystemAdmin(): bool
     {
-        return $this->role === self::ROLE_SYSTEM_ADMIN;
+        return false;
     }
 
     public function hasRole(string ...$roles): bool
@@ -112,12 +144,16 @@ class User extends Authenticatable implements MustVerifyEmail
         return in_array($this->role, $roles, true);
     }
 
-    public function dashboardRouteName(): string
+    public function roleLabel(): string
     {
         return match ($this->role) {
-            self::ROLE_SYSTEM_ADMIN => 'admin.dashboard',
-            self::ROLE_COUNSELOR => 'counselor.dashboard',
-            default => 'student.dashboard',
+            self::ROLE_TEACHER => 'Guru',
+            default => 'Siswa',
         };
+    }
+
+    public function dashboardRouteName(): string
+    {
+        return 'dashboard';
     }
 }

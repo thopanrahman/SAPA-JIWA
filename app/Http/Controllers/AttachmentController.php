@@ -15,11 +15,13 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 /**
  * Lampiran pesan: simpan, unduh, dan sembunyikan per akun.
  *
- * Semua unduhan melewati pemeriksaan policy yang sama dengan pesan induknya.
+ * Semua unduhan melewati pemeriksaan policy pesan induk, verifikasi status
+ * pemindaian malware (`clean`), dan perlindungan batas direktori privat.
  */
 class AttachmentController extends Controller
 {
@@ -36,8 +38,15 @@ class AttachmentController extends Controller
             ]);
         }
 
-        $attachments->assertValid($files);
-        $attachments->storeFor($message, $files);
+        $staged = $attachments->prepareAndScan($files, $request->user());
+
+        try {
+            $attachments->publishStaged($message, $staged);
+        } catch (Throwable $exception) {
+            $attachments->cleanupStaged($staged);
+
+            throw $exception;
+        }
 
         $message->load(['sender', 'attachments']);
 
@@ -55,14 +64,35 @@ class AttachmentController extends Controller
         Gate::authorize('download', $attachment);
 
         abort_unless($attachment->isAvailable(), 404, 'Lampiran belum tersedia.');
+        abort_unless($attachment->hasSafePublishedStorageKey(), 404, 'Lampiran tidak ditemukan.');
 
         $disk = Storage::disk('local');
 
         abort_unless($disk->exists($attachment->storage_key), 404, 'Lampiran tidak ditemukan.');
 
-        return $disk->download($attachment->storage_key, $attachment->original_name, [
+        $baseDir = realpath($disk->path('attachments'));
+        $resolvedFile = realpath($disk->path($attachment->storage_key));
+
+        abort_unless(
+            $baseDir !== false
+                && $resolvedFile !== false
+                && is_file($resolvedFile)
+                && str_starts_with($resolvedFile, $baseDir.DIRECTORY_SEPARATOR),
+            404,
+            'Lampiran tidak ditemukan.',
+        );
+
+        $safeDownloadName = trim((string) preg_replace('/[\r\n"\\\\\/]+/', '', basename((string) $attachment->original_name)));
+
+        if ($safeDownloadName === '') {
+            $safeDownloadName = 'lampiran';
+        }
+
+        return $disk->download($attachment->storage_key, $safeDownloadName, [
             'Content-Type' => $attachment->mime_type_detected,
             'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
+            'Pragma' => 'no-cache',
         ]);
     }
 

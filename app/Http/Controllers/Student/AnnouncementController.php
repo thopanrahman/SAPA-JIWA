@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Siswa membaca pengumuman yang sudah diterbitkan.
+ * Semua pengguna membaca pengumuman yang sudah diterbitkan.
  */
 class AnnouncementController extends Controller
 {

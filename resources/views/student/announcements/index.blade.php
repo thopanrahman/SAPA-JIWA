@@ -10,7 +10,7 @@
             Pengumuman
         </h1>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Informasi dan pengumuman resmi dari Guru BK untuk seluruh siswa.
+            Informasi dan pengumuman resmi dari sekolah untuk seluruh pengguna.
         </p>
     </div>
 
@@ -47,7 +47,7 @@
                 </div>
                 <h3 class="mt-4 font-heading text-lg font-bold text-slate-900 dark:text-white">Belum Ada Pengumuman</h3>
                 <p class="mt-1 text-sm text-slate-500 max-w-sm mx-auto dark:text-slate-400">
-                    Saat ini belum ada pengumuman terbaru dari pihak Guru BK.
+                    Saat ini belum ada pengumuman terbaru dari sekolah.
                 </p>
             </div>
         @endforelse

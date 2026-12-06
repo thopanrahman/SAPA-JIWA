@@ -1,5 +1,7 @@
 # Implementation Plan — SAPA JIWA
 
+> **Catatan V2:** rencana ini adalah rencana historis V1. Lingkup V2 dan status implementasi aktual ada di [`V2-SCOPE.md`](V2-SCOPE.md) dan [`V2-IMPLEMENTATION-REPORT.md`](V2-IMPLEMENTATION-REPORT.md).
+
 ## Prinsip
 
 Bangun fondasi data, autentikasi, otorisasi dan keamanan sebelum fitur lanjutan. Jangan meluncurkan ke seluruh siswa sebelum pengujian teknis, persetujuan sekolah dan kesiapan operasional selesai.

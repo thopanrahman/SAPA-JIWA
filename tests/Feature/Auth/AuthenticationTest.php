@@ -12,23 +12,51 @@ class AuthenticationTest extends TestCase
     use CreatesAccounts;
     use RefreshDatabase;
 
-    public function test_halaman_masuk_dapat_dibuka(): void
+    public function test_halaman_masuk_dapat_dibuka_tanpa_pilihan_role(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Masuk');
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Masuk')
+            ->assertDontSee('name="role"', false);
     }
 
-    public function test_pengguna_aktif_dapat_masuk(): void
+    public function test_siswa_dan_guru_dapat_masuk_dengan_email_dan_password(): void
     {
-        $user = $this->makeUser(User::ROLE_STUDENT, ['email' => 'siswa.masuk@sapa-jiwa.test']);
+        $this->freezeTime();
 
-        $response = $this->post('/login', [
-            'email' => 'siswa.masuk@sapa-jiwa.test',
+        $student = $this->makeUser(User::ROLE_STUDENT, ['email' => 'siswa.masuk@sapa-jiwa.test']);
+        $teacher = $this->makeUser(User::ROLE_TEACHER, ['email' => 'guru.masuk@sapa-jiwa.test']);
+
+        $this->post('/login', [
+            'email' => 'SISWA.MASUK@SAPA-JIWA.TEST',
             'password' => 'password',
-        ]);
+        ])->assertRedirect(route('dashboard'));
 
-        $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($student);
         $this->assertSame(now()->getTimestamp(), session('auth.login_at'));
+        $this->post('/logout');
+
+        $this->post('/login', [
+            'email' => 'guru.masuk@sapa-jiwa.test',
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($teacher);
+        $this->assertSame(User::ROLE_TEACHER, $teacher->fresh()->role);
+    }
+
+    public function test_role_dari_request_login_diabaikan(): void
+    {
+        $student = $this->makeUser(User::ROLE_STUDENT, ['email' => 'role.aman@sapa-jiwa.test']);
+
+        $this->post('/login', [
+            'email' => 'role.aman@sapa-jiwa.test',
+            'password' => 'password',
+            'role' => User::ROLE_SYSTEM_ADMIN,
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($student);
+        $this->assertSame(User::ROLE_STUDENT, $student->fresh()->role);
     }
 
     public function test_password_salah_ditolak_dengan_pesan_generik(): void
@@ -51,22 +79,40 @@ class AuthenticationTest extends TestCase
 
     public function test_akun_nonaktif_tidak_dapat_masuk(): void
     {
-        $this->makeUser(User::ROLE_COUNSELOR, [
-            'email' => 'bk.nonaktif@sapa-jiwa.test',
+        $this->makeUser(User::ROLE_TEACHER, [
+            'email' => 'guru.nonaktif@sapa-jiwa.test',
             'is_active' => false,
         ]);
 
         $this->post('/login', [
-            'email' => 'bk.nonaktif@sapa-jiwa.test',
+            'email' => 'guru.nonaktif@sapa-jiwa.test',
             'password' => 'password',
         ]);
 
         $this->assertGuest();
     }
 
+    public function test_akun_belum_terverifikasi_tidak_dapat_masuk(): void
+    {
+        $user = $this->makeUser(User::ROLE_STUDENT, [
+            'email' => 'belum.verifikasi@sapa-jiwa.test',
+            'email_verified_at' => null,
+        ]);
+
+        $this->post('/login', [
+            'email' => 'belum.verifikasi@sapa-jiwa.test',
+            'password' => 'password',
+        ])
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+        $this->assertNull($user->fresh()->email_verified_at);
+    }
+
     public function test_logout_mengakhiri_sesi(): void
     {
-        $user = $this->makeUser(User::ROLE_STUDENT);
+        $user = $this->makeUser(User::ROLE_TEACHER);
 
         $response = $this->actingAs($user)->post('/logout');
 

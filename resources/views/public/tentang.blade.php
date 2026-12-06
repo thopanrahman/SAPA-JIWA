@@ -37,7 +37,7 @@
                     <span class="text-[#65c71c] dark:text-lime-400">Setiap Cerita</span>
                 </h1>
                 <p class="mt-4 max-w-[460px] text-xs font-semibold leading-relaxed text-[#3c2954] sm:text-[13px] dark:text-slate-200">
-                    SAPA JIWA hadir sebagai ruang digital yang mendukung siswa untuk mengenali perasaan, menyampaikan cerita, dan mendapatkan pendampingan melalui Guru BK.
+                    SAPA JIWA hadir sebagai ruang digital yang mendukung siswa untuk mengenali perasaan, menyampaikan cerita, dan menemukan langkah kecil untuk dirinya.
                 </p>
             </div>
 
@@ -59,12 +59,12 @@
             <p class="text-[10px] font-black uppercase tracking-[.16em] text-[#8a65bd] dark:text-purple-400">Pengenalan</p>
             <h2 class="mt-1 font-heading text-xl font-extrabold tracking-tight text-[#382653] sm:text-2xl dark:text-white">Apa Itu SAPA JIWA?</h2>
             <p class="mt-3 text-sm font-semibold leading-relaxed text-[#76698b] dark:text-slate-300">
-                SAPA JIWA adalah situs pendampingan dan komunikasi antara siswa dengan Guru Bimbingan dan Konseling
-                (BK) MTs Muhammadiyah 1 Samarinda.
+                SAPA JIWA adalah situs pendampingan diri dan ruang cerita pribadi bagi siswa MTs Muhammadiyah 1
+                Samarinda.
             </p>
             <p class="mt-2 text-sm font-semibold leading-relaxed text-[#76698b] dark:text-slate-300">
                 Lewat SAPA JIWA, siswa punya tempat untuk mengenali perasaan, menuliskan cerita, membaca pesan
-                penguat, dan menghubungi Guru BK tanpa harus menunggu waktu tertentu.
+                penguat, dan membuka kembali ceritanya kapan saja.
             </p>
         </article>
 
@@ -76,8 +76,8 @@
                 bingung, atau merasa tidak punya tempat bercerita.
             </p>
             <p class="mt-2 text-sm font-semibold leading-relaxed text-[#76698b] dark:text-slate-300">
-                SAPA JIWA hadir sebagai jalan yang lebih ramah: mendekatkan siswa dengan Guru BK, dan mengingatkan
-                bahwa meminta bantuan bukan hal yang memalukan.
+                SAPA JIWA hadir sebagai jalan yang lebih ramah: menemani siswa mengenali dan menuliskan ceritanya,
+                serta mengingatkan bahwa meminta bantuan bukan hal yang memalukan.
             </p>
         </article>
     </section>
@@ -87,13 +87,11 @@
         <h2 id="arah-judul" class="sr-only">Visi dan Tujuan SAPA JIWA</h2>
 
         {{-- Kartu Visi: Latar Ungu dengan Logo Visi & Sparkle --}}
-        <div class="relative isolate flex flex-col justify-between overflow-hidden rounded-[1.8rem] border border-[#e3d3fd] bg-[#f4ecff] p-6 shadow-sm transition hover:shadow-md sm:p-7 dark:border-purple-900/50 dark:bg-[#201633]"
-             style="background-color: #f4ecff;">
+        <div class="relative isolate flex flex-col justify-between overflow-hidden rounded-[1.8rem] border border-[#e3d3fd] bg-[#f4ecff] p-6 shadow-sm transition hover:shadow-md sm:p-7 dark:border-purple-900/50 dark:bg-[#201633]">
             <span aria-hidden="true" class="pointer-events-none absolute right-6 top-6 select-none text-2xl font-black text-[#8b5cf6] dark:text-purple-400">✦</span>
             
             <div class="flex flex-col sm:flex-row items-start gap-5">
-                <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#e8d7fd] p-2.5 shadow-xs dark:bg-purple-950/80"
-                     style="background-color: #e8d7fd;">
+                <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#e8d7fd] p-2.5 shadow-xs dark:bg-purple-950/80">
                     <img src="{{ asset('assets/pages/tentang-kami/logo/logo_visi.png') }}" 
                          alt="Logo Visi SAPA JIWA" 
                          class="h-full w-full object-contain">
@@ -103,20 +101,18 @@
                         Visi
                     </h3>
                     <p class="mt-3 text-xs sm:text-[13px] font-semibold leading-relaxed text-[#4d3a66] dark:text-slate-200">
-                        Menjadi ruang digital yang mendukung kesejahteraan emosional siswa dan mempererat komunikasi dengan Guru Bimbingan dan Konseling.
+                        Menjadi ruang digital yang mendukung kesejahteraan emosional siswa melalui ruang cerita yang aman dan mudah diakses.
                     </p>
                 </div>
             </div>
         </div>
 
         {{-- Kartu Tujuan (Misi): Latar Hijau dengan Logo Misi & Sparkle --}}
-        <div class="relative isolate flex flex-col justify-between overflow-hidden rounded-[1.8rem] border border-[#cdeec0] bg-[#eefbe8] p-6 shadow-sm transition hover:shadow-md sm:p-7 dark:border-emerald-900/50 dark:bg-[#152919]"
-             style="background-color: #eefbe8;">
+        <div class="relative isolate flex flex-col justify-between overflow-hidden rounded-[1.8rem] border border-[#cdeec0] bg-[#eefbe8] p-6 shadow-sm transition hover:shadow-md sm:p-7 dark:border-emerald-900/50 dark:bg-[#152919]">
             <span aria-hidden="true" class="pointer-events-none absolute right-6 top-6 select-none text-2xl font-black text-[#84cc16] dark:text-lime-400">✦</span>
             
             <div class="flex flex-col sm:flex-row items-start gap-5">
-                <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#d7f5c4] p-2.5 shadow-xs dark:bg-emerald-950/80"
-                     style="background-color: #d7f5c4;">
+                <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#d7f5c4] p-2.5 shadow-xs dark:bg-emerald-950/80">
                     <img src="{{ asset('assets/pages/tentang-kami/logo/logo_misi.png') }}" 
                          alt="Logo Tujuan SAPA JIWA" 
                          class="h-full w-full object-contain">
@@ -127,20 +123,20 @@
                     </h3>
                     <ul class="mt-3 space-y-2 text-xs sm:text-[13px] font-semibold leading-relaxed text-[#354f2c] dark:text-slate-200">
                         <li class="flex items-center gap-2.5">
-                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" style="background-color: #7138d3;" aria-hidden="true">✓</span>
+                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" aria-hidden="true">✓</span>
                             <span>Membantu siswa mengenal perasaan.</span>
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" style="background-color: #7138d3;" aria-hidden="true">✓</span>
+                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" aria-hidden="true">✓</span>
                             <span>Mendorong siswa untuk berani menyampaikan cerita.</span>
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" style="background-color: #7138d3;" aria-hidden="true">✓</span>
-                            <span>Mempermudah komunikasi siswa dengan Guru BK.</span>
+                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" aria-hidden="true">✓</span>
+                            <span>Menyediakan ruang cerita pribadi yang mudah diakses siswa.</span>
                         </li>
                         <li class="flex items-center gap-2.5">
-                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" style="background-color: #7138d3;" aria-hidden="true">✓</span>
-                            <span>Mendukung proses pendampingan siswa di lingkungan sekolah.</span>
+                            <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7138d3] text-[10px] font-black text-white shadow-xs" aria-hidden="true">✓</span>
+                            <span>Mendukung siswa mengenali kapan perlu mencari bantuan.</span>
                         </li>
                     </ul>
                 </div>

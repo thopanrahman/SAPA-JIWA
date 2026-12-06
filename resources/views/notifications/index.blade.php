@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Notifikasi — SAPA JIWA')
+@section('title', 'Notifikasi | SAPA JIWA')
+@section('topbar_title', 'Notifikasi Sistem')
 
 @section('content')
     <div class="space-y-5">

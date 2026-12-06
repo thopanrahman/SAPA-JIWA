@@ -23,11 +23,12 @@ class RealtimeAndAttachmentTest extends TestCase
 
     public function test_mengirim_pesan_menyiarkan_event_message_sent(): void
     {
-        [$student, , $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
         Event::fake([MessageSent::class]);
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->postJson(route('messages.store', $conversation), ['content' => 'Halo real-time.'])
             ->assertOk()
             ->assertJsonPath('message.content', 'Halo real-time.');
@@ -37,12 +38,13 @@ class RealtimeAndAttachmentTest extends TestCase
 
     public function test_mengedit_pesan_menyiarkan_event_message_updated(): void
     {
-        [$student, , $conversation] = $this->assignedConversation();
-        $message = $this->sendMessage($student, $conversation, 'Pesan awal.');
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+        $message = $this->sendMessage($owner, $conversation, 'Pesan awal.');
 
         Event::fake([MessageUpdated::class]);
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->patchJson(route('messages.update', $message), ['content' => 'Pesan diedit.'])
             ->assertOk()
             ->assertJsonPath('message.content', 'Pesan diedit.');
@@ -50,27 +52,34 @@ class RealtimeAndAttachmentTest extends TestCase
         Event::assertDispatched(MessageUpdated::class);
     }
 
-    public function test_membuka_percakapan_menyiarkan_event_terbaca(): void
+    public function test_membuka_percakapan_tidak_menandai_pesan_sendiri_terbaca(): void
     {
-        [$student, $counselor, $conversation] = $this->assignedConversation();
-        $this->sendMessage($counselor, $conversation, 'Balasan untuk siswa.');
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
+
+        $message = $this->sendMessage($owner, $conversation, 'Pesan milik pemilik percakapan.');
+        $this->assertNull($message->read_at);
 
         Event::fake([MessageRead::class]);
 
-        $this->actingAs($student)->get(route('student.conversation.show'))->assertOk();
+        $this->actingAs($owner)->get(route('student.conversation.show'))->assertOk();
 
-        Event::assertDispatched(MessageRead::class);
+        // V2 tidak memiliki pengirim lintas pengguna, sehingga pesan sendiri tidak
+        // pernah dianggap sebagai pesan masuk dan tidak memicu event terbaca.
+        Event::assertNotDispatched(MessageRead::class);
+        $this->assertNull($message->fresh()->read_at);
     }
 
-    public function test_lampiran_valid_tersimpan_privat_dan_dapat_diunduh(): void
+    public function test_lampiran_valid_tersimpan_privat_dan_dapat_diunduh_pemilik(): void
     {
         Storage::fake('local');
 
-        [$student, $counselor, $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
         $pdf = UploadedFile::fake()->createWithContent('catatan.pdf', "%PDF-1.4\n% demo lampiran\n");
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->post(route('messages.store', $conversation), [
                 'content' => 'Saya lampirkan catatan.',
                 'attachments' => [$pdf],
@@ -83,26 +92,21 @@ class RealtimeAndAttachmentTest extends TestCase
         $this->assertStringStartsWith('attachments/', $attachment->storage_key);
         Storage::disk('local')->assertExists($attachment->storage_key);
 
-        // Pengirim dan Guru BK yang ditugaskan dapat mengunduh.
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->get(route('attachments.download', $attachment))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
-
-        $this->actingAs($counselor)
-            ->get(route('attachments.download', $attachment))
-            ->assertOk();
     }
 
     public function test_lampiran_tidak_dapat_diunduh_pengguna_tidak_berhak(): void
     {
         Storage::fake('local');
 
-        [$student, , $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_TEACHER);
         $other = $this->makeUser(User::ROLE_STUDENT);
-        $unassignedCounselor = $this->makeUser(User::ROLE_COUNSELOR);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
-        $this->actingAs($student)->post(route('messages.store', $conversation), [
+        $this->actingAs($owner)->post(route('messages.store', $conversation), [
             'content' => 'Lampiran privat.',
             'attachments' => [UploadedFile::fake()->createWithContent('privat.pdf', "%PDF-1.4\n% x\n")],
         ]);
@@ -110,16 +114,16 @@ class RealtimeAndAttachmentTest extends TestCase
         $attachment = Attachment::first();
 
         $this->actingAs($other)->get(route('attachments.download', $attachment))->assertForbidden();
-        $this->actingAs($unassignedCounselor)->get(route('attachments.download', $attachment))->assertForbidden();
     }
 
     public function test_lampiran_belum_bersih_tidak_dapat_diunduh(): void
     {
         Storage::fake('local');
 
-        [$student, , $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
-        $this->actingAs($student)->post(route('messages.store', $conversation), [
+        $this->actingAs($owner)->post(route('messages.store', $conversation), [
             'content' => 'Lampiran terkarantina.',
             'attachments' => [UploadedFile::fake()->createWithContent('karantina.pdf', "%PDF-1.4\n% x\n")],
         ]);
@@ -127,7 +131,7 @@ class RealtimeAndAttachmentTest extends TestCase
         $attachment = Attachment::first();
         $attachment->forceFill(['scan_status' => 'quarantined'])->save();
 
-        $this->actingAs($student)
+        $this->actingAs($owner)
             ->get(route('attachments.download', $attachment))
             ->assertNotFound();
     }
@@ -136,9 +140,10 @@ class RealtimeAndAttachmentTest extends TestCase
     {
         Storage::fake('local');
 
-        [$student, , $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
-        $this->actingAs($student)->post(route('messages.store', $conversation), [
+        $this->actingAs($owner)->post(route('messages.store', $conversation), [
             'content' => 'Berkas berbahaya.',
             'attachments' => [UploadedFile::fake()->createWithContent('evil.php', "<?php echo 'x';")],
         ])->assertSessionHasErrors('attachments');
@@ -150,9 +155,10 @@ class RealtimeAndAttachmentTest extends TestCase
     {
         Storage::fake('local');
 
-        [$student, , $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
-        $this->actingAs($student)->post(route('messages.store', $conversation), [
+        $this->actingAs($owner)->post(route('messages.store', $conversation), [
             'content' => 'Palsu.',
             'attachments' => [UploadedFile::fake()->createWithContent('palsu.pdf', 'bukan pdf sama sekali')],
         ])->assertSessionHasErrors('attachments');
@@ -164,14 +170,15 @@ class RealtimeAndAttachmentTest extends TestCase
     {
         Storage::fake('local');
 
-        [$student, , $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
         $files = [];
         for ($i = 1; $i <= 6; $i++) {
             $files[] = UploadedFile::fake()->createWithContent("file{$i}.pdf", "%PDF-1.4\n% x\n");
         }
 
-        $this->actingAs($student)->post(route('messages.store', $conversation), [
+        $this->actingAs($owner)->post(route('messages.store', $conversation), [
             'content' => 'Terlalu banyak lampiran.',
             'attachments' => $files,
         ])->assertSessionHasErrors('attachments');
@@ -183,29 +190,15 @@ class RealtimeAndAttachmentTest extends TestCase
     {
         Storage::fake('local');
 
-        [$student, , $conversation] = $this->assignedConversation();
+        $owner = $this->makeUser(User::ROLE_STUDENT);
+        $conversation = Conversation::create(['student_user_id' => $owner->user_id]);
 
-        $this->actingAs($student)->post(route('messages.store', $conversation), [
+        $this->actingAs($owner)->post(route('messages.store', $conversation), [
             'content' => 'Berkas besar.',
             'attachments' => [UploadedFile::fake()->create('besar.pdf', 11 * 1024)],
         ])->assertSessionHasErrors('attachments');
 
         $this->assertSame(0, Attachment::count());
-    }
-
-    /**
-     * @return array{0: User, 1: User, 2: Conversation}
-     */
-    private function assignedConversation(): array
-    {
-        $student = $this->makeUser(User::ROLE_STUDENT);
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR);
-        $conversation = Conversation::create(['student_user_id' => $student->user_id]);
-
-        $this->actingAs($student)
-            ->post(route('student.conversation.assign'), ['teacher_user_id' => $counselor->user_id]);
-
-        return [$student, $counselor, $conversation];
     }
 
     private function sendMessage(User $sender, Conversation $conversation, string $content): Message

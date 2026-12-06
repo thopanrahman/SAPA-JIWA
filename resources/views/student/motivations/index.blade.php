@@ -22,7 +22,7 @@
                         Pesan untuk menguatkan harimu
                     </h1>
                     <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                        Pesan singkat dari Guru BK dan sistem SAPA JIWA. Bacalah saat kamu butuh sedikit dorongan untuk melangkah.
+                        Pesan singkat dari sistem SAPA JIWA. Bacalah saat kamu butuh sedikit dorongan untuk melangkah.
                     </p>
                 </div>
 
@@ -55,7 +55,7 @@
                         </div>
                         <div class="min-w-0">
                             <p class="truncate text-[11px] font-bold text-slate-700 dark:text-slate-200">
-                                {{ $message->source_type === 'system' ? 'Pesan sistem' : ($message->author?->name ?? 'Guru BK') }}
+                                {{ $message->source_type === 'system' ? 'Pesan sistem' : ($message->author?->name ?? 'SAPA JIWA') }}
                             </p>
                             <p class="text-[10px] text-slate-400 dark:text-slate-500">{{ $message->created_at?->format('d M Y') }}</p>
                         </div>
@@ -64,7 +64,7 @@
             @empty
                 <div class="rounded-2xl border border-dashed border-purple-200 bg-white p-10 text-center dark:border-purple-900/50 dark:bg-[#1C1C2A] sm:col-span-2">
                     <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Belum ada pesan motivasi.</p>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Guru BK akan menambahkan pesan untukmu nanti.</p>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pesan baru akan ditambahkan ke ruang motivasi nanti.</p>
                 </div>
             @endforelse
         </div>

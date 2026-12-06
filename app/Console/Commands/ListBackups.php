@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\BackupManagerService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
@@ -11,9 +12,9 @@ class ListBackups extends Command
 
     protected $description = 'Daftar berkas backup SAPA JIWA';
 
-    public function handle(): int
+    public function handle(BackupManagerService $manager): int
     {
-        $directory = storage_path('app/'.config('sapa.backup.directory', 'backups'));
+        $directory = $manager->backupDirectory();
 
         if (! File::isDirectory($directory)) {
             $this->info('Belum ada backup.');
@@ -22,7 +23,7 @@ class ListBackups extends Command
         }
 
         $files = collect(File::files($directory))
-            ->filter(fn ($file): bool => in_array($file->getExtension(), ['dump', 'zip'], true))
+            ->filter(fn ($file): bool => preg_match('/\.(?:dump|dump\.enc|zip|zip\.enc)$/i', $file->getFilename()) === 1)
             ->sortByDesc(fn ($file): int => $file->getMTime())
             ->values();
 
@@ -33,9 +34,11 @@ class ListBackups extends Command
         }
 
         $this->table(
-            ['Berkas', 'Ukuran (MB)', 'Waktu'],
+            ['Berkas', 'Terenkripsi', 'SHA-256', 'Ukuran (MB)', 'Waktu'],
             $files->map(fn ($file): array => [
                 $file->getFilename(),
+                str_ends_with(strtolower($file->getFilename()), '.enc') ? 'Ya (AES-256-GCM)' : 'Tidak',
+                is_file($file->getPathname().'.sha256') ? 'Tersedia' : 'Tidak ada',
                 number_format($file->getSize() / 1024 / 1024, 2),
                 date('d/m/Y H:i', $file->getMTime()),
             ])->all(),

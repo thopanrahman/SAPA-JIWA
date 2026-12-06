@@ -43,40 +43,47 @@ class PasswordSecurityTest extends TestCase
 
     public function test_password_saat_ini_harus_benar(): void
     {
-        $user = $this->makeUser(User::ROLE_STUDENT);
+        $user = $this->makeUser(User::ROLE_TEACHER);
 
         $this->actingAs($user)->post(route('password.change.update'), [
             'current_password' => 'bukan-password-saya',
             'password' => 'PasswordBaruYangPanjang',
             'password_confirmation' => 'PasswordBaruYangPanjang',
         ])->assertSessionHasErrors('current_password');
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }
 
-    public function test_guru_bk_wajib_mengganti_password_awal(): void
+    public function test_kewajiban_ganti_password_berlaku_untuk_siswa_dan_guru(): void
     {
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR, ['must_change_password' => true]);
+        foreach ([User::ROLE_STUDENT, User::ROLE_TEACHER] as $role) {
+            $user = $this->makeUser($role, [
+                'email' => 'wajib.'.$role.'@sapa-jiwa.test',
+                'must_change_password' => true,
+            ]);
 
-        $this->actingAs($counselor)
-            ->get(route('counselor.dashboard'))
-            ->assertRedirect(route('password.change.edit'));
+            $this->actingAs($user)
+                ->get(route('dashboard'))
+                ->assertRedirect(route('password.change.edit'));
 
-        $this->actingAs($counselor)
-            ->get(route('password.change.edit'))
-            ->assertOk();
+            $this->actingAs($user)
+                ->get(route('password.change.edit'))
+                ->assertOk();
+        }
     }
 
     public function test_setelah_ganti_password_kewajiban_hilang(): void
     {
-        $counselor = $this->makeUser(User::ROLE_COUNSELOR, ['must_change_password' => true]);
+        $user = $this->makeUser(User::ROLE_TEACHER, ['must_change_password' => true]);
 
-        $this->actingAs($counselor)->post(route('password.change.update'), [
+        $this->actingAs($user)->post(route('password.change.update'), [
             'current_password' => 'password',
             'password' => 'PasswordBaruYangPanjang',
             'password_confirmation' => 'PasswordBaruYangPanjang',
         ])->assertRedirect(route('dashboard'));
 
-        $this->assertFalse($counselor->fresh()->must_change_password);
-        $this->actingAs($counselor->fresh())->get(route('counselor.dashboard'))->assertOk();
+        $this->assertFalse($user->fresh()->must_change_password);
+        $this->actingAs($user->fresh())->get(route('dashboard'))->assertOk();
     }
 
     public function test_password_melebihi_72_byte_ditolak(): void
@@ -88,6 +95,19 @@ class PasswordSecurityTest extends TestCase
             'current_password' => 'password',
             'password' => $tooLong,
             'password_confirmation' => $tooLong,
+        ])->assertSessionHasErrors('password');
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
+
+    public function test_password_baru_harus_berbeda_dari_password_lama(): void
+    {
+        $user = $this->makeUser(User::ROLE_STUDENT);
+
+        $this->actingAs($user)->post(route('password.change.update'), [
+            'current_password' => 'password',
+            'password' => 'password',
+            'password_confirmation' => 'password',
         ])->assertSessionHasErrors('password');
     }
 }

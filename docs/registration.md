@@ -1,99 +1,102 @@
-# Data Siswa, Kode Aktivasi, dan Registrasi (Tahap 5)
+# Registrasi Pengguna SAPA JIWA V2
 
-- Lingkup: pengelolaan kelas, impor roster CSV/XLSX, kode aktivasi kelas oleh Guru BK, registrasi siswa dengan NIS + kode, verifikasi email.
-- Belum termasuk: keluhan dan chat (tahap berikutnya).
-- Sumber aturan: `PRD.md` bagian 8 dan 12, `docs/design.md` bagian 7.
+Dokumen ini menggantikan alur registrasi V1 berbasis NIS + kode aktivasi. V2 memakai registrasi mandiri dengan nama lengkap, email, role, dan password.
 
-## 1. Pengelolaan kelas
+## 1. Alur
 
-- Hanya **Pengelola Sistem** (`/admin/classes`) yang dapat menambah dan mengubah kelas.
-- Kombinasi `class_name` + `academic_year` unik.
-- Kelas dapat dinonaktifkan (`is_active`); kelas nonaktif tidak muncul pada pilihan pembuatan kode.
+`GET /register` menampilkan formulir. `POST /register` hanya dapat diakses tamu dan dibatasi 5 permintaan/menit.
 
-## 2. Impor roster
+Langkah server:
 
-Alur: unggah → **pratinjau** → konfirmasi.
+1. `email` di-`trim` dan diubah ke huruf kecil.
+2. Validasi `name`, `email`, `role`, `password`, dan `password_confirmation`.
+3. Pastikan email belum dipakai (case-insensitive).
+4. Buat `users` dengan `email_verified_at = null`, `must_change_password = false`, dan `is_active = true`.
+5. Kirim notifikasi verifikasi email.
+6. Catat audit `auth.registered`.
+7. Arahkan ke `verification.notice` dengan email yang didaftarkan.
 
-1. `GET /admin/rosters/import` — formulir unggah (CSV/XLS/XLSX, maksimal 5 MB).
-2. `POST /admin/rosters/import/preview` — berkas dibaca, divalidasi, hasil disimpan sementara di sesi, lalu ditampilkan per baris.
-3. `POST /admin/rosters/import/confirm` — hanya baris valid yang disimpan.
+Pengguna **tidak** otomatis login setelah registrasi. Login hanya dapat dilakukan setelah email diverifikasi.
 
-Format kolom (baris pertama = header):
+## 2. Field dan aturan
 
-| Kolom | Wajib | Keterangan |
+| Field | Aturan |
+|---|---|
+| `name` | Wajib, string, maksimal 150 karakter |
+| `email` | Wajib, format email, maksimal 255 karakter, lowercase, unik |
+| `role` | Wajib, hanya `student` atau `teacher` |
+| `password` | Minimal 15 karakter, maksimal 72 byte |
+| `password_confirmation` | Wajib sama dengan password |
+
+Catatan:
+
+- Role adalah identitas, bukan hak istimewa. Kedua role memakai halaman dan fitur yang sama.
+- Role tidak dapat diubah dari halaman profil.
+- Password disimpan sebagai hash Laravel; password asli tidak pernah disimpan atau dicatat.
+- Email unik dijaga aplikasi dan indeks database `users_email_lower_unique`.
+- Database juga memiliki `users_role_check` yang menolak role selain `student`/`teacher`.
+
+## 3. Verifikasi email
+
+- Tautan verifikasi memakai signed URL Laravel dan hash email.
+- Halaman verifikasi dapat dibuka tanpa login.
+- Pengguna yang sudah verifikasi diarahkan ke login (atau dashboard bila sedang login sebagai akun tersebut).
+- Kirim ulang tersedia di halaman verifikasi dengan throttle 3/menit dan 10/jam per email/IP.
+- Pengguna yang belum terverifikasi tidak dapat membuka area aplikasi.
+
+Rincian ada di [`authentication.md`](authentication.md).
+
+## 4. Hubungan dengan roster
+
+V2 tidak memakai NIS, kode aktivasi, impor roster, atau pengelolaan kelas untuk registrasi.
+
+Tabel `classes`, `student_rosters`, `student_class_histories`, `activation_codes`, dan `activation_code_usages` masih ada karena kompatibilitas skema V1. Data roster dapat ditampilkan sebagai informasi akun bila `student_rosters.user_id` tertaut, tetapi:
+
+- tidak ada route V2 untuk mengelola kelas/roster;
+- tidak ada route V2 untuk membuat atau mencabut kode aktivasi;
+- registrasi tidak mencari roster dan tidak mengunci kode;
+- akun `teacher` juga tidak memerlukan roster.
+
+## 5. Akun demo
+
+Seeder sintetis V2 membuat:
+
+| Peran | Email | Password |
 |---|---|---|
-| `nis` | ya | unik, maksimal 30 karakter |
-| `student_name` | ya | maksimal 150 karakter |
-| `class_name` | ya | harus cocok dengan kelas yang sudah dibuat |
-| `academic_year` | ya | mis. `2026/2027` |
-| `student_status` | tidak | `active` (default), `inactive`, `graduated` |
+| Guru | `guru.contoh@sapa-jiwa.test` | `DemoPassword!2026` |
+| Siswa | `siswa.satu@sapa-jiwa.test` | `DemoPassword!2026` |
+| Siswa | `siswa.dua@sapa-jiwa.test` | `DemoPassword!2026` |
+| Siswa | `siswa.tiga@sapa-jiwa.test` | `DemoPassword!2026` |
 
-Sifat impor:
-
-- **Upsert**: NIS baru dibuat, NIS lama diperbarui (nama, status, kelas).
-- **Tidak menghapus** roster, akun, atau riwayat yang tidak ada di berkas.
-- Perpindahan kelas menutup riwayat lama (`ended_at`) dan membuka riwayat baru dengan `source = impor-roster`.
-- Baris bermasalah (kolom kosong, kelas tidak ditemukan, NIS ganda di berkas) ditampilkan sebagai daftar kesalahan dan tidak disimpan.
-- Duplikat NIS di dalam berkas: baris pertama dipakai, baris berikutnya dilaporkan.
-
-Pembacaan XLSX memakai `phpoffice/phpspreadsheet`; CSV memakai pembaca bawaan dengan deteksi pemisah `,` atau `;` dan dukungan BOM.
-
-## 3. Kode aktivasi (Guru BK)
-
-- `/counselor/activation-codes` — daftar, detail, dan pencabutan.
-- `/counselor/activation-codes/create` — pilih kelas; hanya kelas yang masih memiliki siswa aktif tanpa akun.
-- Saat dibuat (`ActivationCodeService::generate`):
-  - transaksi + `SELECT ... FOR UPDATE` pada baris kelas;
-  - kuota `max_uses` = jumlah siswa **aktif** kelas yang belum memiliki akun;
-  - masa berlaku **7 hari** (`config('sapa.activation_code.ttl_days')`);
-  - kode aktif lama di kelas yang sama dicabut otomatis;
-  - yang disimpan hanya **hash bcrypt**; plaintext dikembalikan sekali untuk ditampilkan di halaman detail.
-- Format kode: 12 karakter dari alfabet tanpa huruf/angka ambigu, dikelompokkan `XXXX-XXXX-XXXX`. Input dinormalisasi (huruf besar, tanpa tanda hubung) sebelum dicocokkan.
-- Satu kode aktif per kelas ditegakkan juga oleh partial unique index database.
-- Pencabutan manual mencatat `revocation_reason` dan audit `activation_code.revoked`.
-
-## 4. Registrasi siswa
-
-`GET/POST /register` (hanya tamu, throttle 5 permintaan/menit).
-
-Langkah `StudentRegistrationService::register` dalam satu transaksi:
-
-1. Cari roster berdasarkan NIS dengan `lockForUpdate`.
-2. Tolak bila roster tidak ada, status bukan `active`, atau sudah memiliki akun.
-3. Tolak bila email sudah dipakai.
-4. Cari kode aktif milik **kelas roster** dan cocokkan dengan `Hash::check`.
-5. Kunci baris kode, tolak bila kuota habis.
-6. Buat akun siswa (`email_verified_at = null`), hubungkan `student_rosters.user_id`, naikkan `used_count`, catat `activation_code_usages`.
-7. Tulis audit `student.registered`, lalu kirim email verifikasi dan login otomatis.
-
-Pesan kesalahan identitas dibuat generik (`NIS tidak dapat didaftarkan...`) agar tidak membocorkan keberadaan NIS. Kode kedaluwarsa, dicabut, atau kelas tidak cocok memakai pesan yang sama: `Kode aktivasi tidak valid atau sudah tidak berlaku.`
-
-Aturan tambahan yang dijamin database:
-
-- `student_rosters.user_id` unik → satu roster satu akun.
-- `activation_code_usages.student_roster_id` unik → satu roster satu pemakaian kode.
-- `activation_codes.used_count <= max_uses` (CHECK).
-
-## 5. Verifikasi email
-
-- Setelah registrasi, pengguna otomatis login dan diarahkan ke `/email/verify`.
-- Selama belum terverifikasi, area terproteksi dialihkan ke halaman verifikasi.
-- Tautan verifikasi bertanda tangan; pada lingkungan lokal dikirim lewat `MAIL_MAILER=log` sehingga tercatat di `storage/logs/laravel.log`.
+Seeder tidak membuat akun Guru BK, admin, assignment, atau kode aktivasi. Seeder dilewati bila email `guru.contoh@sapa-jiwa.test` sudah ada.
 
 ## 6. Audit
 
-`class.created`, `class.updated`, `roster.created`, `roster.imported`, `activation_code.created`, `activation_code.revoked`, `student.registered`.
+- `auth.registered` — role akun, tanpa password.
+- `email.verified` — saat verifikasi berhasil.
+- `email.verification_resent` — saat tautan dikirim ulang.
 
 ## 7. Pengujian
 
 ```powershell
-php artisan test --filter 'ClassManagementTest|RosterImportTest|ActivationCodeTest|StudentRegistrationTest'
+php artisan test tests/Feature/Auth/StudentRegistrationTest.php
 ```
 
-Berkas uji: `tests/Feature/Admin/ClassManagementTest.php`, `RosterImportTest.php`, `tests/Feature/Counselor/ActivationCodeTest.php`, `tests/Feature/Auth/StudentRegistrationTest.php`.
+Pengujian mencakup:
+
+- registrasi kedua role;
+- normalisasi email dan penolakan duplikat case-insensitive;
+- password kurang dari 15 karakter dan lebih dari 72 byte;
+- role di luar `student`/`teacher` ditolak;
+- akun baru belum terverifikasi dan tidak otomatis login;
+- email verifikasi terkirim;
+- akses area aplikasi ditolak sebelum verifikasi.
+
+Hasil penuh terakhir: **191 tes lulus, 1.960 assertion**.
 
 ## 8. Batasan
 
-- Belum ada unduhan templat CSV, ekspor roster, atau validasi format NIS khusus sekolah (panjang/format ditentukan sekolah).
-- Impor tidak menghapus atau menonaktifkan siswa yang hilang dari berkas.
-- Belum ada pengelolaan akun siswa oleh Pengelola (reset, nonaktif) di luar alur registrasi.
+- Belum ada undangan akun atau verifikasi domain sekolah.
+- Belum ada pengelolaan akun oleh admin di UI V2.
+- Email produksi belum dikonfigurasi; lokal memakai `MAIL_MAILER=log`.
+- Kebijakan email sekolah (mis. wajib domain tertentu) belum diterapkan.

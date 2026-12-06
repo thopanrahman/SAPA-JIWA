@@ -11,7 +11,7 @@ class SecurityAndBackupTest extends TestCase
 
     public function test_header_keamanan_dikirim(): void
     {
-        $response = $this->get(route('help'));
+        $response = $this->get(route('bantuan'));
 
         $response->assertOk();
         $response->assertHeader('X-Content-Type-Options', 'nosniff');

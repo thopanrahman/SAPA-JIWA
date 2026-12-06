@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Counselor;
 
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
+use App\Models\ConversationAssignment;
+use App\Models\Message;
 use App\Models\SchoolClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -73,6 +74,47 @@ class ComplaintController extends Controller
             'categories' => config('sapa.complaint_categories'),
             'feelings' => config('sapa.feelings'),
             'studentComplaintCount' => Complaint::where('student_user_id', $complaint->student_user_id)->count(),
+        ]);
+    }
+
+    /**
+     * Halaman khusus "Pesan Mendesak".
+     *
+     * Menggabungkan pesan chat yang ditandai prioritas oleh siswa dengan
+     * keluhan prioritas, tanpa mengubah aturan akses yang sudah ada.
+     */
+    public function urgent(Request $request): View
+    {
+        Gate::authorize('viewAny', Complaint::class);
+
+        $counselor = $request->user();
+
+        $assignmentIds = ConversationAssignment::query()
+            ->where('teacher_user_id', $counselor->user_id)
+            ->pluck('assignment_id');
+
+        $urgentMessageQuery = Message::query()
+            ->whereIn('assignment_id', $assignmentIds)
+            ->where('sender_user_id', '!=', $counselor->user_id)
+            ->where('is_urgent', true);
+
+        return view('counselor.urgent.index', [
+            'urgentMessages' => (clone $urgentMessageQuery)
+                ->with(['conversation.student.roster.schoolClass'])
+                ->orderByDesc('created_at')
+                ->paginate(10, ['*'], 'pesan_page')
+                ->withQueryString(),
+            'urgentComplaints' => Complaint::query()
+                ->with(['student.roster.schoolClass'])
+                ->where('is_urgent', true)
+                ->orderByDesc('created_at')
+                ->paginate(10, ['*'], 'keluhan_page')
+                ->withQueryString(),
+            'urgentMessagesTotal' => (clone $urgentMessageQuery)->count(),
+            'urgentMessagesUnread' => (clone $urgentMessageQuery)->whereNull('read_at')->count(),
+            'urgentComplaintsTotal' => Complaint::where('is_urgent', true)->count(),
+            'categories' => config('sapa.complaint_categories'),
+            'feelings' => config('sapa.feelings'),
         ]);
     }
 }

@@ -11,7 +11,30 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Attachment extends Model
 {
-    public const SCAN_STATUSES = ['quarantined', 'clean', 'rejected', 'error'];
+    public const SCAN_PENDING = 'pending';
+
+    public const SCAN_CLEAN = 'clean';
+
+    public const SCAN_INFECTED = 'infected';
+
+    public const SCAN_FAILED = 'failed';
+
+    // Nilai lama dipertahankan demi kompatibilitas mundur dengan baris/seeder/test eksisting.
+    public const SCAN_QUARANTINED = 'quarantined';
+
+    public const SCAN_REJECTED = 'rejected';
+
+    public const SCAN_ERROR = 'error';
+
+    public const SCAN_STATUSES = [
+        self::SCAN_PENDING,
+        self::SCAN_CLEAN,
+        self::SCAN_INFECTED,
+        self::SCAN_FAILED,
+        self::SCAN_QUARANTINED,
+        self::SCAN_REJECTED,
+        self::SCAN_ERROR,
+    ];
 
     protected $table = 'attachments';
 
@@ -26,12 +49,15 @@ class Attachment extends Model
         'mime_type_detected',
         'size_bytes',
         'scan_status',
+        'scanned_at',
+        'scan_engine',
     ];
 
     protected function casts(): array
     {
         return [
             'size_bytes' => 'integer',
+            'scanned_at' => 'datetime',
             'created_at' => 'datetime',
         ];
     }
@@ -48,7 +74,45 @@ class Attachment extends Model
 
     public function isAvailable(): bool
     {
-        return $this->scan_status === 'clean';
+        return $this->scan_status === self::SCAN_CLEAN;
+    }
+
+    public function isPending(): bool
+    {
+        return in_array($this->scan_status, [self::SCAN_PENDING, self::SCAN_QUARANTINED], true);
+    }
+
+    /**
+     * Memastikan storage_key menunjuk lokasi lampiran terverifikasi di dalam
+     * direktori `attachments/` tanpa manipulasi path traversal maupun mengarah
+     * ke direktori sementara/karantina.
+     */
+    public function hasSafePublishedStorageKey(): bool
+    {
+        $key = (string) $this->storage_key;
+
+        if ($key === '' || str_contains($key, "\0") || str_contains($key, '\\') || str_contains($key, '..') || str_contains($key, '//')) {
+            return false;
+        }
+
+        return preg_match('#^attachments/[A-Za-z0-9/_-]+\.[A-Za-z0-9]{1,10}$#', $key) === 1;
+    }
+
+    /**
+     * Status pemindaian generik yang aman untuk ditampilkan di UI percakapan
+     * tanpa membocorkan detail deteksi malware kepada pengguna.
+     */
+    public function publicScanStatus(): string
+    {
+        if ($this->isAvailable()) {
+            return self::SCAN_CLEAN;
+        }
+
+        if ($this->isPending()) {
+            return self::SCAN_PENDING;
+        }
+
+        return 'unavailable';
     }
 
     /**
@@ -56,13 +120,16 @@ class Attachment extends Model
      */
     public function toChatPayload(): array
     {
+        $available = $this->isAvailable() && $this->hasSafePublishedStorageKey();
+
         return [
             'id' => $this->attachment_id,
             'name' => $this->original_name,
             'mime' => $this->mime_type_detected,
             'size' => $this->size_bytes,
-            'available' => $this->isAvailable(),
-            'download_url' => route('attachments.download', $this),
+            'scan_status' => $this->publicScanStatus(),
+            'available' => $available,
+            'download_url' => $available ? route('attachments.download', $this) : null,
         ];
     }
 }

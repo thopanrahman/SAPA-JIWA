@@ -1,0 +1,25 @@
+# =============================================================================
+# REKOMENDASI PARAMETER /etc/clamav/clamd.conf — SAPA JIWA (Native Linux)
+# =============================================================================
+# Gunakan Unix domain socket lokal privat. JANGAN membuka TCPSocket ke 0.0.0.0!
+# Pastikan user PHP-FPM (www pada aaPanel / www-data pada Ubuntu/Debian) sudah
+# dimasukkan ke grup `clamav`:
+#   sudo usermod -aG clamav www
+# =============================================================================
+
+LocalSocket /run/clamav/clamd.ctl
+LocalSocketGroup clamav
+LocalSocketMode 660
+User clamav
+
+# Pastikan TCPSocket dan TCPAddr TIDAK dibuka ke jaringan publik.
+# (Biarkan keduanya dikomentari bila menggunakan LocalSocket di atas.)
+
+# Selaras dengan batas unggahan lampiran SAPA JIWA (maks 10 MB/berkas, 50 MB total)
+StreamMaxLength 25M
+MaxFileSize 25M
+MaxScanSize 50M
+MaxRecursion 16
+MaxFiles 10000
+ReadTimeout 30
+CommandReadTimeout 15

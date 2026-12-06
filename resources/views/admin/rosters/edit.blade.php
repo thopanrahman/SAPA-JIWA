@@ -1,149 +1,145 @@
 @extends('layouts.app')
 
-@section('title', 'Koreksi Data Siswa: ' . $roster->student_name . ' — SAPA JIWA')
-@section('topbar_title', 'Koreksi Data & Perpindahan Kelas')
+@section('title', 'Koreksi Data & Mutasi Kelas: ' . $roster->student_name . ' | SAPA JIWA')
+@section('topbar_title', 'Koreksi Data & Mutasi Kelas')
 
 @section('content')
-<div class="max-w-2xl mx-auto space-y-6">
-    <div class="flex items-center gap-2">
-        <a href="{{ route('admin.rosters.show', $roster) }}"
-           class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7C3AED] hover:underline dark:text-purple-300">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-            </svg>
-            <span>Kembali ke Detail Siswa</span>
-        </a>
-    </div>
+<div class="mx-auto max-w-2xl space-y-6">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <a href="{{ route('admin.dashboard') }}" class="hover:text-[#7138D3] dark:hover:text-purple-300">Ringkasan Sistem</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ route('admin.rosters.index') }}" class="hover:text-[#7138D3] dark:hover:text-purple-300">Roster Siswa</a>
+        <span aria-hidden="true">/</span>
+        <a href="{{ route('admin.rosters.show', $roster) }}" class="hover:text-[#7138D3] dark:hover:text-purple-300">{{ $roster->student_name }}</a>
+        <span aria-hidden="true">/</span>
+        <span class="font-semibold text-slate-800 dark:text-slate-200">Koreksi / Pindah</span>
+    </nav>
 
-    <div class="rounded-2xl border border-purple-100 bg-white p-6 sm:p-8 shadow-xs dark:border-[#2D2D3F] dark:bg-[#1C1C2A]">
+    <div class="rounded-xl border border-slate-200/80 bg-white p-6 sm:p-8 dark:border-[#2D2D3F] dark:bg-[#1C1C2A]">
         <div class="border-b border-slate-100 pb-4 dark:border-[#27273A]">
-            <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white font-heading">
-                Koreksi Data &amp; Pindah Kelas Siswa
-            </h1>
+            <h1 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Koreksi Data &amp; Perpindahan Kelas</h1>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Perbarui nama resmi, ubah status, atau lakukan perpindahan kelas secara individual melalui layanan sistem.
+                Perubahan nama, kelas, atau status siswa akan tercatat lengkap (sebelum dan sesudah) di Audit Log.
             </p>
         </div>
 
-        <form method="POST" action="{{ route('admin.rosters.update', $roster) }}" class="mt-6 space-y-5">
+        <form method="POST"
+              action="{{ route('admin.rosters.update', $roster) }}"
+              class="mt-6 space-y-5"
+              x-data="adminRosterEditForm"
+              data-initial-status="{{ $roster->student_status }}"
+              data-selected-status="{{ old('student_status', $roster->student_status) }}"
+              data-has-linked-user="{{ $roster->user_id ? '1' : '0' }}"
+              @submit="startSubmit">
             @csrf
             @method('PUT')
 
-            {{-- NIS (Read-only / Terkunci) --}}
+            {{-- NIS Read-only --}}
             <div>
                 <div class="flex items-center justify-between">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    <label for="nis_readonly" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                         Nomor Induk Siswa (NIS)
                     </label>
-                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
+                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-[#27273A] dark:text-slate-300">
                         Terkunci (Read-Only)
                     </span>
                 </div>
-                <input type="text" value="{{ $roster->nis }}" disabled
-                       class="mt-1.5 block w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100/80 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-600 dark:border-[#27273A] dark:bg-[#252538] dark:text-slate-300">
-                <p class="mt-1 text-[11px] text-slate-400">
-                    Sesuai ketentuan sistem, NIS adalah kunci otoritatif identitas siswa sekolah dan tidak dapat diedit secara langsung dari formulir ini.
+                <input id="nis_readonly"
+                       type="text"
+                       value="{{ $roster->nis }}"
+                       disabled
+                       class="mt-1.5 block min-h-[42px] w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2 font-mono text-sm font-semibold text-slate-600 dark:border-[#27273A] dark:bg-[#14121F] dark:text-slate-300">
+                <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    NIS adalah kunci identitas induk sekolah dan tidak dapat diubah melalui formulir ini.
                 </p>
             </div>
 
-            {{-- Nama Resmi Siswa --}}
+            {{-- Nama Resmi --}}
             <div>
-                <label for="student_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Nama Resmi Siswa <span class="text-rose-500">*</span>
+                <label for="student_name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Nama Resmi Siswa <span class="text-rose-600">*</span>
                 </label>
-                <input id="student_name" name="student_name" type="text"
-                       value="{{ old('student_name', $roster->student_name) }}" required maxlength="150"
-                       placeholder="Nama lengkap sesuai data resmi sekolah"
-                       class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-[#2D2D3F] dark:bg-[#11111B] dark:text-white dark:focus:ring-purple-900/50">
-                <p class="mt-1 text-[11px] text-slate-400">Koreksi ejaan nama jika ada kesalahan pengetikan pada data buku induk.</p>
+                <input id="student_name"
+                       name="student_name"
+                       type="text"
+                       value="{{ old('student_name', $roster->student_name) }}"
+                       required
+                       maxlength="150"
+                       class="mt-1.5 block min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-[#2D2D3F] dark:bg-[#14121F] dark:text-white @error('student_name') border-rose-500 @enderror">
+                @error('student_name')
+                    <p class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                @enderror
             </div>
 
-            {{-- Bagian Perpindahan Kelas Individual --}}
-            <div class="rounded-2xl border border-purple-100 bg-[#EDE5FA]/30 p-5 dark:border-purple-900/40 dark:bg-purple-950/20 space-y-4">
-                <div class="flex items-center gap-2">
-                    <div class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#7C3AED] text-white">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-[#7C3AED] dark:text-purple-300">
-                            Perpindahan Kelas Individual
-                        </h2>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                            Pilih kelas baru bila siswa dipindahkan. Riwayat mutasi akan dibuat secara otomatis.
-                        </p>
-                    </div>
+            {{-- Perpindahan Kelas --}}
+            <div class="rounded-xl border border-purple-200/80 bg-[#EDE5FA]/35 p-4 space-y-4 dark:border-purple-900/50 dark:bg-purple-950/20">
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-[#5B21B6] dark:text-purple-200">Perpindahan Kelas</h2>
+                    <p class="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+                        Riwayat kelas lama akan ditutup otomatis dan riwayat kelas baru dibuka tanpa mengganggu percakapan konseling siswa.
+                    </p>
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {{-- Kelas Asal --}}
-                    <div class="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs dark:border-[#2D2D3F] dark:bg-[#1C1C2A]">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Kelas Asal (Saat Ini)</span>
-                        <p class="mt-1 font-heading text-base font-bold text-slate-900 dark:text-white">
-                            {{ $roster->schoolClass?->class_name ?? '—' }}
-                        </p>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                            Tahun Ajaran {{ $roster->schoolClass?->academic_year ?? '—' }}
-                        </p>
+                    <div class="rounded-lg border border-slate-200 bg-white p-3 dark:border-[#2D2D3F] dark:bg-[#1C1C2A]">
+                        <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kelas Saat Ini</span>
+                        <p class="font-heading mt-1 text-base font-bold text-slate-900 dark:text-white">{{ $roster->schoolClass?->class_name ?? '-' }}</p>
+                        <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400">{{ $roster->schoolClass?->academic_year ?? '-' }}</p>
                     </div>
 
-                    {{-- Kelas Tujuan --}}
                     <div>
-                        <label for="class_id" class="block text-[10px] font-bold uppercase tracking-wider text-[#7C3AED] dark:text-purple-300">
-                            Kelas Tujuan Baru <span class="text-rose-500">*</span>
+                        <label for="class_id" class="block text-[10px] font-bold uppercase tracking-wider text-[#5B21B6] dark:text-purple-200">
+                            Kelas Tujuan <span class="text-rose-600">*</span>
                         </label>
-                        <select id="class_id" name="class_id" required
-                                class="mt-1 block w-full rounded-xl border border-purple-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-900 shadow-2xs focus:border-[#7C3AED] focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-purple-800 dark:bg-[#1C1C2A] dark:text-white">
+                        <select id="class_id"
+                                name="class_id"
+                                required
+                                class="mt-1 block min-h-[42px] w-full rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-purple-800 dark:bg-[#14121F] dark:text-white @error('class_id') border-rose-500 @enderror">
                             @foreach ($classes as $class)
                                 <option value="{{ $class->class_id }}" @selected((int) old('class_id', $roster->class_id) === (int) $class->class_id)>
                                     {{ $class->class_name }} ({{ $class->academic_year }}) {{ ! $class->is_active ? '[Nonaktif]' : '' }}
                                 </option>
                             @endforeach
                         </select>
-                        <p class="mt-1 text-[11px] text-slate-400">Hanya kelas aktif yang dapat menerima siswa.</p>
+                        @error('class_id')
+                            <p class="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                        @enderror
                     </div>
-                </div>
-
-                {{-- Catatan Keamanan Konseling --}}
-                <div class="flex items-start gap-2 rounded-xl bg-white/80 p-3 text-xs text-slate-600 dark:bg-[#1C1C2A]/80 dark:text-slate-300 border border-purple-100 dark:border-[#2D2D3F]">
-                    <svg class="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-[11px]">
-                        <strong>Jaminan Integritas:</strong> Riwayat percakapan konseling, keluhan, maupun pesan siswa tetap utuh dan tidak akan diubah atau dihapus saat siswa berpindah kelas.
-                    </span>
                 </div>
             </div>
 
             {{-- Status Siswa --}}
             <div>
-                <label for="student_status" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    Status Siswa <span class="text-rose-500">*</span>
+                <label for="student_status" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    Status Siswa <span class="text-rose-600">*</span>
                 </label>
-                <select id="student_status" name="student_status" required
-                        class="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#7C3AED] focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-[#2D2D3F] dark:bg-[#11111B] dark:text-white dark:focus:ring-purple-900/50">
-                    <option value="active" @selected(old('student_status', $roster->student_status) === 'active')>Aktif (Siswa Aktif Belajar)</option>
-                    <option value="inactive" @selected(old('student_status', $roster->student_status) === 'inactive')>Nonaktif (Cuti / Pindah Sekolah)</option>
-                    <option value="graduated" @selected(old('student_status', $roster->student_status) === 'graduated')>Lulus (Tamat Pendidikan)</option>
+                <select id="student_status"
+                        name="student_status"
+                        x-model="selectedStatus"
+                        required
+                        class="mt-1.5 block min-h-[42px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-purple-200 dark:border-[#2D2D3F] dark:bg-[#14121F] dark:text-white">
+                    <option value="active">Aktif (Siswa Aktif Belajar)</option>
+                    <option value="inactive">Nonaktif (Cuti / Pindah Sekolah)</option>
+                    <option value="graduated">Lulus (Tamat Pendidikan)</option>
                 </select>
-                <p class="mt-1 text-[11px] text-slate-400">
-                    Jika status diubah menjadi "Lulus" atau "Nonaktif", akun login siswa otomatis akan dinonaktifkan demi tata kelola akses.
-                </p>
             </div>
 
-            {{-- Tombol Submit --}}
-            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-[#27273A]">
+            <div x-show="showAccountImpactWarning"
+                 x-cloak
+                 class="rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200"
+                 role="status">
+                <strong>Dampak Akses Akun:</strong> Mengubah status menjadi <strong>Nonaktif</strong> atau <strong>Lulus</strong> akan menonaktifkan akun login siswa secara otomatis. Data konseling tetap disimpan sesuai kebijakan retensi.
+            </div>
+
+            <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 dark:border-[#27273A]">
                 <a href="{{ route('admin.rosters.show', $roster) }}"
-                   class="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-[#2D2D3F] dark:text-slate-300 dark:hover:bg-[#252538]">
+                   class="inline-flex min-h-[40px] items-center rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-[#2D2D3F] dark:text-slate-300 dark:hover:bg-[#27273A]">
                     Batal
                 </a>
                 <button type="submit"
-                        class="rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#A855F7] px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-purple-600/30 transition hover:opacity-95">
-                    Simpan Perubahan
+                        :disabled="submitting"
+                        class="inline-flex min-h-[40px] items-center rounded-xl bg-[#7138D3] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#5B21B6] disabled:opacity-60">
+                    <span x-text="buttonLabel">Simpan Perubahan</span>
                 </button>
             </div>
         </form>

@@ -16,13 +16,13 @@ class PasswordResetTest extends TestCase
     use CreatesAccounts;
     use RefreshDatabase;
 
-    public function test_tautan_reset_dikirim_untuk_email_terdaftar(): void
+    public function test_tautan_reset_dikirim_untuk_email_terdaftar_tanpa_memandang_kapitalisasi(): void
     {
         Notification::fake();
 
-        $user = $this->makeUser(User::ROLE_STUDENT, ['email' => 'reset@sapa-jiwa.test']);
+        $user = $this->makeUser(User::ROLE_TEACHER, ['email' => 'reset.guru@sapa-jiwa.test']);
 
-        $this->post(route('password.email'), ['email' => 'reset@sapa-jiwa.test'])
+        $this->post(route('password.email'), ['email' => 'RESET.GURU@SAPA-JIWA.TEST'])
             ->assertSessionHas('status');
 
         Notification::assertSentTo($user, ResetPassword::class);
@@ -44,23 +44,23 @@ class PasswordResetTest extends TestCase
 
     public function test_password_dapat_direset_dengan_token_valid(): void
     {
-        $user = $this->makeUser(User::ROLE_COUNSELOR, [
-            'email' => 'reset.bk@sapa-jiwa.test',
+        $user = $this->makeUser(User::ROLE_STUDENT, [
+            'email' => 'reset.siswa@sapa-jiwa.test',
             'must_change_password' => true,
         ]);
 
         $token = Password::broker()->createToken($user);
 
-        $response = $this->post(route('password.store'), [
+        $this->post(route('password.store'), [
             'token' => $token,
-            'email' => 'reset.bk@sapa-jiwa.test',
+            'email' => 'RESET.SISWA@SAPA-JIWA.TEST',
             'password' => 'PasswordBaruYangPanjang',
             'password_confirmation' => 'PasswordBaruYangPanjang',
-        ]);
+        ])->assertRedirect(route('login'));
 
-        $response->assertRedirect(route('login'));
-        $this->assertTrue(Hash::check('PasswordBaruYangPanjang', $user->fresh()->password));
-        $this->assertFalse($user->fresh()->must_change_password);
+        $fresh = $user->fresh();
+        $this->assertTrue(Hash::check('PasswordBaruYangPanjang', $fresh->password));
+        $this->assertFalse($fresh->must_change_password);
     }
 
     public function test_token_tidak_valid_ditolak(): void
@@ -73,6 +73,21 @@ class PasswordResetTest extends TestCase
             'password' => 'PasswordBaruYangPanjang',
             'password_confirmation' => 'PasswordBaruYangPanjang',
         ])->assertSessionHasErrors('email');
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
+
+    public function test_password_baru_kurang_dari_15_karakter_ditolak(): void
+    {
+        $user = $this->makeUser(User::ROLE_STUDENT, ['email' => 'reset.pendek@sapa-jiwa.test']);
+        $token = Password::broker()->createToken($user);
+
+        $this->post(route('password.store'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'pendek123',
+            'password_confirmation' => 'pendek123',
+        ])->assertSessionHasErrors('password');
 
         $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }

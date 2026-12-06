@@ -9,6 +9,7 @@
 @endphp
 
 <div x-show="openPasswordModal"
+     x-cloak
      x-transition:enter="transition ease-out duration-200"
      x-transition:enter-start="opacity-0"
      x-transition:enter-end="opacity-100"
@@ -16,14 +17,13 @@
      x-transition:leave-start="opacity-100"
      x-transition:leave-end="opacity-0"
      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-     style="display: none;"
-     @keydown.escape.window="openPasswordModal = false">
+     @keydown.escape.window="closeStudentPassword">
 
-    <div @click.away="openPasswordModal = false"
+    <div @click.away="closeStudentPassword"
          class="relative w-full max-w-md rounded-3xl border border-purple-200/70 bg-white p-6 shadow-2xl sm:p-7 dark:border-slate-800 dark:bg-[#1C1C2A]">
 
         <button type="button"
-                @click="openPasswordModal = false"
+                @click="closeStudentPassword"
                 class="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400"
                 aria-label="Tutup modal">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -96,7 +96,7 @@
 
                 <div class="flex justify-end gap-2.5 pt-2">
                     <button type="button"
-                            @click="openPasswordModal = false"
+                            @click="closeStudentPassword"
                             class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
                         Batal
                     </button>
@@ -108,10 +108,10 @@
             </form>
         @else
             <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
-                Fitur perubahan password mandiri belum aktif pada konfigurasi route sistem saat ini. Silakan hubungi Guru BK atau administrator sekolah untuk reset kata sandi.
+                Fitur perubahan password mandiri belum aktif pada konfigurasi route sistem saat ini. Silakan gunakan pemulihan kata sandi dari halaman masuk atau hubungi pengelola sekolah.
             </div>
             <div class="mt-5 flex justify-end">
-                <button type="button" @click="openPasswordModal = false" class="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white">Tutup</button>
+                <button type="button" @click="closeStudentPassword" class="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white">Tutup</button>
             </div>
         @endif
     </div>

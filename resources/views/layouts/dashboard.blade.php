@@ -1,87 +1,47 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" 
-      x-data="{ 
-          darkMode: localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches),
-          toggleTheme() {
-              this.darkMode = !this.darkMode;
-              localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
-              if (this.darkMode) {
-                  document.documentElement.classList.add('dark');
-              } else {
-                  document.documentElement.classList.remove('dark');
-              }
-          },
-          sidebarOpen: localStorage.getItem('sidebarOpen') !== 'false',
-          mobileSidebarOpen: false,
-          toggleSidebar() {
-              if (window.innerWidth >= 1024) {
-                  this.sidebarOpen = !this.sidebarOpen;
-                  localStorage.setItem('sidebarOpen', this.sidebarOpen);
-              } else {
-                  this.mobileSidebarOpen = !this.mobileSidebarOpen;
-              }
-          },
-          closeSidebar() {
-              if (window.innerWidth >= 1024) {
-                  this.sidebarOpen = false;
-                  localStorage.setItem('sidebarOpen', 'false');
-              } else {
-                  this.mobileSidebarOpen = false;
-              }
-          }
-      }" 
-      :class="{ 'dark': darkMode }">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+      x-data="studentShell"
+      :class="rootClass">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Dashboard Siswa — SAPA JIWA MTs Muhammadiyah 1 Samarinda')</title>
+    <title>@yield('title', 'Dashboard — SAPA JIWA MTs Muhammadiyah 1 Samarinda')</title>
 
     {{-- Dark mode instant anti-flicker script --}}
-    <script>
-        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
-
-    {{-- Fonts: Space Grotesk & Plus Jakarta Sans --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="{{ asset('assets/js/theme-init.js') }}"></script>
 
     {{-- Vite Assets --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        h1, h2, h3, h4, h5, h6, .font-heading {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-    </style>
+    @stack('head')
 </head>
 <body class="min-h-screen bg-[#F8F6FC] text-slate-800 transition-colors duration-300 dark:bg-[#11111B] dark:text-slate-100 flex flex-col justify-between">
 
     @php
         $authUser = Auth::user();
-        $studentName = $authUser->name ?? 'Nama Siswa';
+        $studentName = $authUser?->roster?->student_name ?? $authUser?->name ?? 'Pengguna';
+        $studentClassName = $authUser?->roster?->schoolClass?->class_name;
+        $studentRoleLabel = $authUser?->roleLabel()
+            ? ($studentClassName ? $authUser->roleLabel().' · Kelas '.$studentClassName : $authUser->roleLabel().' · SAPA JIWA')
+            : 'SAPA JIWA';
         $studentInitial = strtoupper(substr(trim($studentName), 0, 1));
+        $studentAvatar = asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
 
-        $routeDashboard = Route::has('student.dashboard') ? route('student.dashboard') : (Route::has('dashboard') ? route('dashboard') : url('/dashboard'));
+        $routeDashboard = route('dashboard');
         $routeKeluhan = Route::has('student.complaints.index') ? route('student.complaints.index') : url('/siswa/keluhan');
         $routePercakapan = Route::has('student.conversation.show') ? route('student.conversation.show') : url('/siswa/percakapan');
         $routePengumuman = Route::has('student.announcements.index') ? route('student.announcements.index') : url('/siswa/pengumuman');
-        $routeMotivasi = Route::has('student.motivations.index') ? route('student.motivations.index') : url('/siswa/motivasi');
+        $routeLaporkanKendala = Route::has('issue-reports.create') ? route('issue-reports.create') : url('/laporkan-kendala');
+        $routeNotifikasi = Route::has('notifications.index') ? route('notifications.index') : '#';
+        $routeProfil = Route::has('profile.show') ? route('profile.show') : '#';
 
-        $isDashboardActive = request()->routeIs('student.dashboard') || (request()->routeIs('dashboard') && !request()->routeIs('student.*'));
+        $isDashboardActive = request()->routeIs('dashboard');
         $isKeluhanActive = request()->routeIs('student.complaints.*');
         $isPercakapanActive = request()->routeIs('student.conversation.*');
         $isPengumumanActive = request()->routeIs('student.announcements.*');
-        $isMotivasiActive = request()->routeIs('student.motivations.*');
+        $isLaporkanKendalaActive = request()->routeIs('issue-reports.*');
+        $isNotifikasiActive = request()->routeIs('notifications.index');
 
         $unreadNotifications = $authUser ? $authUser->notifications()->whereNull('read_at')->count() : 0;
     @endphp
@@ -92,26 +52,20 @@
              SIDEBAR DESKTOP & MOBILE DRAWER (RESPONSIF & BISA TUTUP BUKA)
         ================================================================== --}}
         {{-- Backdrop Mobile --}}
-        <div x-show="mobileSidebarOpen" 
-             @click="mobileSidebarOpen = false"
+        <div x-show="mobileSidebarOpen"
+             x-cloak
+             @click="closeMobileSidebar"
              x-transition:enter="transition-opacity ease-linear duration-300"
              x-transition:enter-start="opacity-0"
              x-transition:enter-end="opacity-100"
              x-transition:leave="transition-opacity ease-linear duration-300"
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
-             class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden"
-             style="display: none;">
+             class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden">
         </div>
 
-        <aside class="fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between bg-[#11111B] text-white transition-all duration-300 ease-in-out lg:static"
-               :class="{
-                   'translate-x-0 w-72 p-6': mobileSidebarOpen,
-                   '-translate-x-full lg:translate-x-0': !mobileSidebarOpen,
-                   'lg:w-72 lg:p-6 lg:opacity-100': sidebarOpen,
-                   'lg:w-0 lg:p-0 lg:opacity-0 lg:overflow-hidden lg:-translate-x-full': !sidebarOpen,
-                   'w-72 p-6': mobileSidebarOpen || sidebarOpen
-               }">
+        <aside id="student-sidebar" class="fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between bg-[#11111B] text-white transition-all duration-300 ease-in-out lg:static"
+               :class="asideClass">
                
                <div class="w-60 flex flex-col justify-between h-full">
                    <div>
@@ -122,8 +76,8 @@
                                    <img src="{{ asset('assets/brand/logo/logo-sapa-jiwa.png') }}"
                                         alt="Logo SAPA JIWA"
                                         class="h-full w-full object-contain"
-                                        onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                                   <svg style="display: none;" class="h-6 w-6 text-purple-400" fill="currentColor" viewBox="0 0 24 24">
+                                        data-img-fallback-sibling="block">
+                                   <svg class="sapa-initially-hidden h-6 w-6 text-purple-400" fill="currentColor" viewBox="0 0 24 24">
                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                                    </svg>
                                </div>
@@ -134,7 +88,7 @@
                            </a>
                            
                            {{-- Tombol Tutup Sidebar (bisa digunakan di desktop maupun mobile) --}}
-                           <button @click="closeSidebar()" 
+                           <button @click="closeSidebar" 
                                    class="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white" 
                                    title="Tutup menu sidebar"
                                    aria-label="Tutup menu">
@@ -144,7 +98,7 @@
                            </button>
                        </div>
 
-                       {{-- Navigasi Menu Siswa: Hanya Dashboard, Keluhan Saya, Percakapan, dan Pengumuman --}}
+                       {{-- Navigasi Menu Utama --}}
                        <nav class="mt-8 space-y-2">
                            {{-- 1. Dashboard --}}
                            <a href="{{ $routeDashboard }}" 
@@ -182,13 +136,13 @@
                                <span>Pengumuman</span>
                            </a>
 
-                           {{-- 5. Pesan Motivasi --}}
-                           <a href="{{ $routeMotivasi }}" 
-                              class="flex items-center gap-3.5 rounded-2xl px-4 py-3 text-sm font-semibold transition-all {{ $isMotivasiActive ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                           {{-- 5. Laporkan Kendala --}}
+                           <a href="{{ $routeLaporkanKendala }}" 
+                              class="flex items-center gap-3.5 rounded-2xl px-4 py-3 text-sm font-semibold transition-all {{ $isLaporkanKendalaActive ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                                <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                                   <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                                </svg>
-                               <span>Pesan Motivasi</span>
+                               <span>Laporkan Kendala</span>
                            </a>
                        </nav>
                    </div>
@@ -205,14 +159,15 @@
                            </button>
                        </form>
 
-                       {{-- Ringkasan Identitas Siswa di Sidebar --}}
+                       {{-- Ringkasan Identitas Akun di Sidebar --}}
                        <a href="{{ route('profile.show') }}" class="flex items-center gap-3 rounded-2xl bg-white/5 p-3.5 border border-white/10 transition-colors hover:bg-white/10 group" title="Lihat Profil Saya">
                            <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-purple-500/20 text-purple-300 font-bold ring-1 ring-purple-400/30 group-hover:ring-purple-400 transition-all">
                                <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
                                     alt="{{ $studentName }}"
                                     class="h-full w-full object-cover object-top"
-                                    onerror="this.src='{{ asset('assets/pages/profle/siswa/fiks/Cheerful Schoolboy Presenting Uniform.png') }}';">
-                               <span style="display: none;" class="h-full w-full items-center justify-center text-sm font-bold text-purple-300">
+                                    data-img-fallback-src="{{ asset('assets/pages/profle/siswa/fiks/Cheerful Schoolboy Presenting Uniform.png') }}"
+                                    data-img-fallback-sibling="flex">
+                               <span class="sapa-initially-hidden h-full w-full items-center justify-center text-sm font-bold text-purple-300">
                                    {{ $studentInitial }}
                                </span>
                            </div>
@@ -234,9 +189,9 @@
             <header class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/80 px-6 backdrop-blur-md sm:px-10 dark:border-slate-800/80 dark:bg-[#11111B]/80">
                 <div class="flex items-center gap-4">
                     {{-- Tombol Toggle Sidebar (Bisa digunakan di Desktop & Mobile) --}}
-                    <button @click="toggleSidebar()" 
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40 dark:hover:text-purple-300" 
-                            :title="sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar'"
+                    <button @click="toggleSidebar"
+                            class="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40 dark:hover:text-purple-300"
+                            :title="sidebarTitle"
                             aria-label="Tutup / Buka Menu Sidebar">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
@@ -261,45 +216,96 @@
                     </div>
                 </div>
 
-                {{-- Bagian Kanan Header: Notifikasi, Tema & Avatar --}}
-                <div class="flex items-center gap-3">
+                {{-- Bagian Kanan Header: Notifikasi, Tema & Dropdown Avatar Siswa --}}
+                <div class="flex shrink-0 items-center gap-2.5 sm:gap-3">
                     {{-- Tombol Notifikasi --}}
-                    <a href="{{ Route::has('notifications.index') ? route('notifications.index') : '#' }}" 
-                       class="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition-colors hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-300 dark:hover:bg-purple-950/40 dark:hover:text-purple-300" 
-                       aria-label="Notifikasi">
+                    <a href="{{ $routeNotifikasi }}"
+                       class="relative flex h-11 w-11 items-center justify-center rounded-2xl border shadow-2xs transition-colors {{ $isNotifikasiActive ? 'border-[#7C3AED] bg-purple-50 text-[#7C3AED] dark:border-purple-600 dark:bg-purple-950/60 dark:text-purple-300' : 'border-slate-200 bg-white text-slate-600 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-300 dark:hover:bg-purple-950/40 dark:hover:text-purple-300' }}"
+                       title="Notifikasi"
+                       aria-label="Notifikasi"
+                       @if ($isNotifikasiActive) aria-current="page" @endif>
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
                         </svg>
                         @if ($unreadNotifications > 0)
-                            <span class="absolute top-2.5 right-2.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#1C1C2A]"></span>
+                            <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white dark:ring-[#1C1C2A]">
+                                {{ $unreadNotifications > 9 ? '9+' : $unreadNotifications }}
+                            </span>
                         @endif
                     </a>
 
                     {{-- Pengalih Tema Light / Dark Mode --}}
-                    <button @click="toggleTheme()" 
+                    <button type="button"
+                            @click="toggleTheme"
                             class="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition-colors hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-yellow-400 dark:hover:bg-purple-950/40"
                             aria-label="Ganti Tema">
                         {{-- Ikon Matahari (Muncul saat Dark Mode) --}}
-                        <svg x-show="darkMode" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <svg x-show="darkMode" x-cloak class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
                         </svg>
                         {{-- Ikon Bulan (Muncul saat Light Mode) --}}
-                        <svg x-show="!darkMode" style="display: none;" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <svg x-show="!darkMode" x-cloak class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                         </svg>
                     </button>
 
-                    {{-- Avatar Siswa --}}
-                    <div class="flex items-center gap-3 pl-1">
-                        <a href="{{ route('profile.show') }}" class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-purple-600 font-bold text-white shadow-sm ring-2 ring-purple-500/20 hover:ring-purple-400 transition-all" title="Profil Saya">
-                            <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
-                                 alt="{{ $studentName }}"
-                                 class="h-full w-full object-cover object-top"
-                                 onerror="this.src='{{ asset('assets/pages/profle/siswa/fiks/Cheerful Schoolboy Presenting Uniform.png') }}';">
-                            <span style="display: none;" class="h-full w-full items-center justify-center text-sm font-bold text-white">
-                                {{ $studentInitial }}
-                            </span>
-                        </a>
+                    {{-- Avatar Siswa & Dropdown (seperti Guru BK) --}}
+                    <div class="relative">
+                        <button type="button"
+                                @click="toggleProfileDropdown"
+                                :aria-expanded="profileExpanded"
+                                aria-haspopup="menu"
+                                aria-label="Menu akun"
+                                class="flex h-11 items-center gap-2 rounded-2xl border border-purple-100 bg-white py-1 pr-2.5 pl-1.5 shadow-2xs transition-colors hover:border-purple-300 hover:bg-purple-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:hover:bg-slate-800">
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#EDE5FA] bg-[#EDE5FA] font-bold text-[#7C3AED] dark:border-purple-900/60 dark:bg-purple-950/70 dark:text-purple-300">
+                                <img src="{{ $studentAvatar }}"
+                                     alt="Foto profil {{ $studentName }}"
+                                     class="h-full w-full object-cover object-top"
+                                     data-img-fallback-sibling="flex">
+                                <span class="sapa-initially-hidden h-full w-full items-center justify-center text-xs font-bold">
+                                    {{ $studentInitial }}
+                                </span>
+                            </div>
+                            <svg class="h-4 w-4 text-slate-500 transition-transform duration-200 dark:text-slate-400"
+                                 :class="profileArrowClass"
+                                 fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+
+                        <div x-show="profileDropdownOpen"
+                             x-cloak
+                             @click.away="closeProfileDropdown"
+                             @keydown.escape.window="closeProfileDropdown"
+                             x-transition
+                             role="menu"
+                             class="absolute right-0 mt-2 w-56 rounded-2xl border border-purple-200/80 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-[#1C1C2A]">
+                            <div class="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+                                <p class="truncate text-xs font-bold text-slate-900 dark:text-white">{{ $studentName }}</p>
+                                <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">{{ $studentRoleLabel }}</p>
+                            </div>
+                            <a href="{{ $routeProfil }}"
+                               role="menuitem"
+                               class="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-purple-50 hover:text-[#7C3AED] dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-purple-300">
+                                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                                <span>Profil Saya</span>
+                            </a>
+                            @if (Route::has('logout'))
+                                <form method="POST" action="{{ route('logout') }}" class="mt-1">
+                                    @csrf
+                                    <button type="submit"
+                                            role="menuitem"
+                                            class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40">
+                                        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                                        </svg>
+                                        <span>Keluar</span>
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </header>
@@ -369,5 +375,6 @@
         </div>
     </div>
 
+    @stack('scripts')
 </body>
 </html>

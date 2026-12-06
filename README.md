@@ -1,303 +1,214 @@
-# SAPA JIWA
+# SAPA JIWA V2
 
-Website pendampingan dan komunikasi konseling siswa dengan Guru Bimbingan dan Konseling (BK) untuk MTs Muhammadiyah 1 Samarinda.
+Ruang cerita digital dan pendampingan diri untuk siswa MTs Muhammadiyah 1 Samarinda. V2 mempertahankan tampilan dan alur utama V1, tetapi memakai autentikasi baru, dua peran saja, dan ruang konseling yang berjalan sebagai simulasi aplikasi.
 
-> Status: **fondasi teknis Tahap 2 selesai**. Laravel berjalan lokal, terhubung ke PostgreSQL, dan frontend dasar (Blade + Tailwind CSS + Alpine.js + Vite) sudah terpasang. Fitur bisnis (autentikasi, keluhan, chat) **belum** dibangun.
+> **Status:** implementasi V2 selesai dan teruji secara lokal. **Belum dideploy ke produksi.** Tidak ada layanan berbayar, kredensial eksternal, atau data siswa nyata yang dipakai.
 
-## Tujuan
+## 1. Ruang lingkup V2
 
-SAPA JIWA membantu siswa mengenali perasaan, menyampaikan keluhan kepada Guru BK, berkomunikasi secara privat melalui chat, membaca pengumuman, dan memperoleh pesan motivasi. Sistem mendukung proses komunikasi dan pencatatan; tidak menggantikan penilaian profesional Guru BK maupun layanan darurat.
+- **Peran:** hanya `student` dan `teacher`. Keduanya memakai halaman, fitur, dan hak akses yang sama; role hanya ditampilkan sebagai identitas akun.
+- **Registrasi mandiri:** nama lengkap, email, role, password, dan konfirmasi password. Email dinormalisasi ke huruf kecil dan wajib unik.
+- **Verifikasi email wajib:** akun belum terverifikasi tidak dapat memakai area terautentikasi.
+- **Login:** email + password. Role selalu dibaca dari database, bukan dari input pengguna.
+- **Ruang Cerita:** keluhan dan percakapan pribadi tetap dapat dipakai sebagai simulasi. Tidak ada pengiriman nyata ke Guru BK, penugasan konselor, atau penanganan kasus nyata.
+- **Pengumuman:** hanya baca. Tidak ada pembuatan/pengubahan pengumuman dari aplikasi.
+- **Tanpa area publik Admin/Guru BK:** tidak ada registrasi admin, dashboard admin, atau pengelolaan konten.
+- **Data sintetis:** seeder dan pengujian tidak memakai data pribadi.
 
-## Pengguna dan peran
-
-- **Siswa**: membuat akun, menyampaikan keluhan, menggunakan chat, membaca pengumuman dan motivasi.
-- **Guru BK**: mengelola keluhan dan percakapan sesuai penugasan, pengumuman, motivasi, serta kode aktivasi kelas.
-- **Pengelola Sistem**: mengelola akun dan operasional teknis dengan hak akses penuh yang diaudit.
-
-## Teknologi yang digunakan
+## 2. Stack
 
 | Lapisan | Teknologi |
 |---|---|
-| Backend | Laravel 13.42.0 (PHP 8.4.24) |
-| Tampilan | Blade + Tailwind CSS 4 + Alpine.js 3 |
-| Build frontend | Vite 8 + `laravel-vite-plugin` |
+| Backend | Laravel 13.42.0, PHP 8.4.24 |
+| Tampilan | Blade, Tailwind CSS 4, Alpine.js 3 |
+| Build | Vite 8.3.8 |
 | Database | PostgreSQL 17.11 |
-| Dependency manager | Composer 2.11.2, npm 12.2.2, Node.js 24.21.0 |
-| Chat real-time | Laravel Reverb + Laravel Echo melalui WebSocket |
-| Web server produksi | Nginx + PHP-FPM |
-| Server produksi | Ubuntu Server LTS (rekomendasi) |
-| Penyimpanan lampiran awal | Private local storage; siapkan adapter agar dapat berpindah ke object storage |
-| Email | SMTP/layanan email transaksional untuk verifikasi dan reset password |
+| Chat real-time | Laravel Reverb + Laravel Echo (WebSocket) |
+| Penyimpanan lampiran | Private local storage |
+| Email lokal | `MAIL_MAILER=log` |
 
-Versi runtime harus dipilih berdasarkan matriks dukungan resmi Laravel saat implementasi dimulai. `composer.lock` dan `package-lock.json` adalah catatan versi dependency aktual.
+Versi aktual dependency dicatat di `composer.lock` dan `package-lock.json`.
 
-## Persyaratan lingkungan
+## 3. Isolasi database
 
-- PHP **8.4.24** dengan ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `fileinfo`, `bcmath`, `curl`.
-- Composer 2.11.2 atau lebih baru.
-- PostgreSQL 17.11, service berjalan pada `127.0.0.1:5432`.
-- Node.js 24.x dan npm 12.x.
-- Git.
+V2 **wajib** memakai database sendiri dan tidak boleh terhubung ke database V1.
 
-> **Penting di mesin pengembangan ini:** `php` di `PATH` masih menunjuk XAMPP PHP 8.0.30. Selalu panggil PHP 8.4.24 Laragon secara eksplisit:
-> `C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe`
-> Contoh: `C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan serve`.
-
-### Database
-
-Role aplikasi khusus (bukan superuser) dan dua database:
-
-| Item | Nilai |
+| Item | Nilai V2 |
 |---|---|
+| Database aplikasi | `sapa_jiwa_v2` |
+| Database pengujian | `sapa_jiwa_v2_test` |
 | Role aplikasi | `sapa_jiwa_app` |
-| Database utama | `sapa_jiwa` |
-| Database pengujian | `sapa_jiwa_test` |
+| Koneksi | PostgreSQL lokal |
 
-Password role aplikasi **hanya** disimpan di `.env` lokal dan tidak boleh masuk Git. `.env` sudah tercantum di `.gitignore`.
+- V1 berada di `..\Bantu bantu\SAPA_JIWA_` dan tidak diubah.
+- Proyek bertingkat `SAPA_JIWA_\SAPA-JIWA` tidak diubah.
+- Rahasia database hanya ada di `.env` lokal; `.env` tidak boleh di-commit.
+- Jangan menjalankan `migrate:fresh` pada database yang belum dikonfirmasi.
 
-## Instalasi dependency
+## 4. Instalasi lokal
 
 ```powershell
-# Dependency PHP
 composer install
-
-# Dependency frontend
 npm install
-```
-
-Jika `npm install` terlihat hanya memasang beberapa paket, kemungkinan `NODE_ENV=production` aktif sehingga devDependencies dilewati. Paksa pemasangan lengkap:
-
-```powershell
-$env:NODE_ENV = 'development'
-npm install --include=dev
-```
-
-## Konfigurasi `.env`
-
-Salin contoh lalu sesuaikan:
-
-```powershell
 Copy-Item .env.example .env
+php artisan key:generate
+php artisan migrate
+npm run build
 ```
 
-Isi nilai berikut pada `.env`:
+Contoh nilai `.env` (isi password dengan kredensial lokal Anda):
 
 ```dotenv
 APP_NAME="SAPA JIWA"
 APP_URL=http://localhost:8000
-
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
 DB_PORT=5432
-DB_DATABASE=sapa_jiwa
+DB_DATABASE=sapa_jiwa_v2
 DB_USERNAME=sapa_jiwa_app
-DB_PASSWORD=<password role aplikasi, jangan di-commit>
-DB_TIMEZONE=UTC
+DB_PASSWORD=<password lokal, jangan di-commit>
+MAIL_MAILER=log
 ```
 
-Lalu buat application key:
+Jalankan server:
 
 ```powershell
-C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan key:generate
+php artisan serve
 ```
 
-`.env.example` tidak boleh berisi kredensial asli.
+Buka `http://127.0.0.1:8000`.
 
-Catatan cache konfigurasi: bila `.env` diubah tetapi aplikasi masih memakai nilai lama, jalankan `php artisan config:clear`. Konfigurasi tidak di-cache pada lingkungan pengembangan.
-
-## Menjalankan server Laravel
+Pada lingkungan ini, gunakan PHP Laragon 8.4.24 secara eksplisit bila `php` di `PATH` masih menunjuk versi lama:
 
 ```powershell
 C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan serve
 ```
 
-Buka <http://127.0.0.1:8000>.
+## 5. Data demo sintetis
 
-## Menjalankan Vite
-
-Mode pengembangan (hot reload):
-
-```powershell
-npm run dev
-```
-
-Build produksi (aset masuk ke `public/build`):
-
-```powershell
-npm run build
-```
-
-Halaman Blade memuat aset melalui `@vite(['resources/css/app.css', 'resources/js/app.js'])`, sehingga **`npm run build` wajib dijalankan** sebelum menguji halaman tanpa Vite dev server.
-
-## Menjalankan migration
-
-```powershell
-C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan migrate
-```
-
-Cek status:
-
-```powershell
-C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan migrate:status
-```
-
-Tahap ini memakai migration bawaan Laravel ditambah skema SAPA JIWA (kelas, roster, kode aktivasi, keluhan, percakapan, assignment, pesan, lampiran, visibilitas, pengumuman, notifikasi, privasi, audit, deletion ledger). Rincian tabel, constraint, indeks, dan strategi penghapusan ada di [`docs/database.md`](docs/database.md).
-
-Mengisi database dengan data sintetis:
-
-```powershell
-C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe migrate:fresh --seed
-```
-
-> `migrate:fresh` **menghapus seluruh tabel**. Jangan dijalankan pada database yang berisi data penting.
-
-Struktur data dan seeder tersedia; fitur keluhan dan chat belum dibangun.
-
-### Akun demo (data sintetis)
+Setelah `php artisan migrate --seed` (hanya pada database V2 yang sudah dikonfirmasi):
 
 | Peran | Email | Password |
 |---|---|---|
-| Pengelola Sistem | `admin@sapa-jiwa.test` | `DemoPassword!2026` |
-| Guru BK | `bk.satu@sapa-jiwa.test` | `DemoPassword!2026` |
-| Guru BK | `bk.dua@sapa-jiwa.test` | `DemoPassword!2026` |
-| Siswa | `siswa01@sapa-jiwa.test` … `siswa04@sapa-jiwa.test` | `DemoPassword!2026` |
+| Guru | `guru.contoh@sapa-jiwa.test` | `DemoPassword!2026` |
+| Siswa | `siswa.satu@sapa-jiwa.test` | `DemoPassword!2026` |
+| Siswa | `siswa.dua@sapa-jiwa.test` | `DemoPassword!2026` |
+| Siswa | `siswa.tiga@sapa-jiwa.test` | `DemoPassword!2026` |
 
-Password demo hanya untuk pengembangan lokal, bukan kredensial nyata.
+Seeder membuat 1 guru, 3 siswa, 2 cerita, 2 percakapan, 3 pesan, 2 pengumuman (satu draf), 2 pesan motivasi sistem, dan notifikasi sambutan. Semua data fiktif.
 
-## Autentikasi dan hak akses
+## 6. Alur autentikasi
 
-- Login/logout untuk tiga role: `/login`, `POST /logout`.
-- Area terproteksi: `/siswa` (Siswa), `/counselor` (Guru BK), `/admin` (Pengelola Sistem).
-- Middleware: `role`, `password.changed`, `privacy.consent`; `verified` untuk email.
-- Policy per resource: `UserPolicy`, `StudentRosterPolicy`, `ComplaintPolicy`, `ConversationPolicy`, `MessagePolicy`.
-- Sesi: idle 30 menit; batas absolut 12 jam (Siswa/Guru BK) dan 8 jam (Pengelola).
-- Password minimal 15 karakter, maksimum 72 byte.
-- Verifikasi email dan reset password memakai tautan email; pada lingkungan lokal tautan tercatat di `storage/logs/laravel.log`.
-- Persetujuan privasi disimpan per versi kebijakan (`SAPA_PRIVACY_VERSION`, default `1.0`).
+### Registrasi
 
-Rincian ada di [`docs/authentication.md`](docs/authentication.md).
+`GET/POST /register` (hanya tamu, throttle 5/menit).
 
-## Data siswa dan registrasi
+- Field: `name`, `email`, `role` (`student`/`teacher`), `password`, `password_confirmation`.
+- Email di-`trim` dan diubah ke huruf kecil sebelum validasi dan penyimpanan.
+- Unik secara case-insensitive melalui indeks `users_email_lower_unique`.
+- Password minimal 15 karakter dan maksimal 72 byte; disimpan dengan hash Laravel.
+- Role tidak dapat diubah lewat profil atau request lain.
 
-- **Pengelola Sistem**: `/admin/classes` (kelas dan tahun ajaran) dan `/admin/rosters` (roster siswa, impor CSV/XLSX dengan pratinjau).
-- **Guru BK**: `/counselor/activation-codes` — kode aktivasi per kelas, berlaku 7 hari, kuota = jumlah siswa aktif kelas yang belum punya akun; kode baru mencabut kode sebelumnya.
-- **Siswa**: `/register` — daftar dengan NIS roster + kode aktivasi, lalu verifikasi email.
+### Verifikasi email
 
-Impor roster bersifat upsert, mencatat perpindahan kelas, dan tidak menghapus data yang tidak ada di berkas. Rincian ada di [`docs/registration.md`](docs/registration.md).
+- `GET /email/verify` — halaman pemberitahuan.
+- `GET /email/verify/{id}/{hash}` — tautan bertanda tangan Laravel; dapat dibuka tanpa login.
+- `POST /email/verification-notification` — kirim ulang dengan throttle.
+- Pengguna yang belum terverifikasi dialihkan ke halaman verifikasi dan tidak dapat membuka area aplikasi.
+- Di lokal, tautan verifikasi/reset tercatat di `storage/logs/laravel.log`.
 
-## Keluhan siswa
+### Login, logout, reset
 
-- **Siswa**: `/siswa/keluhan` — riwayat keluhan, `/siswa/keluhan/baru` — form perasaan (7 pilihan), kategori berwarna (5 kategori), isi keluhan, dan penanda prioritas.
-- Keluhan bersifat immutable: tidak ada route ubah/hapus.
-- Keluhan pertama membuat satu ruang percakapan permanen untuk siswa.
-- **Guru BK**: `/counselor/keluhan` — semua keluhan dengan filter nama/NIS, kelas, kategori, dan prioritas.
-- Siswa dapat menyembunyikan keluhan dari tampilan akunnya sendiri; Guru BK tetap melihatnya.
+- `GET/POST /login` — email + password, throttle 10/menit.
+- Role dibaca dari database setelah kredensial valid.
+- Session ID diregenerasi saat login; logout memvalidasi CSRF dan menghapus sesi.
+- Reset password memakai token sekali pakai dan respons generik untuk mencegah enumerasi akun.
+- Ganti password: `GET/POST /password/change`.
+- Persetujuan privasi: `GET/POST /privasi`.
 
-Rincian ada di [`docs/complaints.md`](docs/complaints.md).
+## 7. Peta fitur dan route utama
 
-## Percakapan dan chat real-time
+| Fitur | Route |
+|---|---|
+| Publik | `/`, `/kenali-perasaan`, `/ruang-cerita`, `/pesan-untuk-jiwa`, `/butuh-bantuan`, `/tentang-kami` |
+| Dashboard bersama | `/dashboard` |
+| Profil sendiri | `/profil`, `/profil/ubah`, `PUT /profil` |
+| Cerita/keluhan | `/keluhan`, `/keluhan/baru`, `/keluhan/{complaint}` |
+| Ruang percakapan | `/percakapan`, `POST /pesan/{conversation}` |
+| Edit/sembunyikan pesan | `PATCH /pesan/{message}`, `POST /pesan/{message}/sembunyikan` |
+| Lampiran privat | `GET /lampiran/{attachment}`, `POST /lampiran/{attachment}/sembunyikan` |
+| Pengumuman | `/pengumuman`, `/pengumuman/{announcement}` |
+| Notifikasi sendiri | `/notifikasi` |
+| Lapor kendala | `/laporkan-kendala` |
 
-- **Siswa**: `/siswa/percakapan` — memilih Guru BK saat pertama membuka chat, mengganti Guru BK kapan saja, riwayat penugasan.
-- **Guru BK**: `/counselor/percakapan` — daftar siswa yang pernah ditugaskan, jumlah pesan belum dibaca.
-- Akses pesan mengikuti periode penugasan: Guru BK baru tidak membaca pesan lama, Guru BK lama tidak membaca pesan setelah penugasan berakhir.
-- Fitur: kirim pesan, edit (penanda "Diedit"), sembunyikan per akun, tanda terbaca, indikator online, dan lampiran privat (maks 5 berkas, 10 MB/berkas, 50 MB total).
+Tidak ada route `admin.*`, `counselor.*`, `student.dashboard`, atau `help` di V2. Path lama tersebut menghasilkan 404, bukan halaman tersembunyi.
 
-Menjalankan real-time (tiga terminal):
+## 8. Perilaku Ruang Cerita (simulasi)
 
-```powershell
-# 1. WebSocket server
-C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan reverb:start
+- Keluhan dan pesan adalah entitas terpisah; pesan tidak memiliki `complaint_id`.
+- Setiap akun memiliki satu ruang percakapan permanen.
+- Pemilik ruang dapat mengirim pesan tanpa penugasan Guru BK; `messages.assignment_id` nullable.
+- Hanya pemilik percakapan yang dapat membaca, mengirim, mengedit pesan sendiri, menyembunyikan, atau mengunduh lampiran.
+- Tidak ada notifikasi lintas pengguna untuk keluhan/pesan, karena tidak ada peran pendamping di V2.
+- Tidak ada akun Guru BK palsu, penugasan, atau balasan otomatis yang mengaku berasal dari Guru BK.
+- Pesan dan lampiran tetap tersimpan privat; lampiran hanya dapat diunduh pemilik dan setelah status pemindaian aman.
 
-# 2. Web server
-C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan serve
+## 9. Keamanan
 
-# 3. Vite (hot reload) — atau `npm run build` untuk aset produksi
-npm run dev
-```
+- Password: minimal 15 karakter, maksimal 72 byte, hash Laravel.
+- Email: lowercase, unik case-insensitive, verifikasi wajib.
+- CSRF pada form; validasi server-side; escaping Blade.
+- Throttle login, registrasi, verifikasi ulang, reset, keluhan, pesan, unduhan lampiran, dan laporan kendala.
+- Session ID regeneration, idle timeout 30 menit, batas absolut sesi.
+- Policy kepemilikan untuk keluhan, percakapan, pesan, lampiran, pengumuman, dan notifikasi.
+- Lampiran divalidasi MIME/signature, dipindai malware secara fail-closed bila scanner aktif, dan disimpan di disk privat.
+- Header keamanan dan CSP ketat; font di-host sendiri.
+- Audit log tidak memuat isi keluhan, isi pesan, password, atau token.
 
-Konfigurasi WebSocket memakai `REVERB_*` dan `VITE_REVERB_*` di `.env`. Untuk produksi gunakan WSS (`REVERB_SCHEME=https`) dan `SESSION_SECURE_COOKIE=true`.
+## 10. Pengujian dan build
 
-Rincian ada di [`docs/chat.md`](docs/chat.md), termasuk batasan keamanan lampiran: **pemindaian malware belum diintegrasikan** dan wajib ditambahkan sebelum produksi.
-
-## Informasi pendukung
-
-- **Pengumuman**: Guru BK membuat/mengubah/menghapus (`/counselor/pengumuman`); siswa membaca yang sudah terbit (`/siswa/pengumuman`).
-- **Pesan motivasi**: dibuat Guru BK (`/counselor/motivasi`), dibaca siswa (`/siswa/motivasi`).
-- **Notifikasi internal** (`/notifikasi`): keluhan baru, keluhan prioritas, dan pesan baru; isi selalu generik tanpa data privat.
-- **Bantuan** (`/bantuan`): panduan keadaan mendesak dan kontak sekolah.
-
-Rincian ada di [`docs/information.md`](docs/information.md).
-
-## Dashboard dan laporan
-
-- Dashboard Guru BK (`/counselor`): total siswa, total keluhan, keluhan prioritas, pesan belum dibaca, statistik kategori dan perasaan.
-- Filter keluhan: nama/NIS, kelas, kategori, prioritas, dan rentang tanggal.
-- Laporan agregat (`/counselor/laporan`) diekspor ke **CSV** dan **XLSX**.
-- Laporan individu per siswa ditampilkan sebagai halaman siap cetak (Cetak/Simpan PDF dari browser).
-- Setiap ekspor dan pembukaan laporan individu dicatat di audit.
-
-Rincian ada di [`docs/reports.md`](docs/reports.md).
-
-## Keamanan dan operasional
-
-- **Audit log**: `/admin/audit` (Pengelola) + `/admin/audit/ledger`; audit bersifat append-only.
-- **Penghapusan data siswa**: Guru BK menghapus permanen dari detail siswa (konfirmasi NIS + centang), tercatat di audit dan deletion ledger; roster sekolah tetap.
-- **Retensi**: siswa lulus otomatis dinonaktifkan; setelah satu tahun Guru BK menerima notifikasi (keputusan hapus tetap manual).
-- **Backup**: `php artisan sapa:backup` (database + lampiran), `sapa:backup:list`, `sapa:restore <file> --force` (destruktif). Terjadwal harian 01:00, retensi 30 hari, arsip bulanan 3 bulan.
-- **Header keamanan**: nosniff, X-Frame-Options DENY, Referrer-Policy, Permissions-Policy; HSTS saat HTTPS di produksi.
-
-Rincian dan daftar temuan wajib sebelum peluncuran ada di [`docs/security-report.md`](docs/security-report.md) dan [`docs/backup.md`](docs/backup.md).
-
-## Deployment
-
-Artefak siap pakai ada di `deploy/`:
-
-- `deploy/nginx/sapa-jiwa.conf` — Nginx + proxy WebSocket.
-- `deploy/systemd/` — Reverb, queue worker, scheduler (timer).
-- `deploy/env.production.example` — contoh `.env` produksi.
-- `Dockerfile`, `.dockerignore`, `render.yaml`, `deploy/render/` — demo publik di Render free tier (data sintetis; bukan produksi).
-
-**Status produksi: belum dieksekusi.** Server/VPS, domain, akun email, dan persetujuan sekolah belum tersedia. Runbook lengkap (instalasi, HTTPS/WSS, backup off-site, monitoring, UAT, serah terima, rollback) ada di [`docs/deployment.md`](docs/deployment.md). Panduan demo Render ada di [`docs/deployment/10-render-demo.md`](docs/deployment/10-render-demo.md); demo tersebut tidak mengubah status kelayakan produksi.
-
-## Menjalankan pengujian
+Perintah yang dijalankan pada 6 Desember 2026:
 
 ```powershell
-C:\laragon\bin\php\php-8.4.24-Win32-vs17-x64\php.exe artisan test
+php artisan test
+npm run build
 ```
 
-`phpunit.xml` diarahkan ke database pengujian `sapa_jiwa_test` dengan role `sapa_jiwa_app`; password diambil dari `.env`. Jangan mengisi data siswa asli ke database pengujian.
+Hasil aktual:
 
-## Dokumen acuan
+- `php artisan test`: **191 tes lulus, 1.960 assertion**, 0 gagal.
+- `php -l`: **176 file PHP** di `app/`, `routes/`, `tests/`, dan `database/` tanpa syntax error.
+- `npm run build`: berhasil; Vite 8.3.8, 15 modul, `public/build/manifest.json` dibuat.
 
-- [`PRD.md`](PRD.md): tujuan produk, ruang lingkup, kebutuhan dan aturan bisnis.
-- [`AGENTS.md`](AGENTS.md): instruksi wajib untuk AI coding agent.
-- [`docs/design.md`](docs/design.md): arsitektur dan keputusan desain teknis.
-- [`docs/SRS.md`](docs/SRS.md): kebutuhan fungsional dan non-fungsional.
-- [`docs/ERD.md`](docs/ERD.md): rancangan entitas, relasi, dan aturan integritas data.
-- [`docs/database.md`](docs/database.md): struktur tabel, constraint, indeks, dan seeder yang sudah diimplementasikan.
-- [`docs/authentication.md`](docs/authentication.md): alur login, role, policy, keamanan sesi, verifikasi email, reset password, dan persetujuan privasi.
-- [`docs/registration.md`](docs/registration.md): pengelolaan kelas, impor roster CSV/XLSX, kode aktivasi, dan registrasi siswa.
-- [docs/complaints.md](docs/complaints.md): pilihan perasaan, kategori berwarna, aturan keluhan, prioritas, dan hak akses Guru BK.
-- [docs/chat.md](docs/chat.md): percakapan, penugasan Guru BK, chat real-time, read/unread, edit, dan lampiran privat.
-- [docs/information.md](docs/information.md): pengumuman, pesan motivasi, notifikasi internal, dan halaman bantuan.
-- [docs/reports.md](docs/reports.md): dashboard statistik, filter, laporan agregat CSV/XLSX, dan laporan individu.
-- [docs/security-report.md](docs/security-report.md): hasil uji keamanan, temuan, dan daftar perbaikan sebelum peluncuran.
-- [docs/backup.md](docs/backup.md): prosedur backup, retensi, dan restore.
-- [docs/deployment.md](docs/deployment.md): runbook deployment, UAT, dan serah terima.
-- [`docs/implementation-plan.md`](docs/implementation-plan.md): tahapan implementasi dan pengujian.
-- [`docs/environment-report.md`](docs/environment-report.md): catatan kondisi lingkungan Tahap 1.
+Cakupan tes mencakup autentikasi, verifikasi email, reset password, role, registrasi, profil, keluhan, chat, lampiran, pengumuman, notifikasi, keamanan sesi, CSP, kebijakan akses, dan ketiadaan route admin/counselor.
 
-## Status pengerjaan
+## 11. Deployment
 
-1. [x] Siapkan PHP, Composer, Node.js, PostgreSQL dan Git.
-2. [x] Buat proyek Laravel dan konfigurasi koneksi PostgreSQL.
-3. [ ] Implementasikan skema database dan otorisasi. — *skema database selesai (Tahap 3); policy/otorisasi belum.*
-4. [x] Implementasikan autentikasi dan registrasi siswa.
-5. [x] Implementasikan keluhan, penugasan BK, dan chat.
-6. [x] Implementasikan pengumuman, motivasi, notifikasi, lampiran dan laporan.
-7. [ ] Uji keamanan, performa, backup, pemulihan dan kesiapan sekolah. — *uji otomatis & backup selesai; load test 200 pengguna dan UAT browser belum.*
-8. [ ] Deployment dan serah terima. — *artefak deployment siap (`deploy/`); belum dieksekusi karena server/domain belum tersedia.*
+**Belum ada deployment produksi.** Evaluasi Railway/Neon tersedia di [`docs/deployment/11-railway-neon-evaluation.md`](docs/deployment/11-railway-neon-evaluation.md). Deployment memerlukan persetujuan, kredensial, domain, email transaksional, dan keputusan sekolah; lihat juga [`docs/deployment/09-laporan-kesiapan.md`](docs/deployment/09-laporan-kesiapan.md).
 
-## Prinsip privasi
+## 12. Keterbatasan yang diketahui
 
-Jangan memasukkan data siswa sungguhan, NIS/NIK, keluhan, isi chat, password, token, atau kredensial server ke repository, prompt AI, issue publik, maupun contoh kode. Gunakan data sintetis untuk pengembangan dan pengujian.
+- Ini bukan layanan darurat dan bukan pengganti pendampingan profesional.
+- Ruang Cerita adalah simulasi; tidak ada pengiriman nyata ke Guru BK.
+- Area admin/Guru BK dan laporan V1 tidak tersedia melalui route V2.
+- Kode/view V1 yang tidak terpakai masih ada di repository, tetapi tidak dapat diakses lewat route V2.
+- Uji end-to-end WebSocket dengan dua browser dan Reverb belum dijalankan pada sesi ini; konfigurasi dan event diuji otomatis.
+- Belum ada deployment produksi, load test, UAT sekolah, atau backup off-site.
+
+## 13. Dokumen
+
+- [`docs/V2-SCOPE.md`](docs/V2-SCOPE.md) — keputusan dan batas V2.
+- [`docs/V2-IMPLEMENTATION-REPORT.md`](docs/V2-IMPLEMENTATION-REPORT.md) — laporan implementasi faktual.
+- [`docs/authentication.md`](docs/authentication.md) — autentikasi dan otorisasi V2.
+- [`docs/registration.md`](docs/registration.md) — registrasi mandiri V2.
+- [`docs/complaints.md`](docs/complaints.md) — keluhan V2.
+- [`docs/chat.md`](docs/chat.md) — percakapan dan lampiran V2.
+- [`docs/information.md`](docs/information.md) — pengumuman, motivasi, notifikasi, bantuan.
+- [`docs/ERD.md`](docs/ERD.md) — model data dan aturan integritas.
+- [`docs/database.md`](docs/database.md) — struktur tabel dan migration.
+- [`docs/deployment/11-railway-neon-evaluation.md`](docs/deployment/11-railway-neon-evaluation.md) — evaluasi deployment.
+- [`PRD.md`](PRD.md), [`docs/design.md`](docs/design.md), [`docs/SRS.md`](docs/SRS.md) — dokumen produk/desain historis; perubahan V2 dijelaskan di `docs/V2-SCOPE.md`.
+
+## 14. Prinsip privasi
+
+Jangan memasukkan data siswa sungguhan, NIS/NIK, isi keluhan/chat, password, token, atau kredensial server ke repository, prompt AI, issue publik, maupun contoh kode. Gunakan data sintetis untuk semua pengembangan dan pengujian.

@@ -19,7 +19,7 @@ class NotificationController extends Controller
     {
         $user = $request->user();
 
-        return view('notifications.index', [
+        return view('student.notifications.index', [
             'notifications' => Notification::query()
                 ->where('user_id', $user->user_id)
                 ->orderByDesc('created_at')
