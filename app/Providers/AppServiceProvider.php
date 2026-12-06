@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Contracts\MalwareScanner;
+use App\Mail\GoogleAppsScriptTransport;
 use App\Mail\ResendHttpTransport;
 use App\Services\Malware\ClamAvSocketScanner;
 use App\Services\Malware\DisabledMalwareScanner;
@@ -59,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiters();
         $this->configureResendMailTransport();
+        $this->configureGoogleAppsScriptMailTransport();
 
         // Catat kegagalan tugas terjadwal penting secara otomatis ke Pusat Kendala.
         Event::listen(ScheduledTaskFailed::class, function (ScheduledTaskFailed $event): void {
@@ -145,6 +147,20 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return new ResendHttpTransport($apiKey);
+        });
+    }
+
+    /**
+     * Daftarkan transport email Google Apps Script + Gmail (`MAIL_MAILER=google_apps_script`).
+     */
+    private function configureGoogleAppsScriptMailTransport(): void
+    {
+        Mail::extend('google_apps_script', function (array $config): GoogleAppsScriptTransport {
+            return new GoogleAppsScriptTransport(
+                url: (string) ($config['url'] ?? config('services.google_apps_script.url') ?? ''),
+                secret: (string) ($config['secret'] ?? config('services.google_apps_script.secret') ?? ''),
+                timeout: (int) ($config['timeout'] ?? config('services.google_apps_script.timeout') ?? 15),
+            );
         });
     }
 }

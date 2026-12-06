@@ -9,9 +9,11 @@ use App\Support\PasswordRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Registrasi mandiri SAPA JIWA V2.
@@ -56,8 +58,6 @@ class RegisteredUserController extends Controller
             'is_active' => true,
         ]));
 
-        $user->sendEmailVerificationNotification();
-
         AuditLogger::log(
             'auth.registered',
             $user,
@@ -65,6 +65,23 @@ class RegisteredUserController extends Controller
             (string) $user->user_id,
             ['role' => $user->role],
         );
+
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (Throwable $exception) {
+            Log::warning('Gagal mengirim email verifikasi saat registrasi.', [
+                'user_id' => $user->user_id,
+                'mailer' => config('mail.default'),
+                'exception' => $exception::class,
+            ]);
+
+            return redirect()
+                ->route('verification.notice')
+                ->with('verification_email', $user->email)
+                ->withErrors([
+                    'email' => 'Akun berhasil dibuat dan masih menunggu verifikasi, tetapi email verifikasi gagal dikirim saat ini. Silakan coba kirim ulang tautan verifikasi beberapa saat lagi.',
+                ]);
+        }
 
         return redirect()
             ->route('verification.notice')

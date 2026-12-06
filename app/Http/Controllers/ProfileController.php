@@ -6,9 +6,11 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Profil akun untuk kedua role V2.
@@ -107,7 +109,22 @@ class ProfileController extends Controller
         );
 
         if ($sensitiveEmailChange) {
-            $user->sendEmailVerificationNotification();
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (Throwable $exception) {
+                Log::warning('Gagal mengirim email verifikasi setelah perubahan email profil.', [
+                    'user_id' => $user->user_id,
+                    'mailer' => config('mail.default'),
+                    'exception' => $exception::class,
+                ]);
+
+                return redirect()
+                    ->route('verification.notice')
+                    ->with('verification_email', $user->email)
+                    ->withErrors([
+                        'email' => 'Email diperbarui dan membutuhkan verifikasi ulang, tetapi email verifikasi gagal dikirim saat ini. Silakan kirim ulang dari halaman ini.',
+                    ]);
+            }
 
             return redirect()
                 ->route('verification.notice')

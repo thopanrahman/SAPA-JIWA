@@ -9,8 +9,10 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Verifikasi email V2.
@@ -87,7 +89,21 @@ class EmailVerificationController extends Controller
                 ]);
         }
 
-        $user->sendEmailVerificationNotification();
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (Throwable $exception) {
+            Log::warning('Gagal mengirim ulang email verifikasi.', [
+                'user_id' => $user->user_id,
+                'mailer' => config('mail.default'),
+                'exception' => $exception::class,
+            ]);
+
+            return back()
+                ->with('verification_email', $user->email)
+                ->withErrors([
+                    'email' => 'Email verifikasi gagal dikirim saat ini. Silakan coba lagi beberapa saat lagi.',
+                ]);
+        }
 
         AuditLogger::log(
             'email.verification_resent',
