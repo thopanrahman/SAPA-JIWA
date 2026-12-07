@@ -18,6 +18,7 @@
 
 <div x-data="profileModals"
      data-open-password="{{ ($errors->any() && ($errors->has('current_password') || $errors->has('password') || $errors->updatePassword->any())) ? '1' : '0' }}"
+     data-open-photo="{{ $errors->has('avatar') ? '1' : '0' }}"
      class="space-y-8">
 
     {{-- Navigasi atas konten --}}
@@ -94,13 +95,36 @@
                 <div class="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
                     <div class="flex shrink-0 flex-col items-center gap-3.5">
                         <div class="relative h-28 w-28 overflow-hidden rounded-full border-4 border-[#EDE5FA] bg-purple-100 shadow-sm ring-2 ring-purple-400/20 dark:border-purple-900/70 dark:bg-slate-800">
-                            <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
+                            <img src="{{ $user->avatarUrl() }}"
                                  alt="Foto profil {{ $namaPengguna }}"
                                  class="h-full w-full object-cover object-top"
                                  data-img-fallback-sibling="flex">
                             <div class="sapa-initially-hidden flex h-full w-full items-center justify-center bg-gradient-to-br from-purple-600 to-indigo-600 text-3xl font-extrabold text-white">
                                 {{ strtoupper(substr($namaPengguna, 0, 1)) }}
                             </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button type="button"
+                                    @click="openPhoto"
+                                    class="inline-flex items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700 transition-colors hover:bg-purple-100 dark:border-purple-800/70 dark:bg-purple-950/60 dark:text-purple-300 dark:hover:bg-purple-900/60">
+                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                                </svg>
+                                <span>{{ $user->hasCustomAvatar() ? 'Ganti Foto' : 'Unggah Foto' }}</span>
+                            </button>
+
+                            @if ($user->hasCustomAvatar())
+                                <form method="POST" action="{{ route('profile.photo.destroy') }}" data-confirm="Hapus foto profil dan kembalikan ke avatar bawaan?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-950/60">
+                                        <span>Hapus Foto</span>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     </div>
 
@@ -319,6 +343,7 @@
     </div>
 
     <x-profil.ganti-password-modal :has-password-route="$hasPasswordRoute" />
+    <x-profil.ubah-foto-modal :has-photo-route="Route::has('profile.photo.update')" />
 
 </div>
 @endsection

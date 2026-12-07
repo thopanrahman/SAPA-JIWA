@@ -156,4 +156,25 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return 'dashboard';
     }
+
+    public function hasCustomAvatar(): bool
+    {
+        return is_string($this->avatar_storage_key) && trim($this->avatar_storage_key) !== '';
+    }
+
+    public function defaultAvatarUrl(): string
+    {
+        return asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
+    }
+
+    public function avatarUrl(): string
+    {
+        if (! $this->hasCustomAvatar()) {
+            return $this->defaultAvatarUrl();
+        }
+
+        $version = substr(sha1((string) $this->avatar_storage_key), 0, 10);
+
+        return route('profile.photo.show', ['v' => $version]);
+    }
 }

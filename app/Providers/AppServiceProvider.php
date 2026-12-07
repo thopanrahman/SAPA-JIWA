@@ -6,6 +6,7 @@ use App\Contracts\MalwareScanner;
 use App\Mail\GoogleAppsScriptTransport;
 use App\Mail\ResendHttpTransport;
 use App\Services\Malware\ClamAvSocketScanner;
+use App\Services\Malware\ContentValidationMalwareScanner;
 use App\Services\Malware\DisabledMalwareScanner;
 use App\Services\SystemAlertService;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -30,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
             $enabled = (bool) ($config['enabled'] ?? false);
 
             if (! $enabled) {
+                $scannerMode = strtolower(trim((string) $app['config']->get('sapa.malware_scanner_mode', 'clamav')));
+                if ($scannerMode === 'content_validation') {
+                    return new ContentValidationMalwareScanner;
+                }
+
                 return new DisabledMalwareScanner(
                     isProduction: $app->isProduction(),
                     allowBypassInNonProduction: (bool) ($config['allow_bypass_in_non_production'] ?? false),

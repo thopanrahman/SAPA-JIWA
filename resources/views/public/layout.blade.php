@@ -97,7 +97,7 @@
             <div class="flex flex-col md:flex-row items-center justify-between border-t border-white/10 pt-5 text-[11px] leading-relaxed text-white/50 md:col-span-2 gap-3">
                 <p>© 2025 SAPA JIWA. Bersama, kita lebih kuat. · MTs Muhammadiyah 1 Samarinda</p>
                 <div class="flex items-center gap-4 text-white/60">
-                    <span class="text-[10px] font-medium text-lime-300/80">KKN Kelompok 9</span>
+                    <span class="text-[10px] font-medium text-lime-300/80">Pemberdayaan Masyarakat Kelompok 9</span>
                     <span aria-hidden="true">·</span>
                     <span>SAPA JIWA bukan layanan darurat</span>
                 </div>

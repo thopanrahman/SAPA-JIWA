@@ -40,10 +40,6 @@
                 @csrf
                 @method('PATCH')
 
-                {{-- Input tersembunyi untuk menjaga integritas data akun --}}
-                <input type="hidden" name="name" value="{{ Auth::user()->name }}">
-                <input type="hidden" name="email" value="{{ Auth::user()->email }}">
-
                 <div class="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-purple-200 bg-purple-50/40 p-5 text-center dark:border-purple-900/60 dark:bg-slate-800/40">
                     <template x-if="previewUrl">
                         <img :src="previewUrl" alt="Pratinjau foto" class="mb-3 h-24 w-24 rounded-full object-cover border-2 border-purple-500 shadow-sm">
@@ -62,7 +58,7 @@
                 </div>
 
                 @error('avatar')
-                    <p class="text-xs font-medium text-rose-500">{{ $message }}</p>
+                    <p class="text-xs font-medium text-rose-500" role="alert">{{ $message }}</p>
                 @enderror
 
                 <div class="flex justify-end gap-2.5 pt-2">

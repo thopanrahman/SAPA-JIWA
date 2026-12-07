@@ -59,28 +59,31 @@ class AttachmentController extends Controller
         return back()->with('status', 'Lampiran terkirim.');
     }
 
-    public function download(Attachment $attachment): StreamedResponse
+    public function download(Request $request, Attachment $attachment, AttachmentService $attachments): StreamedResponse
     {
         Gate::authorize('download', $attachment);
 
         abort_unless($attachment->isAvailable(), 404, 'Lampiran belum tersedia.');
         abort_unless($attachment->hasSafePublishedStorageKey(), 404, 'Lampiran tidak ditemukan.');
 
-        $disk = Storage::disk('local');
+        $diskName = $attachments->attachmentsDiskName();
+        $disk = Storage::disk($diskName);
 
         abort_unless($disk->exists($attachment->storage_key), 404, 'Lampiran tidak ditemukan.');
 
-        $baseDir = realpath($disk->path('attachments'));
-        $resolvedFile = realpath($disk->path($attachment->storage_key));
+        if ($diskName === 'local') {
+            $baseDir = realpath($disk->path('attachments'));
+            $resolvedFile = realpath($disk->path($attachment->storage_key));
 
-        abort_unless(
-            $baseDir !== false
-                && $resolvedFile !== false
-                && is_file($resolvedFile)
-                && str_starts_with($resolvedFile, $baseDir.DIRECTORY_SEPARATOR),
-            404,
-            'Lampiran tidak ditemukan.',
-        );
+            abort_unless(
+                $baseDir !== false
+                    && $resolvedFile !== false
+                    && is_file($resolvedFile)
+                    && str_starts_with($resolvedFile, $baseDir.DIRECTORY_SEPARATOR),
+                404,
+                'Lampiran tidak ditemukan.',
+            );
+        }
 
         $safeDownloadName = trim((string) preg_replace('/[\r\n"\\\\\/]+/', '', basename((string) $attachment->original_name)));
 
@@ -88,12 +91,19 @@ class AttachmentController extends Controller
             $safeDownloadName = 'lampiran';
         }
 
-        return $disk->download($attachment->storage_key, $safeDownloadName, [
+        $headers = [
             'Content-Type' => $attachment->mime_type_detected,
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, private',
             'Pragma' => 'no-cache',
-        ]);
+        ];
+
+        // Mode inline hanya diizinkan untuk pratinjau gambar yang aman; dokumen tetap diunduh sebagai attachment.
+        if ($request->boolean('inline') && $attachment->isImage()) {
+            return $disk->response($attachment->storage_key, $safeDownloadName, $headers);
+        }
+
+        return $disk->download($attachment->storage_key, $safeDownloadName, $headers);
     }
 
     public function hide(Request $request, Attachment $attachment): JsonResponse|RedirectResponse

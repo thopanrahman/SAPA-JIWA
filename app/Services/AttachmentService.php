@@ -267,9 +267,15 @@ class AttachmentService
         return $staged;
     }
 
+    public function attachmentsDiskName(): string
+    {
+        return (string) config('sapa.storage.attachments_disk', 'local');
+    }
+
     /**
      * Mempublikasikan batch lampiran yang sudah terverifikasi `clean` dari
-     * area staging ke `attachments/YYYY/MM` dan menyimpannya ke database.
+     * area staging lokal ke penyimpanan privat (S3 atau disk lokal) lalu
+     * menyimpannya ke database.
      *
      * @param  list<StagedAttachment>  $stagedAttachments
      * @return array<int, Attachment>
@@ -280,7 +286,9 @@ class AttachmentService
             return [];
         }
 
-        $disk = Storage::disk('local');
+        $stagingDisk = Storage::disk('local');
+        $targetDiskName = $this->attachmentsDiskName();
+        $targetDisk = Storage::disk($targetDiskName);
         $publishedKeys = [];
         $remainingStaging = array_map(
             static fn (StagedAttachment $item): string => $item->stagingKey,
@@ -295,7 +303,26 @@ class AttachmentService
                 $targetKey = $targetDirectory.'/'.Str::random(40).'.'.$item->extension;
 
                 try {
-                    $moved = $disk->move($item->stagingKey, $targetKey);
+                    if ($targetDiskName === 'local') {
+                        $moved = $targetDisk->move($item->stagingKey, $targetKey);
+                    } else {
+                        $stream = @fopen($stagingDisk->path($item->stagingKey), 'rb');
+                        if ($stream === false) {
+                            $moved = false;
+                        } else {
+                            try {
+                                $moved = (bool) $targetDisk->put($targetKey, $stream, ['visibility' => 'private']);
+                            } finally {
+                                if (is_resource($stream)) {
+                                    fclose($stream);
+                                }
+                            }
+                        }
+
+                        if ($moved) {
+                            $this->deleteStagingKeys([$item->stagingKey]);
+                        }
+                    }
                 } catch (Throwable $exception) {
                     app(SystemAlertService::class)->recordStorageFailure(
                         'attachment.publish',
@@ -356,7 +383,7 @@ class AttachmentService
         } catch (Throwable $exception) {
             if ($publishedKeys !== []) {
                 try {
-                    $disk->delete($publishedKeys);
+                    $targetDisk->delete($publishedKeys);
                 } catch (Throwable) {
                     // Abaikan error sekunder saat rollback penyimpanan.
                 }

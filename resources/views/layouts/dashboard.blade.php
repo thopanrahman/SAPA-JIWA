@@ -26,7 +26,7 @@
             ? ($studentClassName ? $authUser->roleLabel().' · Kelas '.$studentClassName : $authUser->roleLabel().' · SAPA JIWA')
             : 'SAPA JIWA';
         $studentInitial = strtoupper(substr(trim($studentName), 0, 1));
-        $studentAvatar = asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
+        $studentAvatar = $authUser ? $authUser->avatarUrl() : asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
 
         $routeDashboard = route('dashboard');
         $routeKeluhan = Route::has('student.complaints.index') ? route('student.complaints.index') : url('/siswa/keluhan');

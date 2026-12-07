@@ -115,21 +115,58 @@ class Attachment extends Model
         return 'unavailable';
     }
 
+    public function isImage(): bool
+    {
+        return in_array(strtolower((string) $this->mime_type_detected), [
+            'image/jpeg',
+            'image/png',
+            'image/gif',
+            'image/webp',
+        ], true);
+    }
+
+    public function humanSize(): string
+    {
+        $bytes = max(0, (int) $this->size_bytes);
+
+        if ($bytes >= 1024 * 1024) {
+            return number_format($bytes / (1024 * 1024), 1).' MB';
+        }
+
+        if ($bytes >= 1024) {
+            return number_format($bytes / 1024, 0).' KB';
+        }
+
+        return $bytes.' B';
+    }
+
+    public function typeLabel(): string
+    {
+        $ext = strtoupper((string) pathinfo((string) $this->original_name, PATHINFO_EXTENSION));
+
+        return $ext !== '' ? $ext : 'FILE';
+    }
+
     /**
      * @return array<string, mixed>
      */
     public function toChatPayload(): array
     {
         $available = $this->isAvailable() && $this->hasSafePublishedStorageKey();
+        $isImage = $this->isImage();
 
         return [
             'id' => $this->attachment_id,
             'name' => $this->original_name,
             'mime' => $this->mime_type_detected,
             'size' => $this->size_bytes,
+            'size_label' => $this->humanSize(),
+            'type_label' => $this->typeLabel(),
+            'is_image' => $isImage,
             'scan_status' => $this->publicScanStatus(),
             'available' => $available,
             'download_url' => $available ? route('attachments.download', $this) : null,
+            'preview_url' => ($available && $isImage) ? route('attachments.download', ['attachment' => $this, 'inline' => 1]) : null,
         ];
     }
 }

@@ -51,8 +51,8 @@
                 $message = $item['message'];
                 $mine = $message->sender_user_id === auth()->id();
                 $senderName = $message->sender?->name ?? 'Pengguna';
-                $senderAvatar = $message->sender?->isCounselor()
-                    ? asset('assets/pages/profile/guru bk/gambar_guru.png')
+                $senderAvatar = $message->sender
+                    ? $message->sender->avatarUrl()
                     : asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
             @endphp
             <div class="flex items-end gap-2 {{ $mine ? 'justify-end' : 'justify-start' }}"
@@ -86,36 +86,60 @@
                         </span>
                     @endif
 
-                    <p class="whitespace-pre-line break-words text-sm leading-relaxed" data-message-content>{{ $message->content }}</p>
+                    @if ($message->content !== '')
+                        <p class="whitespace-pre-line break-words text-sm leading-relaxed" data-message-content>{{ $message->content }}</p>
+                    @endif
 
                     @if ($message->relationLoaded('attachments') && $message->attachments->isNotEmpty())
-                        <ul class="mt-2 space-y-1.5">
+                        <ul class="mt-2 space-y-2">
                             @foreach ($message->attachments as $attachment)
-                                <li class="flex flex-wrap items-center gap-2">
+                                <li class="space-y-1.5">
                                     @if ($attachment->isAvailable() && $attachment->hasSafePublishedStorageKey())
-                                        <a href="{{ route('attachments.download', $attachment) }}"
-                                           class="inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs underline decoration-dotted underline-offset-2 {{ $mine
-                                               ? 'bg-white/15 text-white hover:bg-white/25'
-                                               : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-[#27273A]' }}">
-                                            <span aria-hidden="true">&#128206;</span>
-                                            <span class="truncate">{{ $attachment->original_name }}</span>
-                                            <span class="shrink-0 opacity-70">{{ number_format($attachment->size_bytes / 1024, 0) }} KB</span>
-                                        </a>
+                                        @if ($attachment->isImage())
+                                            <a href="{{ route('attachments.download', ['attachment' => $attachment, 'inline' => 1]) }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="block overflow-hidden rounded-xl border {{ $mine ? 'border-white/20 bg-white/10' : 'border-slate-200 bg-slate-50 dark:border-[#2D2D3F] dark:bg-[#1C1C2A]' }}">
+                                                <img src="{{ route('attachments.download', ['attachment' => $attachment, 'inline' => 1]) }}"
+                                                     alt="Lampiran gambar {{ $attachment->original_name }}"
+                                                     loading="lazy"
+                                                     class="max-h-56 w-full object-cover">
+                                            </a>
+                                        @endif
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <a href="{{ route('attachments.download', $attachment) }}"
+                                               class="inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs underline decoration-dotted underline-offset-2 {{ $mine
+                                                   ? 'bg-white/15 text-white hover:bg-white/25'
+                                                   : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-[#27273A]' }}">
+                                                <span class="rounded bg-black/15 px-1.5 py-0.5 text-[10px] font-bold uppercase">{{ $attachment->typeLabel() }}</span>
+                                                <span class="truncate">{{ $attachment->original_name }}</span>
+                                                <span class="shrink-0 opacity-75">{{ $attachment->humanSize() }}</span>
+                                            </a>
+                                            <form method="POST" action="{{ route('attachments.hide', $attachment) }}">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="rounded-md px-1 text-[10px] underline decoration-dotted {{ $mine ? 'text-white/80 hover:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                                                    Sembunyikan
+                                                </button>
+                                            </form>
+                                        </div>
                                     @else
-                                        <span class="inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs {{ $mine
-                                            ? 'bg-white/10 text-purple-100'
-                                            : 'bg-slate-100 text-slate-500 dark:bg-[#1C1C2A] dark:text-slate-400' }}">
-                                            <span aria-hidden="true">&#128274;</span>
-                                            <span>{{ $attachment->isPending() ? 'Lampiran sedang diperiksa...' : 'Lampiran tidak tersedia' }}</span>
-                                        </span>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="inline-flex max-w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs {{ $mine
+                                                ? 'bg-white/10 text-purple-100'
+                                                : 'bg-slate-100 text-slate-500 dark:bg-[#1C1C2A] dark:text-slate-400' }}">
+                                                <span aria-hidden="true">&#128274;</span>
+                                                <span>{{ $attachment->isPending() ? 'Lampiran sedang diperiksa...' : 'Lampiran tidak tersedia' }}</span>
+                                            </span>
+                                            <form method="POST" action="{{ route('attachments.hide', $attachment) }}">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="rounded-md px-1 text-[10px] underline decoration-dotted {{ $mine ? 'text-white/80 hover:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200' }}">
+                                                    Sembunyikan
+                                                </button>
+                                            </form>
+                                        </div>
                                     @endif
-                                    <form method="POST" action="{{ route('attachments.hide', $attachment) }}">
-                                        @csrf
-                                        <button type="submit"
-                                                class="rounded-md px-1 text-[10px] underline decoration-dotted {{ $mine ? 'text-white/80 hover:text-white' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200' }}">
-                                            Sembunyikan
-                                        </button>
-                                    </form>
                                 </li>
                             @endforeach
                         </ul>
@@ -159,6 +183,14 @@
                         </form>
                     </div>
                 </div>
+                @if ($mine)
+                    <div class="mb-1 h-8 w-8 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#EDE5FA] shadow-sm dark:border-[#11111B] dark:bg-purple-950/60"
+                         aria-hidden="true">
+                        <img src="{{ $senderAvatar }}"
+                             alt=""
+                             class="h-full w-full object-cover object-top">
+                    </div>
+                @endif
             </div>
         @endif
     @empty

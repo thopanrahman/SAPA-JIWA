@@ -92,6 +92,7 @@ class Message extends Model
                 'id' => $this->sender_user_id,
                 'name' => $this->relationLoaded('sender') ? $this->sender?->name : null,
                 'role' => $this->relationLoaded('sender') ? $this->sender?->role : null,
+                'avatar_url' => $this->relationLoaded('sender') ? $this->sender?->avatarUrl() : null,
             ],
             'attachments' => $this->relationLoaded('attachments')
                 ? $this->attachments->map(fn (Attachment $attachment): array => $attachment->toChatPayload())->all()

@@ -33,10 +33,12 @@ class MessageController extends Controller
         Gate::authorize('sendMessage', $conversation);
 
         $validated = $request->validate([
-            'content' => ['required', 'string', 'max:5000'],
+            'content' => ['required_without:attachments', 'nullable', 'string', 'max:5000'],
             'is_urgent' => ['nullable', 'boolean'],
             'attachments' => ['nullable', 'array'],
         ]);
+
+        $validated['content'] = trim((string) ($validated['content'] ?? ''));
 
         $files = $request->file('attachments', []);
         $files = is_array($files) ? array_values(array_filter($files)) : [$files];

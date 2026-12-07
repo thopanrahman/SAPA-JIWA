@@ -6,6 +6,7 @@ use App\Http\Controllers\IssueReportController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\Student\AnnouncementController;
 use App\Http\Controllers\Student\ComplaintController;
 use App\Http\Controllers\Student\ConversationController;
@@ -70,6 +71,13 @@ Route::middleware($authenticated)->group(function (): void {
     Route::get('profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('profil/ubah', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('profil/foto', [ProfilePhotoController::class, 'show'])->name('profile.photo.show');
+    Route::patch('profil/foto', [ProfilePhotoController::class, 'update'])
+        ->middleware('throttle:10,5')
+        ->name('profile.photo.update');
+    Route::delete('profil/foto', [ProfilePhotoController::class, 'destroy'])
+        ->middleware('throttle:10,5')
+        ->name('profile.photo.destroy');
 
     Route::get('notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifikasi/baca-semua', [NotificationController::class, 'readAll'])->name('notifications.read-all');

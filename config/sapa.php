@@ -199,6 +199,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Mode Pemindai Keamanan Unggahan & Penyimpanan Eksternal (S3 / Privat)
+    |--------------------------------------------------------------------------
+    |
+    | Default `malware_scanner_mode` adalah `clamav` (fail-closed bila clamd mati).
+    | Mode `content_validation` hanya dipakai secara eksplisit pada lingkungan
+    | evaluasi hemat memori (mis. Railway Free 0,5 GB RAM) sambil tetap
+    | menegakkan validasi ekstensi, MIME finfo, magic-byte, blokir executable/script,
+    | dan pemeriksaan integritas gambar.
+    |
+    */
+    'malware_scanner_mode' => env('SAPA_MALWARE_SCANNER_MODE', 'clamav'),
+
+    'storage' => [
+        'attachments_disk' => env('SAPA_ATTACHMENTS_DISK', 'local'),
+        'avatars_disk' => env('SAPA_AVATARS_DISK', env('SAPA_ATTACHMENTS_DISK', 'local')),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Password admin data demo (opsional)
     |--------------------------------------------------------------------------
     */
