@@ -74,7 +74,7 @@
         ],
         'keluarga' => [
             'label' => 'Keluarga',
-            'desc' => 'Komunikasi di rumah, beban keluarga, atau suasana lingkungan rumah',
+            'desc' => 'Hubungan dan komunikasi dengan orang tua, beda pendapat di rumah, atau suasana keluarga',
             'border_default' => 'border-amber-200 dark:border-amber-900/60',
             'bg_default' => 'bg-amber-50/50 hover:bg-amber-50 dark:bg-amber-950/20 dark:hover:bg-amber-950/40',
             'text_title' => 'text-amber-900 dark:text-amber-300',
@@ -143,14 +143,14 @@
         {{-- =================================================================
              LANGKAH 1: PILIH PERASAAN (MASKOT EMOSI BISA DI-KLIK)
         ================================================================== --}}
-        <fieldset class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-[#1C1C2A]">
+        <fieldset class="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-[#1C1C2A]">
             <div class="flex items-center gap-3">
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-sm font-extrabold text-white shadow-sm shadow-purple-600/30">
                     1
                 </div>
                 <div>
                     <legend class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                        Bagaimana perasaan Anda sekarang?
+                        Bagaimana perasaanmu sekarang?
                     </legend>
                     <p class="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
                         Klik gambar maskot emosi yang paling menggambarkan apa yang sedang kamu rasakan.
@@ -219,7 +219,7 @@
              LANGKAH 2: PILIH KATEGORI KELUHAN
              (Container diberi warna sesuai kategori, TANPA LOGO/IKON)
         ================================================================== --}}
-        <fieldset class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-[#1C1C2A]">
+        <fieldset class="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-xs dark:border-slate-800 dark:bg-[#1C1C2A]">
             <div class="flex items-center gap-3">
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-600 text-sm font-extrabold text-white shadow-sm shadow-purple-600/30">
                     2

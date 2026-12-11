@@ -23,10 +23,10 @@
             <header class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 dark:border-[#27273A]">
                 <div class="min-w-0">
                     <p class="text-sm font-semibold text-slate-900 dark:text-white">Ruang Cerita</p>
-                    <p class="text-[11px] text-slate-400">Percakapan pribadi</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Percakapan pribadi</p>
                 </div>
 
-                <p class="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium"
+                <p class="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
                    :class="realtimeBadgeClass">
                     <span class="h-1.5 w-1.5 rounded-full"
                           :class="realtimeDotClass"></span>
@@ -34,16 +34,16 @@
                 </p>
             </header>
 
-            <div class="max-h-[55vh] min-h-[220px] overflow-y-auto px-4 py-4 sm:max-h-[60vh]" x-ref="scroll" data-chat-scroll>
+            <div class="max-h-[58vh] min-h-[260px] overflow-y-auto px-4 py-4 sm:max-h-[60vh]" x-ref="scroll" data-chat-scroll>
                 @include('conversations._timeline', ['timeline' => $timeline, 'hiddenMessages' => $hiddenMessages])
             </div>
 
-            <div class="border-t border-slate-100 px-4 py-3 dark:border-[#27273A]">
+            <div class="border-t border-slate-100 px-4 py-3.5 dark:border-[#27273A]">
                 @include('conversations._composer', ['conversation' => $conversation])
             </div>
         </section>
 
-        <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+        <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
             Jika kamu merasa dalam bahaya segera, hubungi orang dewasa terdekat atau layanan darurat yang berlaku di daerahmu.
             SAPA JIWA bukan layanan darurat.
         </p>

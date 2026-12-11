@@ -7,7 +7,7 @@
     $routeTulisKeluhan = route('student.complaints.create');
     $routeKenali = route('kenali-perasaan');
     $routePercakapanSiswa = route('student.conversation.show');
-    $studentAvatar = asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
+    $studentAvatar = auth()->user() ? auth()->user()->avatarUrl() : asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
     $guruAvatar = asset('assets/pages/profile/guru bk/gambar_guru.png');
 @endphp
 

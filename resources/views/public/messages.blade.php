@@ -15,6 +15,7 @@
         ['slug' => 'cerita-dipendam', 'kategori' => 'Tentang cerita', 'judul' => 'Cerita yang dipendam jadi lebih berat', 'isi' => 'Menuliskan atau menceritakannya pada orang yang tepat sering membuat beban terasa lebih ringan.', 'bg' => 'bg-[#fff0e2]', 'teks' => 'text-[#a9692c]'],
         ['slug' => 'istirahat', 'kategori' => 'Tentang istirahat', 'judul' => 'Istirahat juga bagian dari belajar', 'isi' => 'Tubuh dan pikiran butuh jeda agar bisa bekerja kembali.', 'bg' => 'bg-[#e6f7f2]', 'teks' => 'text-[#2c7f68]'],
         ['slug' => 'mulai-kecil', 'kategori' => 'Tentang langkah', 'judul' => 'Kamu boleh memulai dari hal kecil', 'isi' => 'Minum air, tarik napas, lalu tentukan satu hal yang bisa dilakukan hari ini.', 'bg' => 'bg-[#eef0ff]', 'teks' => 'text-[#4a56a8]'],
+        ['slug' => 'keluarga-orang-tua', 'kategori' => 'Tentang keluarga', 'judul' => 'Beda pendapat dengan orang tua itu wajar', 'isi' => 'Tidak selalu mudah langsung saling memahami di rumah. Kamu boleh menyampaikan perasaanmu pelan-pelan saat suasana tenang, atau bercerita pada Guru BK bila bingung memulainya.', 'bg' => 'bg-[#fff8dc]', 'teks' => 'text-[#a9821f]'],
     ];
 @endphp
 
@@ -121,10 +122,10 @@
                     Ketika hari terasa berat, kamu boleh mencari dukungan. Ada orang-orang yang siap mendengarkan dan membantumu.
                 </p>
                 <div class="mt-5 flex flex-wrap gap-3">
-                    <a href="{{ route('kenali-perasaan') }}" class="inline-flex items-center gap-2 rounded-full bg-[#c9f36b] px-5 py-3 text-[10px] font-extrabold text-[#241334] transition hover:bg-[#d7f88b]">
+                    <a href="{{ route('kenali-perasaan') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#c9f36b] px-5 py-3 text-xs font-extrabold text-[#241334] transition hover:bg-[#d7f88b]">
                         Kenali perasaanku <span aria-hidden="true">→</span>
                     </a>
-                    <a href="{{ route('story') }}" class="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-[10px] font-extrabold text-white transition hover:bg-white/10">Mulai bercerita</a>
+                    <a href="{{ route('story') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-white/10">Mulai bercerita</a>
                 </div>
             </div>
             <div class="flex items-center justify-center lg:justify-end">

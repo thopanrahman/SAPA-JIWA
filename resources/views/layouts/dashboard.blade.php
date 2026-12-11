@@ -162,10 +162,9 @@
                        {{-- Ringkasan Identitas Akun di Sidebar --}}
                        <a href="{{ route('profile.show') }}" class="flex items-center gap-3 rounded-2xl bg-white/5 p-3.5 border border-white/10 transition-colors hover:bg-white/10 group" title="Lihat Profil Saya">
                            <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-purple-500/20 text-purple-300 font-bold ring-1 ring-purple-400/30 group-hover:ring-purple-400 transition-all">
-                               <img src="{{ asset('assets/pages/profile/siswa/fiks/avatar siswa.png') }}"
+                               <img src="{{ $studentAvatar }}"
                                     alt="{{ $studentName }}"
                                     class="h-full w-full object-cover object-top"
-                                    data-img-fallback-src="{{ asset('assets/pages/profle/siswa/fiks/Cheerful Schoolboy Presenting Uniform.png') }}"
                                     data-img-fallback-sibling="flex">
                                <span class="sapa-initially-hidden h-full w-full items-center justify-center text-sm font-bold text-purple-300">
                                    {{ $studentInitial }}
@@ -186,11 +185,11 @@
         <div class="flex flex-1 flex-col min-w-0">
             
             {{-- Header Atas Dashboard --}}
-            <header class="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/80 px-6 backdrop-blur-md sm:px-10 dark:border-slate-800/80 dark:bg-[#11111B]/80">
-                <div class="flex items-center gap-4">
+            <header class="sticky top-0 z-30 flex min-h-[4.5rem] items-center justify-between gap-3 border-b border-slate-200/80 bg-white/85 px-4 py-2.5 backdrop-blur-md sm:h-20 sm:px-6 lg:px-10 dark:border-slate-800/80 dark:bg-[#11111B]/85">
+                <div class="flex min-w-0 items-center gap-3 sm:gap-4">
                     {{-- Tombol Toggle Sidebar (Bisa digunakan di Desktop & Mobile) --}}
                     <button @click="toggleSidebar"
-                            class="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40 dark:hover:text-purple-300"
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40 dark:hover:text-purple-300"
                             :title="sidebarTitle"
                             aria-label="Tutup / Buka Menu Sidebar">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -198,19 +197,19 @@
                         </svg>
                     </button>
 
-                    <div>
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h2 class="text-base font-bold text-slate-900 sm:text-xl dark:text-white">
+                            <h2 class="truncate text-sm font-bold text-slate-900 sm:text-xl dark:text-white">
                                 Halo, Selamat Datang! 👋
                             </h2>
-                            <div class="hidden items-center gap-1 sm:inline-flex">
-                                <span class="font-bold text-purple-700 dark:text-purple-300 text-sm sm:text-base">{{ $studentName }}</span>
-                                <svg class="h-4 w-4 text-purple-600 dark:text-purple-400" viewBox="0 0 20 20" fill="currentColor">
+                            <div class="hidden items-center gap-1 md:inline-flex">
+                                <span class="max-w-[200px] truncate font-bold text-purple-700 dark:text-purple-300 text-sm sm:text-base">{{ $studentName }}</span>
+                                <svg class="h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
                                 </svg>
                             </div>
                         </div>
-                        <p class="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+                        <p class="hidden truncate text-xs text-slate-500 sm:block sm:text-sm dark:text-slate-400">
                             Senang melihatmu kembali. Jangan lupa, setiap perasaanmu berarti.
                         </p>
                     </div>
@@ -311,7 +310,7 @@
             </header>
 
             {{-- Main Content Slot --}}
-            <main class="flex-1 px-6 py-8 sm:px-10">
+            <main class="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
                 {{-- Banner Status Sukses / Notifikasi Flash --}}
                 @if (session('status'))
                     <div class="mb-6 flex items-start gap-3 rounded-2xl border border-purple-200 bg-purple-50/90 p-4 text-sm text-purple-900 shadow-xs dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-200" role="status">

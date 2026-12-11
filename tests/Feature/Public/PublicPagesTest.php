@@ -129,4 +129,17 @@ class PublicPagesTest extends TestCase
             ->assertSee('orang dewasa tepercaya')
             ->assertSee(route('story'), false);
     }
+
+    public function test_halaman_edukasi_memuat_panduan_hubungan_anak_dan_orang_tua(): void
+    {
+        $this->get(route('bantuan'))
+            ->assertOk()
+            ->assertSee('Menjaga Komunikasi Sehat di Rumah')
+            ->assertSee('Sampaikan perasaan dengan tenang')
+            ->assertSee('Hadapi beda pendapat dengan sehat');
+
+        $this->get(route('messages'))
+            ->assertOk()
+            ->assertSee('Beda pendapat dengan orang tua itu wajar');
+    }
 }

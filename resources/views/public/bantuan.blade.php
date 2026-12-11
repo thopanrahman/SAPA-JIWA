@@ -27,10 +27,10 @@
         ],
         [
             'slug' => 'keluarga',
-            'kategori' => 'Lingkungan rumah',
+            'kategori' => 'Hubungan anak & orang tua',
             'judul' => 'Masalah keluarga',
-            'ringkas' => 'Tekanan atau masalah di rumah yang membuatmu merasa terbebani.',
-            'lanjut' => 'Mengalami ketegangan di rumah, komunikasi yang sulit dengan orang tua, atau situasi keluarga yang membuatmu tidak tenang.',
+            'ringkas' => 'Beda pendapat dengan orang tua, sulit bercerita di rumah, atau tekanan keluarga.',
+            'lanjut' => 'Mengalami perbedaan pendapat dengan orang tua, merasa belum didengarkan, atau suasana rumah yang membuatmu tidak tenang adalah hal yang wajar dialami remaja. Mulailah dengan memilih waktu yang tenang untuk menyampaikan perasaanmu tanpa saling menyalahkan. Jika masih sulit bicara langsung, kamu bisa menuliskan isi hatimu di Ruang Cerita atau meminta pendampingan Guru BK di sekolah.',
             'bg' => 'bg-[#e6f7f2]',
             'teks' => 'text-[#2c7f68]',
             'gambar' => 'assets/pages/butuh-bantuan/body/hbb_2.jpg',
@@ -52,6 +52,25 @@
         ['judul' => 'Orang tua atau keluarga', 'isi' => 'Ceritakan kepada orang dewasa di rumah yang kamu percaya dan membuatmu aman untuk terbuka.'],
         ['judul' => 'Guru / wali kelas', 'isi' => 'Bila lebih nyaman, kamu boleh meminta bantuan wali kelas atau guru yang kamu percaya.'],
         ['judul' => 'Layanan profesional', 'isi' => 'Untuk masalah yang butuh penanganan lanjutan, sekolah dapat membantu merujuk ke tenaga profesional.'],
+    ];
+
+    $panduanKeluarga = [
+        [
+            'judul' => 'Sampaikan perasaan dengan tenang',
+            'isi' => 'Pilih waktu saat suasana rumah sedang santai. Gunakan kalimat yang jujur tentang perasaanmu, misalnya "Aku merasa sedih saat..." daripada langsung menyalahkan.',
+        ],
+        [
+            'judul' => 'Hadapi beda pendapat dengan sehat',
+            'isi' => 'Wajar jika kamu dan orang tua punya pandangan berbeda. Dengarkan dulu maksud mereka, lalu jelaskan alasanmu pelan-pelan tanpa berteriak atau memendam terus-menerus.',
+        ],
+        [
+            'judul' => 'Jaga komunikasi sehat di keluarga',
+            'isi' => 'Komunikasi tidak harus langsung panjang. Mulai dari obrolan kecil setiap hari agar kamu dan orang tua lebih mudah saling memahami kebutuhan masing-masing.',
+        ],
+        [
+            'judul' => 'Cari bantuan jika terasa terlalu berat',
+            'isi' => 'Kalau masalah di rumah membuatmu takut, sedih berkepanjangan, atau sulit belajar, jangan dipendam sendiri. Temui Guru BK, wali kelas, atau orang dewasa tepercaya.',
+        ],
     ];
 
     $langkah = [
@@ -130,6 +149,25 @@
                         </span>
                     </div>
                 </button>
+            @endforeach
+        </div>
+    </section>
+
+    <section id="komunikasi-keluarga" class="mt-10 rounded-[1.7rem] border border-[#d6efe7] bg-white px-6 py-7 shadow-sm sm:px-9 dark:border-emerald-900/40 dark:bg-[#1A1429]" aria-labelledby="keluarga-judul">
+        <div class="max-w-[680px]">
+            <p class="text-[11px] font-black uppercase tracking-[.14em] text-[#2c7f68] dark:text-emerald-400">Hubungan anak &amp; orang tua</p>
+            <h2 id="keluarga-judul" class="mt-1 font-heading text-2xl font-extrabold tracking-tight text-[#382653] sm:text-3xl dark:text-white">Menjaga Komunikasi Sehat di Rumah</h2>
+            <p class="mt-2 text-sm font-semibold leading-relaxed text-[#65577b] dark:text-slate-300">
+                Permasalahan remaja tidak hanya datang dari sekolah atau pertemanan, tetapi juga bisa muncul dalam hubungan dengan orang tua. Empat langkah sederhana ini bisa membantumu:
+            </p>
+        </div>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($panduanKeluarga as $i => $tips)
+                <article class="rounded-2xl border border-[#e6f7f2] bg-[#f7fdfb] p-5 dark:border-emerald-900/40 dark:bg-[#142022]">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#e6f7f2] text-xs font-black text-[#2c7f68] dark:bg-emerald-950/80 dark:text-emerald-300">{{ $i + 1 }}</span>
+                    <h3 class="mt-3 font-heading text-sm font-extrabold text-[#382653] sm:text-base dark:text-white">{{ $tips['judul'] }}</h3>
+                    <p class="mt-1.5 text-xs font-semibold leading-relaxed text-[#5c6d69] sm:text-[13px] dark:text-slate-300">{{ $tips['isi'] }}</p>
+                </article>
             @endforeach
         </div>
     </section>
@@ -291,10 +329,10 @@
                 Langkah kecilmu bisa menjadi awal yang baik. Berani bercerita adalah salah satu cara menjaga dirimu.
             </p>
             <div class="mt-5 flex flex-wrap gap-3">
-                <a href="{{ route('story') }}" class="inline-flex items-center gap-2 rounded-full bg-[#c9f36b] px-5 py-3 text-[10px] font-extrabold text-[#241334] transition hover:bg-[#d7f88b]">
+                <a href="{{ route('story') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#c9f36b] px-5 py-3 text-xs font-extrabold text-[#241334] transition hover:bg-[#d7f88b]">
                     Mulai bercerita <span aria-hidden="true">→</span>
                 </a>
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-[10px] font-extrabold text-white transition hover:bg-white/10">Kembali ke beranda</a>
+                <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-xs font-extrabold text-white transition hover:bg-white/10">Kembali ke beranda</a>
             </div>
         </div>
     </section>
