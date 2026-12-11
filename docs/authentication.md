@@ -100,6 +100,7 @@ Ganti password:
 - Tanpa persetujuan versi aktif, middleware `privacy.consent` mengarahkan pengguna ke halaman privasi.
 - Persetujuan disimpan di `privacy_consents`, unik per `user_id` + `policy_version`.
 - Audit `privacy.consent.accepted` ditulis tanpa isi data pribadi.
+- Halaman form cerita menambahkan penjelasan privasi kontekstual sebelum cerita pertama. Panel ini informatif dan bukan persetujuan baru; persetujuan tetap memakai mekanisme di atas.
 
 ## 8. Middleware area terautentikasi
 

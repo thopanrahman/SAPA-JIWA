@@ -51,6 +51,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'email_verified_at',
         'must_change_password',
         'last_seen_at',
+        'onboarding_completed_at',
         'is_active',
     ];
 
@@ -62,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'onboarding_completed_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
             'is_active' => 'boolean',

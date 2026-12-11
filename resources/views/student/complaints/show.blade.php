@@ -5,6 +5,32 @@
 @section('content')
 <div class="mx-auto max-w-4xl space-y-6">
 
+    {{-- Konfirmasi hanya muncul dari flash setelah cerita benar-benar tersimpan. --}}
+    @if (session('complaint_created'))
+        <div class="rounded-3xl border border-purple-200 bg-purple-50/90 p-5 shadow-xs sm:p-6 dark:border-purple-800/60 dark:bg-purple-950/40"
+             role="status"
+             aria-live="polite">
+            <div class="flex items-start gap-3.5">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-purple-600 text-white shadow-sm shadow-purple-600/30" aria-hidden="true">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </span>
+                <div>
+                    <h2 class="text-base font-extrabold text-purple-950 sm:text-lg dark:text-purple-100">
+                        Cerita kamu sudah tersimpan.
+                    </h2>
+                    <p class="mt-1.5 text-sm leading-relaxed text-purple-900/90 dark:text-purple-200/85">
+                        Terima kasih sudah berani menceritakan ini. Tidak ada perasaan yang salah, dan kamu tidak perlu menghakimi dirimu sendiri. Kamu bisa kembali ke ruang ini kapan saja.
+                    </p>
+                    <p class="mt-2.5 text-xs font-semibold leading-relaxed text-purple-800 dark:text-purple-300">
+                        Di aplikasi ini, cerita tersebut hanya bisa dibuka dari akunmu.
+                    </p>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Tombol Kembali --}}
     <div>
         <a href="{{ route('student.complaints.index') }}" 

@@ -4,6 +4,11 @@ import {
     studentShell,
 } from './alpine/layouts';
 import {
+    initOnboardingTriggers,
+    onboardingGuide,
+} from './alpine/onboarding';
+import {
+    complaintPrivacyNotice,
     dismissible,
     passwordToggle,
     pesanUntukJiwaPage,
@@ -26,6 +31,7 @@ initConfirmForms();
 initImageFallbacks();
 initPrintActions();
 initProgressBars();
+initOnboardingTriggers();
 
 // Layout shells
 Alpine.data('studentShell', studentShell);
@@ -42,7 +48,9 @@ Alpine.data('togglePanel', togglePanel);
 Alpine.data('profileModals', profileModals);
 Alpine.data('photoPreview', photoPreview);
 Alpine.data('studentComplaintForm', studentComplaintForm);
+Alpine.data('complaintPrivacyNotice', complaintPrivacyNotice);
 Alpine.data('pesanUntukJiwaPage', pesanUntukJiwaPage);
+Alpine.data('onboardingGuide', onboardingGuide);
 
 window.Alpine = Alpine;
 

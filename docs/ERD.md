@@ -40,6 +40,7 @@ Relasi lama yang masih ada di database, tetapi tidak dipakai route V2:
 - `email_verified_at` nullable
 - `must_change_password` — warisan V1; registrasi V2 mengisi `false`
 - `last_seen_at` nullable
+- `onboarding_completed_at` nullable — menandai panduan interaktif pertama kali sudah selesai atau dilewati agar tidak muncul otomatis pada login berikutnya
 - `is_active`
 - `phone_number` nullable
 - `created_at`, `updated_at`

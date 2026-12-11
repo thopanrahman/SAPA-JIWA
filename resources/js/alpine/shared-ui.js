@@ -17,7 +17,12 @@ export function submitState() {
             }
         },
 
-        startSubmit() {
+        startSubmit(event) {
+            if (this.submitting) {
+                event?.preventDefault?.();
+                return;
+            }
+
             this.submitting = true;
         },
 
@@ -213,6 +218,42 @@ export function studentComplaintForm() {
 
         get counterClass() {
             return this.contentLength > 4500 ? 'text-amber-600 font-bold' : '';
+        },
+    };
+}
+
+export function complaintPrivacyNotice() {
+    return {
+        storageKey: '',
+
+        init() {
+            const userId = this.$el.dataset.userId ?? 'unknown';
+            const noticeVersion = this.$el.dataset.noticeVersion ?? '1';
+            this.storageKey = `sapa.complaint-privacy.${noticeVersion}.${userId}`;
+
+            // Hanya cerita pertama yang membuka penjelasan secara otomatis.
+            // Pengguna yang sudah pernah menutupnya tidak dipaksa melihatnya lagi.
+            if (this.$el.dataset.firstStory !== '1') {
+                return;
+            }
+
+            try {
+                if (window.localStorage.getItem(this.storageKey) === '1') {
+                    this.$el.open = false;
+                }
+            } catch {
+                // Penyimpanan browser tidak tersedia; biarkan penjelasan tetap terbuka.
+            }
+        },
+
+        acknowledge() {
+            try {
+                window.localStorage.setItem(this.storageKey, '1');
+            } catch {
+                // Abaikan; pengguna tetap bisa melanjutkan tanpa penyimpanan ini.
+            }
+
+            this.$el.open = false;
         },
     };
 }

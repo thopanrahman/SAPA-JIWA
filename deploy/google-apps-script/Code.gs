@@ -6,7 +6,8 @@
  *
  * KONFIGURASI WAJIB DI PROJECT SETTINGS -> SCRIPT PROPERTIES:
  * - GATEWAY_SECRET    : Rahasia bersama minimal 32 karakter (sama dengan GOOGLE_APPS_SCRIPT_SECRET di Railway).
- * - ALLOWED_APP_URL   : (Disarankan) Awalan URL aplikasi yang sah, mis. https://sapa-jiwa-demo-production.up.railway.app
+ * - ALLOWED_APP_URL   : (Disarankan) Awalan URL aplikasi yang sah, bisa satu URL atau beberapa URL dipisahkan koma,
+ *                       mis. https://sapa-jiwa-v2.up.railway.app,http://127.0.0.1:8000,http://localhost:8000
  * - DEFAULT_FROM_NAME : (Opsional) Nama pengirim, default "SAPA JIWA".
  *
  * DEPLOYMENT WEB APP:
@@ -31,7 +32,8 @@ function doPost(e) {
   try {
     var props = PropertiesService.getScriptProperties();
     var secret = (props.getProperty('GATEWAY_SECRET') || '').trim();
-    var allowedAppUrl = (props.getProperty('ALLOWED_APP_URL') || '').trim().replace(/\/+$/, '');
+    var rawAllowedAppUrl = (props.getProperty('ALLOWED_APP_URL') || '').trim();
+    var allowedAppUrls = parseAllowedAppUrls(rawAllowedAppUrl);
     var defaultFromName = (props.getProperty('DEFAULT_FROM_NAME') || 'SAPA JIWA').trim();
 
     if (secret.length < 32) {
@@ -159,9 +161,21 @@ function doPost(e) {
       });
     }
 
-    if (allowedAppUrl) {
+    if (rawAllowedAppUrl) {
+      if (allowedAppUrls.length === 0) {
+        return jsonResponse({
+          ok: false,
+          code: 'MISCONFIGURED',
+          message: 'ALLOWED_APP_URL tidak memuat URL aplikasi yang valid.'
+        });
+      }
+
       var combined = html + '\n' + text;
-      if (combined.indexOf(allowedAppUrl) === -1) {
+      var hasAllowedUrl = allowedAppUrls.some(function (allowedUrl) {
+        return combined.indexOf(allowedUrl) !== -1;
+      });
+
+      if (!hasAllowedUrl) {
         return jsonResponse({
           ok: false,
           code: 'DISALLOWED_CONTENT',
@@ -211,12 +225,29 @@ function doPost(e) {
 function setupCheck() {
   var props = PropertiesService.getScriptProperties();
   var secret = (props.getProperty('GATEWAY_SECRET') || '').trim();
-  var allowedAppUrl = (props.getProperty('ALLOWED_APP_URL') || '').trim();
+  var rawAllowedAppUrl = (props.getProperty('ALLOWED_APP_URL') || '').trim();
+  var allowedAppUrls = parseAllowedAppUrls(rawAllowedAppUrl);
   var remaining = MailApp.getRemainingDailyQuota();
 
   Logger.log('GATEWAY_SECRET configured (>=32 chars): ' + (secret.length >= 32));
-  Logger.log('ALLOWED_APP_URL: ' + (allowedAppUrl || '(not set)'));
+  Logger.log('ALLOWED_APP_URL count: ' + allowedAppUrls.length);
+  Logger.log('ALLOWED_APP_URL: ' + (allowedAppUrls.length ? allowedAppUrls.join(', ') : '(not set)'));
   Logger.log('Remaining daily Gmail quota: ' + remaining);
+}
+
+function parseAllowedAppUrls(rawValue) {
+  if (!rawValue) {
+    return [];
+  }
+
+  return String(rawValue)
+    .split(',')
+    .map(function (item) {
+      return item.trim().replace(/\/+$/, '');
+    })
+    .filter(function (item) {
+      return /^https?:\/\/[^\s]+$/i.test(item);
+    });
 }
 
 function isValidSingleEmail(value) {

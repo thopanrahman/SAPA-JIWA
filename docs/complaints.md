@@ -86,10 +86,27 @@ Tidak ada route `PUT/PATCH/DELETE` untuk keluhan.
 
 `NotificationService::complaintSubmitted()` sengaja tidak membuat notifikasi lintas pengguna. Tidak ada Guru BK/admin yang menerima keluhan baru di V2.
 
-## 8. Pengujian
+## 8. Penjelasan privasi sebelum cerita pertama
+
+- `ComplaintController::create` memeriksa apakah pemilik akun sudah memiliki cerita.
+- Jika belum, panel `<details id="penjelasan-privasi">` terbuka otomatis di atas formulir.
+- Isi panel mengikuti perilaku V2 yang sebenarnya: cerita dan ruang percakapan hanya dapat dibuka dari akun pemilik; belum ada halaman atau akses Guru BK/admin; cerita tidak dikirim otomatis ke Guru BK; cerita tidak dapat diubah/dihapus; penyembunyian hanya mengubah tampilan; dan SAPA JIWA bukan layanan darurat.
+- Tombol "Saya mengerti, lanjutkan" menutup panel dan membawa pengguna ke formulir. Status tutup disimpan di `localStorage` per pengguna dan versi kebijakan agar tidak muncul terus-menerus; panel tetap dapat dibuka lagi kapan saja.
+- Panel ini bukan persetujuan baru. Persetujuan tetap memakai `PrivacyConsent` dan middleware `privacy.consent` yang sudah ada.
+
+## 9. Umpan balik setelah cerita tersimpan
+
+- `ComplaintController::store` baru mengalihkan ke halaman detail dengan flash `complaint_created` setelah `ComplaintService::submit` selesai dan transaksi database berhasil.
+- Halaman detail menampilkan "Cerita kamu sudah tersimpan." beserta pesan suportif dan pengingat bahwa cerita hanya bisa dibuka dari akun pemilik.
+- Validasi gagal atau kegagalan server tidak menetapkan flash tersebut; pengguna kembali ke formulir dengan pesan kesalahan.
+- Formulir memakai komponen `submitState` yang sudah ada. Saat submit dimulai, tombol dinonaktifkan dan label berubah menjadi "Menyimpan cerita...", sehingga klik berulang pada tombol yang sama tidak memicu pengiriman kedua.
+- Server juga mengabaikan kiriman ulang dengan isi yang sama dari pengguna yang sama dalam 10 detik, lalu mengarahkan ke cerita yang sudah tersimpan. Route `store` memakai session blocking agar dua permintaan berurutan tidak membuat duplikat.
+- Flash hanya muncul sekali; memuat ulang halaman detail tidak mengulang klaim sukses.
+
+## 10. Pengujian
 
 ```powershell
-php artisan test tests/Feature/Student/ComplaintSubmissionTest.php tests/Feature/Student/ComplaintAccessTest.php tests/Feature/Student/ComplaintVisibilityTest.php
+php artisan test tests/Feature/Student/ComplaintStageThreeTest.php tests/Feature/Student/ComplaintSubmissionTest.php tests/Feature/Student/ComplaintAccessTest.php tests/Feature/Student/ComplaintVisibilityTest.php
 ```
 
 Cakupan:
@@ -99,13 +116,18 @@ Cakupan:
 - validasi perasaan, kategori, isi, dan prioritas;
 - isolasi antar akun;
 - penyembunyian dan penampilan kembali;
-- tidak ada route ubah/hapus.
+- tidak ada route ubah/hapus;
+- penjelasan privasi terbuka sebelum cerita pertama dan tidak terbuka otomatis setelah ada cerita;
+- konfirmasi sukses hanya muncul dari flash setelah penyimpanan berhasil;
+- validasi gagal tidak menampilkan konfirmasi sukses;
+- penjaga klik ganda terpasang pada formulir.
 
-Hasil penuh terakhir: **191 tes lulus, 1.960 assertion**.
+Hasil penuh terakhir: **221 tes lulus, 2.162 assertion** (12 Desember 2026).
 
-## 9. Batasan
+## 11. Batasan
 
 - Tidak ada pengiriman nyata ke Guru BK.
 - Tidak ada status, tindak lanjut, atau catatan konselor.
 - Tidak ada lampiran pada keluhan; lampiran hanya pada pesan chat.
 - Tidak ada ekspor atau laporan keluhan.
+- Perlindungan duplikasi memakai isi identik dalam 10 detik; kiriman dengan isi berbeda tetap menjadi cerita baru.

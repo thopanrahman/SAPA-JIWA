@@ -96,10 +96,13 @@
                     Setiap orang pernah mengalami masa sulit. Tidak apa-apa meminta bantuan. Ada orang-orang yang siap mendengarkan dan menemanimu.
                 </p>
                 <div class="mt-7 flex flex-wrap items-center gap-3">
-                    <a href="{{ route('story') }}" class="inline-flex items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d]">
+                    <a href="{{ route('story') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d] dark:shadow-none">
                         <span>Ceritakan masalahmu</span><span aria-hidden="true">→</span>
                     </a>
-                    <a href="#kapan-bantuan" class="inline-flex items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/80 px-5 py-3 text-xs font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-900/50">Pelajari panduan</a>
+                    <button type="button" data-open-onboarding class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/90 px-5 py-3 text-xs font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/50 dark:text-purple-200 dark:hover:bg-purple-900/60">
+                        <span>Buka Panduan Interaktif</span>
+                    </button>
+                    <a href="#kapan-bantuan" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/70 px-5 py-3 text-xs font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/30 dark:text-purple-300 dark:hover:bg-purple-900/50">Pelajari panduan</a>
                 </div>
             </div>
             <div class="relative mx-auto flex w-full max-w-[560px] items-center justify-center">
@@ -381,4 +384,6 @@
             </div>
         </dialog>
     @endforeach
+
+    <x-onboarding-modal :auto-open="false" />
 @endsection

@@ -136,8 +136,77 @@
         </p>
     </div>
 
+    {{-- Penjelasan privasi kontekstual: terbuka sebelum cerita pertama,
+         tetap dapat dibaca lagi kapan saja tanpa mengulang persetujuan. --}}
+    <details id="penjelasan-privasi"
+             class="group rounded-3xl border border-purple-200/80 bg-[#FAF5FF] p-5 shadow-xs sm:p-6 dark:border-purple-900/50 dark:bg-[#1C1829]"
+             data-first-story="{{ $isFirstStory ? '1' : '0' }}"
+             data-user-id="{{ auth()->id() }}"
+             data-notice-version="{{ config('sapa.privacy_policy_version') }}"
+             @if ($isFirstStory) open @endif
+             x-data="complaintPrivacyNotice">
+        <summary class="flex cursor-pointer list-none items-start justify-between gap-4 rounded-2xl focus:outline-none focus-visible:ring-4 focus-visible:ring-purple-500/20 [&::-webkit-details-marker]:hidden">
+            <span class="flex items-start gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-purple-600 text-white shadow-sm shadow-purple-600/30" aria-hidden="true">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                    </svg>
+                </span>
+                <span>
+                    <span class="block text-sm font-extrabold text-slate-900 sm:text-base dark:text-white">
+                        Sebelum bercerita, ini yang perlu kamu tahu
+                    </span>
+                    <span class="mt-1 block text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+                        Penjelasan singkat tentang siapa yang bisa membaca ceritamu. Ketuk untuk membuka atau menutup.
+                    </span>
+                </span>
+            </span>
+            <svg class="mt-1 h-5 w-5 shrink-0 text-purple-600 transition-transform group-open:rotate-180 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+        </summary>
+
+        <div class="mt-5 space-y-4 border-t border-purple-200/70 pt-5 text-sm leading-relaxed text-slate-700 dark:border-purple-900/50 dark:text-slate-300">
+            <p class="font-bold text-slate-900 dark:text-white">
+                Cerita yang kamu kirim tersimpan di akun SAPA JIWA milikmu.
+            </p>
+
+            <ul class="space-y-2.5">
+                <li class="flex gap-2.5">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" aria-hidden="true"></span>
+                    <span>Di aplikasi versi ini, cerita dan ruang percakapanmu hanya dapat dibuka dari akunmu sendiri.</span>
+                </li>
+                <li class="flex gap-2.5">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" aria-hidden="true"></span>
+                    <span>Belum ada halaman atau akses untuk Guru BK maupun admin melalui aplikasi ini. Cerita juga tidak dikirim otomatis ke Guru BK.</span>
+                </li>
+                <li class="flex gap-2.5">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" aria-hidden="true"></span>
+                    <span>Cerita tidak dapat diubah atau dihapus setelah dikirim. Kamu dapat menyembunyikannya dari tampilan akunmu, tetapi datanya tetap tersimpan.</span>
+                </li>
+                <li class="flex gap-2.5">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple-500" aria-hidden="true"></span>
+                    <span>SAPA JIWA bukan layanan darurat. Jika kamu dalam bahaya atau butuh bantuan segera, temui guru, wali kelas, atau orang dewasa tepercaya di sekolah.</span>
+                </li>
+            </ul>
+
+            <p class="rounded-2xl bg-white/80 p-3 text-xs leading-relaxed text-slate-600 ring-1 ring-purple-100 dark:bg-white/5 dark:text-slate-400 dark:ring-purple-900/50">
+                Kamu sudah menyetujui kebijakan privasi saat pertama masuk. Penjelasan ini bukan persetujuan baru dan bisa dibuka lagi kapan saja dari halaman ini.
+            </p>
+
+            <a href="#form-cerita"
+               x-on:click="acknowledge"
+               class="inline-flex items-center justify-center gap-2 rounded-2xl bg-purple-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-purple-500/20">
+                <span>Saya mengerti, lanjutkan</span>
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+                </svg>
+            </a>
+        </div>
+    </details>
+
     {{-- Formulir Tulis Keluhan --}}
-    <form method="POST" action="{{ route('student.complaints.store') }}" class="space-y-8">
+    <form id="form-cerita" method="POST" action="{{ route('student.complaints.store') }}" class="scroll-mt-24 space-y-8" x-data="submitState" data-idle-label="Kirim Keluhan" data-busy-label="Menyimpan cerita..." x-on:submit="startSubmit">
         @csrf
 
         {{-- =================================================================
@@ -352,9 +421,10 @@
         <div class="flex flex-wrap items-center gap-4 pt-2">
             {{-- Tombol Kirim: Warna Ungu Utama --}}
             <button type="submit"
-                    class="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-purple-600 px-8 py-3.5 text-base font-bold text-white shadow-lg shadow-purple-600/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-purple-500/20">
-                <span>Kirim Keluhan</span>
-                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    x-bind:disabled="submitting"
+                    class="inline-flex items-center justify-center gap-2.5 rounded-2xl bg-purple-600 px-8 py-3.5 text-base font-bold text-white shadow-lg shadow-purple-600/30 transition-all duration-200 hover:-translate-y-0.5 hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-purple-500/20 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:bg-purple-600">
+                <span x-text="buttonLabel" aria-live="polite">Kirim Keluhan</span>
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
                 </svg>
             </button>

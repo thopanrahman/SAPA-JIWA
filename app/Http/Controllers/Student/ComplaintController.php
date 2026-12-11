@@ -38,13 +38,18 @@ class ComplaintController extends Controller
         return view('student.complaints.index', ['complaints' => $complaints]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         Gate::authorize('create', Complaint::class);
+
+        $isFirstStory = ! Complaint::query()
+            ->where('student_user_id', $request->user()->user_id)
+            ->exists();
 
         return view('student.complaints.create', [
             'feelings' => config('sapa.feelings'),
             'categories' => config('sapa.complaint_categories'),
+            'isFirstStory' => $isFirstStory,
         ]);
     }
 
@@ -59,11 +64,31 @@ class ComplaintController extends Controller
             'is_urgent' => ['nullable', 'boolean'],
         ]);
 
+        $validated['content'] = trim($validated['content']);
+
+        // Jaring pengaman untuk klik ganda: isi yang sama dalam 10 detik
+        // dianggap kiriman ulang, bukan cerita baru.
+        $recentDuplicate = Complaint::query()
+            ->where('student_user_id', $request->user()->user_id)
+            ->where('feeling', $validated['feeling'])
+            ->where('category', $validated['category'])
+            ->where('content', $validated['content'])
+            ->where('is_urgent', (bool) ($validated['is_urgent'] ?? false))
+            ->where('created_at', '>=', now()->subSeconds(10))
+            ->latest('complaint_id')
+            ->first();
+
+        if ($recentDuplicate !== null) {
+            return redirect()
+                ->route('student.complaints.show', $recentDuplicate)
+                ->with('complaint_created', true);
+        }
+
         $complaint = $this->complaints->submit($request->user(), $validated);
 
         return redirect()
             ->route('student.complaints.show', $complaint)
-            ->with('status', 'Cerita tersimpan di ruangmu.');
+            ->with('complaint_created', true);
     }
 
     public function show(Request $request, Complaint $complaint): View

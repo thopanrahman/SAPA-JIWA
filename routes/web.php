@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IssueReportController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\Student\AnnouncementController;
@@ -48,6 +49,7 @@ $authenticated = ['auth', 'verified', 'password.changed', 'privacy.consent'];
 
 Route::middleware($authenticated)->group(function (): void {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('onboarding/selesai', [OnboardingController::class, 'complete'])->name('onboarding.complete');
 
     // Pesan chat & lampiran: otorisasi kepemilikan ditegakkan oleh policy.
     Route::post('pesan/{conversation}', [MessageController::class, 'store'])
@@ -95,6 +97,7 @@ Route::middleware($authenticated)->group(function (): void {
     Route::get('keluhan/baru', [ComplaintController::class, 'create'])->name('student.complaints.create');
     Route::post('keluhan', [ComplaintController::class, 'store'])
         ->middleware('throttle:student-complaints')
+        ->block(5, 5)
         ->name('student.complaints.store');
     Route::get('keluhan/{complaint}', [ComplaintController::class, 'show'])->name('student.complaints.show');
     Route::post('keluhan/{complaint}/sembunyikan', [ComplaintController::class, 'toggleVisibility'])
