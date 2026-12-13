@@ -8,7 +8,8 @@
     $routeKenali = route('kenali-perasaan');
     $routePercakapanSiswa = route('student.conversation.show');
     $studentAvatar = auth()->user() ? auth()->user()->avatarUrl() : asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
-    $guruAvatar = asset('assets/pages/profile/guru bk/gambar_guru.png');
+    $guruAvatar = asset('assets/pages/profile/guru bk/gambar_guru.webp');
+    $guruAvatarFallback = asset('assets/pages/profile/guru bk/gambar_guru.png');
 @endphp
 
 <div class="space-y-8">
@@ -22,7 +23,8 @@
         <a href="{{ $routeTulisKeluhan }}" 
            class="group block relative w-full focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-3xl overflow-hidden"
            title="Mulai Bercerita — Tulis Keluhan Saya">
-            <img src="{{ asset('assets/pages/dashboard/siswa/fiks/heading_profile_siswa.png') }}"
+            <img src="{{ asset('assets/pages/dashboard/siswa/fiks/heading_profile_siswa.webp') }}"
+                 data-img-fallback-src="{{ asset('assets/pages/dashboard/siswa/fiks/heading_profile_siswa.png') }}"
                  alt="Bagaimana kabarmu hari ini? Tak apa jika hari ini terasa berbeda. Kamu selalu punya ruang untuk bercerita. Mulai Bercerita"
                  class="w-full h-auto object-cover rounded-3xl transition-transform duration-300 group-hover:scale-[1.008]"
                  loading="eager"
@@ -102,6 +104,7 @@
                 <div class="mt-3 flex items-center gap-3">
                     <div class="h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#EDE5FA] shadow-sm dark:border-[#11111B] dark:bg-purple-950/60">
                         <img src="{{ $guruAvatar }}"
+                             data-img-fallback-src="{{ $guruAvatarFallback }}"
                              alt="Ilustrasi Ruang Cerita"
                              class="h-full w-full object-cover object-top">
                     </div>
@@ -239,7 +242,8 @@
         <a href="{{ $routeTulisKeluhan }}" 
            class="group block relative w-full focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-3xl overflow-hidden"
            title="Ayo mulai bercerita di Ruang Cerita">
-            <img src="{{ asset('assets/pages/dashboard/siswa/fiks/body_bawah_profile _siswa.png') }}"
+            <img src="{{ asset('assets/pages/dashboard/siswa/fiks/body_bawah_profile _siswa.webp') }}"
+                 data-img-fallback-src="{{ asset('assets/pages/dashboard/siswa/fiks/body_bawah_profile _siswa.png') }}"
                  alt="Ruang Cerita Siap Mendengarkan - Kamu bisa bercerita kapan saja, baik tentang perasaan, masalah di sekolah, atau hal lainnya."
                  class="w-full h-auto object-cover rounded-3xl transition-transform duration-300 group-hover:scale-[1.008]"
                  loading="lazy"

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
       x-data="studentShell"
+      @resize.window="handleResize"
+      @keydown.escape.window="handleEscape"
       :class="rootClass">
 <head>
     <meta charset="utf-8">
@@ -65,7 +67,11 @@
         </div>
 
         <aside id="student-sidebar" class="fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between bg-[#11111B] text-white transition-all duration-300 ease-in-out lg:static"
-               :class="asideClass">
+               :class="asideClass"
+               @touchstart.passive="startSwipe($event)"
+               @touchend.passive="endSwipe($event)"
+               @touchcancel.passive="cancelSwipe"
+               @click.capture="guardSwipeClick($event)">
                
                <div class="w-60 flex flex-col justify-between h-full">
                    <div>
@@ -88,12 +94,14 @@
                            </a>
                            
                            {{-- Tombol Tutup Sidebar (bisa digunakan di desktop maupun mobile) --}}
-                           <button @click="closeSidebar" 
-                                   class="flex h-8 w-8 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white" 
+                           <button type="button" @click="closeSidebar"
+                                   class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
                                    title="Tutup menu sidebar"
-                                   aria-label="Tutup menu">
+                                   aria-label="Tutup menu sidebar">
                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                   <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+                                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.75v14.5" />
+                                   <path stroke-linecap="round" stroke-linejoin="round" d="M16 9.25L13.75 12 16 14.75" />
                                </svg>
                            </button>
                        </div>
@@ -198,14 +206,33 @@
             {{-- Header Atas Dashboard --}}
             <header class="sticky top-0 z-30 flex min-h-[4.5rem] items-center justify-between gap-3 border-b border-slate-200/80 bg-white/85 px-4 py-2.5 backdrop-blur-md sm:h-20 sm:px-6 lg:px-10 dark:border-slate-800/80 dark:bg-[#11111B]/85">
                 <div class="flex min-w-0 items-center gap-3 sm:gap-4">
-                    {{-- Tombol Toggle Sidebar (Bisa digunakan di Desktop & Mobile) --}}
-                    <button @click="toggleSidebar"
-                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40 dark:hover:text-purple-300"
+                    {{-- Logo sebagai pembuka sidebar saat tertutup; berubah menjadi ikon menu saat hover --}}
+                    <button type="button"
+                            @click="toggleSidebar"
+                            x-show="showHeaderOpener"
+                            x-cloak
+                            class="group relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40"
                             :title="sidebarTitle"
-                            aria-label="Tutup / Buka Menu Sidebar">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                        </svg>
+                            :aria-label="sidebarTitle"
+                            :aria-expanded="sidebarExpanded">
+                        <img src="{{ asset('assets/brand/logo/logo-sapa-jiwa.png') }}"
+                             alt=""
+                             class="hidden h-8 w-8 object-contain transition-all duration-200 group-hover:scale-75 group-hover:opacity-0 group-focus-visible:scale-75 group-focus-visible:opacity-0 lg:block"
+                             aria-hidden="true">
+                        <span class="flex items-center justify-center lg:hidden" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.75v14.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 9.25L13.75 12 16 14.75" />
+                            </svg>
+                        </span>
+                        <span class="absolute inset-0 hidden items-center justify-center opacity-0 transition-all duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 lg:flex" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.75v14.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 9.25L13.75 12 16 14.75" />
+                            </svg>
+                        </span>
                     </button>
 
                     <div class="min-w-0">

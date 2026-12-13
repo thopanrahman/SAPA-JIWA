@@ -166,7 +166,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function defaultAvatarUrl(): string
     {
-        return asset('assets/pages/profile/siswa/fiks/avatar siswa.png');
+        return asset('assets/pages/profile/siswa/fiks/avatar siswa.webp');
     }
 
     public function avatarUrl(): string

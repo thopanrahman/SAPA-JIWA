@@ -112,3 +112,25 @@ dialog:modal { margin: auto; }
 .sapa-cat-bar {
     background-color: var(--sapa-cat, #7C3AED);
 }
+
+/* Animasi halus pergantian langkah panduan pengguna (tanpa mengubah layout). */
+@keyframes sapa-step-in {
+    from {
+        opacity: 0.35;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.sapa-step-enter {
+    animation: sapa-step-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sapa-step-enter {
+        animation: none;
+    }
+}

@@ -4,7 +4,7 @@
  * tanpa ekspresi inline agar kompatibel penuh dengan @alpinejs/csp.
  */
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 8;
 
 function readLocalCompletion(storageKey) {
     if (!storageKey) {
@@ -53,6 +53,7 @@ export function onboardingGuide() {
         completeUrl: '',
         storageKey: 'sapa_jiwa_onboarding_v2_guest',
         isAuthenticated: false,
+        lastFocused: null,
 
         init() {
             this.completeUrl = this.$el.dataset.completeUrl || '';
@@ -68,54 +69,178 @@ export function onboardingGuide() {
             if (autoOpen && !this.persisted) {
                 this.open = true;
                 this.step = 1;
+                this.focusDialog();
             }
         },
 
         openGuide() {
+            this.lastFocused = document.activeElement;
             this.step = 1;
             this.open = true;
+            this.focusDialog();
+        },
+
+        focusDialog() {
+            this.$nextTick(() => {
+                if (!this.open || !this.$refs.dialog) {
+                    return;
+                }
+
+                this.$refs.dialog.focus({ preventScroll: true });
+            });
+        },
+
+        trapFocus(event) {
+            const dialog = this.$refs.dialog;
+            if (!dialog) {
+                return;
+            }
+
+            const focusables = Array.from(
+                dialog.querySelectorAll(
+                    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                ),
+            ).filter((element) => element.offsetParent !== null || element === document.activeElement);
+
+            if (focusables.length === 0) {
+                event.preventDefault();
+                dialog.focus({ preventScroll: true });
+                return;
+            }
+
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+
+            if (document.activeElement === dialog) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+                return;
+            }
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
         },
 
         next() {
             if (this.step < TOTAL_STEPS) {
                 this.step += 1;
+                this.syncFocusAfterStep();
             }
         },
 
         prev() {
             if (this.step > 1) {
                 this.step -= 1;
+                this.syncFocusAfterStep();
             }
         },
 
+        goToStep(step) {
+            const target = Number(step);
+            if (Number.isInteger(target) && target >= 1 && target <= TOTAL_STEPS) {
+                this.step = target;
+                this.syncFocusAfterStep();
+            }
+        },
+
+        syncFocusAfterStep() {
+            this.animateStep();
+
+            this.$nextTick(() => {
+                if (!this.open) {
+                    return;
+                }
+
+                const dialog = this.$refs.dialog;
+                const active = document.activeElement;
+                const isVisible = (element) => element instanceof HTMLElement && element.offsetParent !== null;
+
+                // Jika tombol yang barusan diklik disembunyikan oleh x-show,
+                // pindahkan fokus ke tombol utama yang sedang tampil.
+                if (dialog && dialog.contains(active) && isVisible(active)) {
+                    return;
+                }
+
+                const candidates = [this.$refs.primaryFinish, this.$refs.primaryNext];
+
+                for (const candidate of candidates) {
+                    if (isVisible(candidate)) {
+                        candidate.focus({ preventScroll: true });
+                        return;
+                    }
+                }
+
+                dialog?.focus({ preventScroll: true });
+            });
+        },
+
+        animateStep() {
+            const panel = this.$refs.stepPanel;
+            if (!panel) {
+                return;
+            }
+
+            // Ulangi animasi halus tanpa mengubah tinggi layout.
+            panel.classList.remove('sapa-step-enter');
+            void panel.offsetWidth;
+            panel.classList.add('sapa-step-enter');
+        },
+
         goToStep1() {
-            this.step = 1;
+            this.goToStep(1);
         },
 
         goToStep2() {
-            this.step = 2;
+            this.goToStep(2);
         },
 
         goToStep3() {
-            this.step = 3;
+            this.goToStep(3);
         },
 
         goToStep4() {
-            this.step = 4;
+            this.goToStep(4);
         },
 
         goToStep5() {
-            this.step = 5;
+            this.goToStep(5);
+        },
+
+        goToStep6() {
+            this.goToStep(6);
+        },
+
+        goToStep7() {
+            this.goToStep(7);
+        },
+
+        goToStep8() {
+            this.goToStep(8);
         },
 
         skip() {
-            this.open = false;
+            this.closeGuide();
             this.markCompleted();
         },
 
         finish() {
-            this.open = false;
+            this.closeGuide();
             this.markCompleted();
+        },
+
+        closeGuide() {
+            this.open = false;
+
+            if (this.lastFocused instanceof HTMLElement && this.lastFocused.isConnected) {
+                this.lastFocused.focus({ preventScroll: true });
+            } else {
+                this.lastFocused = null;
+            }
         },
 
         handleEscape() {
@@ -170,6 +295,18 @@ export function onboardingGuide() {
             return this.step === 5;
         },
 
+        get isStep6() {
+            return this.step === 6;
+        },
+
+        get isStep7() {
+            return this.step === 7;
+        },
+
+        get isStep8() {
+            return this.step === 8;
+        },
+
         get hasPrev() {
             return this.step > 1;
         },
@@ -189,13 +326,19 @@ export function onboardingGuide() {
         get progressWidthClass() {
             switch (this.step) {
                 case 1:
-                    return 'w-1/5';
+                    return 'w-[12.5%]';
                 case 2:
-                    return 'w-2/5';
+                    return 'w-1/4';
                 case 3:
-                    return 'w-3/5';
+                    return 'w-[37.5%]';
                 case 4:
-                    return 'w-4/5';
+                    return 'w-1/2';
+                case 5:
+                    return 'w-[62.5%]';
+                case 6:
+                    return 'w-3/4';
+                case 7:
+                    return 'w-[87.5%]';
                 default:
                     return 'w-full';
             }
@@ -229,6 +372,18 @@ export function onboardingGuide() {
 
         get dot5Class() {
             return this.dotClassFor(5);
+        },
+
+        get dot6Class() {
+            return this.dotClassFor(6);
+        },
+
+        get dot7Class() {
+            return this.dotClassFor(7);
+        },
+
+        get dot8Class() {
+            return this.dotClassFor(8);
         },
     };
 }

@@ -44,6 +44,86 @@ function persistSidebarPreference(storageKey, isOpen) {
     }
 }
 
+function isDesktopViewport() {
+    return window.innerWidth >= 1024;
+}
+
+/**
+ * Status layar + gestur geser kiri untuk drawer sidebar di ponsel.
+ * Ambang 70 px dan dominasi horizontal 1.5x mencegah geser vertikal saat
+ * pengguna hanya menggulir halaman.
+ */
+function shellViewportState() {
+    return {
+        isDesktop: true,
+        swipeStartX: null,
+        swipeStartY: null,
+        suppressSwipeClick: false,
+
+        handleResize() {
+            this.isDesktop = isDesktopViewport();
+
+            if (this.isDesktop) {
+                this.mobileSidebarOpen = false;
+            }
+        },
+
+        startSwipe(event) {
+            if (!this.mobileSidebarOpen) {
+                return;
+            }
+
+            const touch = event.touches?.[0];
+            if (!touch) {
+                return;
+            }
+
+            this.suppressSwipeClick = false;
+            this.swipeStartX = touch.clientX;
+            this.swipeStartY = touch.clientY;
+        },
+
+        endSwipe(event) {
+            if (!this.mobileSidebarOpen || this.swipeStartX === null) {
+                this.cancelSwipe();
+                return;
+            }
+
+            const touch = event.changedTouches?.[0];
+            if (!touch) {
+                this.cancelSwipe();
+                return;
+            }
+
+            const deltaX = touch.clientX - this.swipeStartX;
+            const deltaY = touch.clientY - (this.swipeStartY ?? touch.clientY);
+
+            this.cancelSwipe();
+
+            if (deltaX <= -70 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+                // Swipe yang menutup drawer tidak boleh ikut membuka tautan di bawah jari.
+                this.suppressSwipeClick = true;
+                this.closeMobileSidebar();
+            }
+        },
+
+        guardSwipeClick(event) {
+            if (!this.suppressSwipeClick) {
+                return;
+            }
+
+            this.suppressSwipeClick = false;
+            event.preventDefault();
+            event.stopPropagation();
+        },
+
+        cancelSwipe() {
+            this.swipeStartX = null;
+            this.swipeStartY = null;
+        },
+    };
+}
+
 export function appShell() {
     return {
         darkMode: false,
@@ -163,6 +243,7 @@ export function adminAlertNavBadge() {
 
 export function bkShell() {
     return {
+        ...shellViewportState(),
         darkMode: false,
         sidebarOpen: true,
         mobileSidebarOpen: false,
@@ -174,6 +255,7 @@ export function bkShell() {
         init() {
             this.darkMode = readThemePreference();
             this.sidebarOpen = readSidebarPreference('bk_sidebar_open');
+            this.isDesktop = isDesktopViewport();
             document.documentElement.classList.toggle('dark', this.darkMode);
         },
 
@@ -202,6 +284,15 @@ export function bkShell() {
 
         closeMobileSidebar() {
             this.mobileSidebarOpen = false;
+            this.cancelSwipe();
+        },
+
+        handleEscape() {
+            this.mobileSidebarOpen = false;
+            this.profileDropdownOpen = false;
+            this.notifOpen = false;
+            this.openPasswordModal = false;
+            this.openPhotoModal = false;
         },
 
         toggleProfileDropdown() {
@@ -234,7 +325,15 @@ export function bkShell() {
         },
 
         get sidebarTitle() {
-            return this.sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar';
+            return this.sidebarExpanded ? 'Tutup sidebar' : 'Buka sidebar';
+        },
+
+        get showHeaderOpener() {
+            return !this.isDesktop || !this.sidebarOpen;
+        },
+
+        get sidebarExpanded() {
+            return this.isDesktop ? this.sidebarOpen : this.mobileSidebarOpen;
         },
 
         get asideClass() {
@@ -251,6 +350,7 @@ export function bkShell() {
 
 export function studentShell() {
     return {
+        ...shellViewportState(),
         darkMode: false,
         sidebarOpen: true,
         mobileSidebarOpen: false,
@@ -259,6 +359,7 @@ export function studentShell() {
         init() {
             this.darkMode = readThemePreference();
             this.sidebarOpen = readSidebarPreference('sidebarOpen');
+            this.isDesktop = isDesktopViewport();
             document.documentElement.classList.toggle('dark', this.darkMode);
         },
 
@@ -287,6 +388,12 @@ export function studentShell() {
 
         closeMobileSidebar() {
             this.mobileSidebarOpen = false;
+            this.cancelSwipe();
+        },
+
+        handleEscape() {
+            this.mobileSidebarOpen = false;
+            this.profileDropdownOpen = false;
         },
 
         toggleProfileDropdown() {
@@ -302,7 +409,15 @@ export function studentShell() {
         },
 
         get sidebarTitle() {
-            return this.sidebarOpen ? 'Tutup sidebar' : 'Buka sidebar';
+            return this.sidebarExpanded ? 'Tutup sidebar' : 'Buka sidebar';
+        },
+
+        get showHeaderOpener() {
+            return !this.isDesktop || !this.sidebarOpen;
+        },
+
+        get sidebarExpanded() {
+            return this.isDesktop ? this.sidebarOpen : this.mobileSidebarOpen;
         },
 
         get profileExpanded() {

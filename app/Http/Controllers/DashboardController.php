@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Announcement;
 use App\Models\Complaint;
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -46,13 +44,6 @@ class DashboardController extends Controller
                 ->where('sender_user_id', '!=', $user->user_id)
                 ->whereNull('read_at')
                 ->count(),
-            'latestAnnouncements' => Announcement::query()
-                ->whereNotNull('published_at')
-                ->where('published_at', '<=', now())
-                ->orderByDesc('published_at')
-                ->limit(3)
-                ->get(),
-            'unreadNotifications' => Notification::where('user_id', $user->user_id)->whereNull('read_at')->count(),
         ]);
     }
 }

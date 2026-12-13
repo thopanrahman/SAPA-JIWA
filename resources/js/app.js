@@ -1,5 +1,7 @@
 import Alpine from '@alpinejs/csp';
 import {
+    appShell,
+    bkShell,
     publicShell,
     studentShell,
 } from './alpine/layouts';
@@ -36,6 +38,8 @@ initOnboardingTriggers();
 // Layout shells
 Alpine.data('studentShell', studentShell);
 Alpine.data('publicShell', publicShell);
+Alpine.data('bkShell', bkShell);
+Alpine.data('appShell', appShell);
 
 // Realtime & komunikasi
 Alpine.data('chatRoom', chatRoom);

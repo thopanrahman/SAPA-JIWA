@@ -61,7 +61,8 @@
 
     {{-- Hero profil --}}
     <section aria-label="Banner Profil Saya" class="relative overflow-hidden rounded-3xl border border-purple-200/80 bg-gradient-to-r from-[#EDE8F8] via-[#F2EDFB] to-[#E3D9F6] shadow-sm transition-all duration-300 hover:shadow-md dark:border-purple-900/50 dark:from-[#1C1829] dark:via-[#1F1A2F] dark:to-[#221B35]">
-        <img src="{{ asset('assets/pages/profile/siswa/fiks/heading_halaman profile.png') }}"
+        <img src="{{ asset('assets/pages/profile/siswa/fiks/heading_halaman profile.webp') }}"
+             data-img-fallback-src="{{ asset('assets/pages/profile/siswa/fiks/heading_halaman profile.png') }}"
              alt="Profil Saya — Kenali dan kelola informasi akunmu di SAPA JIWA."
              class="h-auto w-full rounded-3xl object-cover transition-transform duration-300 hover:scale-[1.005]"
              loading="eager"

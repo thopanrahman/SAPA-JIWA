@@ -32,7 +32,7 @@ class OnboardingTest extends TestCase
         return $user;
     }
 
-    public function test_pengguna_baru_melihat_onboarding_otomatis_di_dashboard_dengan_lima_langkah(): void
+    public function test_pengguna_baru_melihat_onboarding_otomatis_di_dashboard_dengan_delapan_langkah(): void
     {
         $user = $this->createVerifiedStudent(completedOnboarding: false);
 
@@ -42,18 +42,23 @@ class OnboardingTest extends TestCase
         $response->assertSee('data-auto-open="1"', false);
         $response->assertSee('data-completed="0"', false);
         $response->assertSee('Mengenal SAPA JIWA');
-        $response->assertSee('Menjelajahi Informasi');
-        $response->assertSee('Memilih Kategori Cerita');
+        $response->assertSee('Langkah 1 dari 8');
+        $response->assertSee('Mulai dari ringkasan harianmu');
+        $response->assertSee('Temukan semua menu penting');
+        $response->assertSee('Kenali perasaan, temukan kata penguat');
+        $response->assertSee('Pilih satu kategori, tanpa menghakimi');
+        $response->assertSee('Tulis dengan bahasamu sendiri');
+        $response->assertSee('Lanjutkan lewat Percakapan');
+        $response->assertSee('Atur identitas dan keamanan akun');
+        $response->assertSee('Jangan lewatkan kabar penting');
         $response->assertSee('Keluarga');
         $response->assertSee('Lingkungan');
         $response->assertSee('Pribadi');
-        $response->assertSee('Menyampaikan Cerita');
-        $response->assertSee('Privasi Pengguna');
         $response->assertSee('bukan layanan anonim');
         $response->assertSee('Selanjutnya');
         $response->assertSee('Kembali');
         $response->assertSee('Lewati');
-        $response->assertSee('Mulai Menggunakan SAPA JIWA');
+        $response->assertSee('Selesai');
         $response->assertSee('Panduan Pengguna');
     }
 
