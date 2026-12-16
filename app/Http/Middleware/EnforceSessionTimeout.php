@@ -46,16 +46,21 @@ class EnforceSessionTimeout
 
         if ($idleExpired || $absoluteExpired) {
             $reason = $idleExpired ? 'idle' : 'absolute';
+            $message = $reason === 'idle'
+                ? 'Sesi berakhir karena tidak ada aktivitas. Silakan masuk kembali.'
+                : 'Sesi berakhir karena mencapai batas waktu maksimum. Silakan masuk kembali.';
 
             Auth::logout();
             $session->invalidate();
             $session->regenerateToken();
 
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 401);
+            }
+
             return redirect()
                 ->route('login')
-                ->with('status', $reason === 'idle'
-                    ? 'Sesi berakhir karena tidak ada aktivitas. Silakan masuk kembali.'
-                    : 'Sesi berakhir karena mencapai batas waktu maksimum. Silakan masuk kembali.');
+                ->with('status', $message);
         }
 
         $session->put(self::LAST_ACTIVITY, $now->getTimestamp());

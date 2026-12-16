@@ -66,7 +66,7 @@
              class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden">
         </div>
 
-        <aside id="student-sidebar" class="fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between bg-[#11111B] text-white transition-all duration-300 ease-in-out lg:static"
+        <aside id="student-sidebar" class="fixed inset-y-0 left-0 z-50 flex shrink-0 flex-col justify-between bg-[#11111B] text-white transition-all duration-300 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto"
                :class="asideClass"
                @touchstart.passive="startSwipe($event)"
                @touchend.passive="endSwipe($event)"
@@ -163,6 +163,16 @@
                                </svg>
                                <span>Panduan Pengguna</span>
                            </button>
+
+                           {{-- 7. Kembali ke Beranda (tanpa logout; sesi tetap aktif) --}}
+                           <a href="{{ route('home') }}"
+                              @click="closeMobileSidebar"
+                              class="mt-2 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-purple-200 transition-all hover:border-purple-400/40 hover:bg-purple-500/15 hover:text-white">
+                               <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                               </svg>
+                               <span>Kembali ke Beranda</span>
+                           </a>
                        </nav>
                    </div>
 
@@ -204,14 +214,14 @@
         <div class="flex flex-1 flex-col min-w-0">
             
             {{-- Header Atas Dashboard --}}
-            <header class="sticky top-0 z-30 flex min-h-[4.5rem] items-center justify-between gap-3 border-b border-slate-200/80 bg-white/85 px-4 py-2.5 backdrop-blur-md sm:h-20 sm:px-6 lg:px-10 dark:border-slate-800/80 dark:bg-[#11111B]/85">
-                <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+            <header class="sticky top-0 z-30 flex min-h-[4rem] items-center justify-between gap-2 border-b border-slate-200/80 bg-white/90 px-3 py-2.5 backdrop-blur-md sm:h-20 sm:gap-3 sm:px-6 lg:px-10 dark:border-slate-800/80 dark:bg-[#11111B]/90">
+                <div class="flex min-w-0 items-center gap-2 sm:gap-4">
                     {{-- Logo sebagai pembuka sidebar saat tertutup; berubah menjadi ikon menu saat hover --}}
                     <button type="button"
                             @click="toggleSidebar"
                             x-show="showHeaderOpener"
                             x-cloak
-                            class="group relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40"
+                            class="group relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-700 shadow-2xs transition-all hover:border-purple-300 hover:bg-purple-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 sm:h-11 sm:w-11 sm:rounded-2xl dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-200 dark:hover:bg-purple-950/40"
                             :title="sidebarTitle"
                             :aria-label="sidebarTitle"
                             :aria-expanded="sidebarExpanded">
@@ -237,7 +247,7 @@
 
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <h2 class="truncate text-sm font-bold text-slate-900 sm:text-xl dark:text-white">
+                            <h2 class="truncate text-xs font-bold text-slate-900 sm:text-xl dark:text-white">
                                 Halo, Selamat Datang! 👋
                             </h2>
                             <div class="hidden items-center gap-1 md:inline-flex">
@@ -254,10 +264,10 @@
                 </div>
 
                 {{-- Bagian Kanan Header: Notifikasi, Tema & Dropdown Avatar Siswa --}}
-                <div class="flex shrink-0 items-center gap-2.5 sm:gap-3">
+                <div class="flex shrink-0 items-center gap-1.5 sm:gap-3">
                     {{-- Tombol Notifikasi --}}
                     <a href="{{ $routeNotifikasi }}"
-                       class="relative flex h-11 w-11 items-center justify-center rounded-2xl border shadow-2xs transition-colors {{ $isNotifikasiActive ? 'border-[#7C3AED] bg-purple-50 text-[#7C3AED] dark:border-purple-600 dark:bg-purple-950/60 dark:text-purple-300' : 'border-slate-200 bg-white text-slate-600 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-300 dark:hover:bg-purple-950/40 dark:hover:text-purple-300' }}"
+                       class="relative flex h-9 w-9 items-center justify-center rounded-xl border shadow-2xs transition-colors sm:h-11 sm:w-11 sm:rounded-2xl {{ $isNotifikasiActive ? 'border-[#7C3AED] bg-purple-50 text-[#7C3AED] dark:border-purple-600 dark:bg-purple-950/60 dark:text-purple-300' : 'border-slate-200 bg-white text-slate-600 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700 dark:border-slate-800 dark:bg-[#1C1C2A] dark:text-slate-300 dark:hover:bg-purple-950/40 dark:hover:text-purple-300' }}"
                        title="Notifikasi"
                        aria-label="Notifikasi"
                        @if ($isNotifikasiActive) aria-current="page" @endif>
@@ -339,6 +349,14 @@
                                 </svg>
                                 <span>Panduan Pengguna</span>
                             </button>
+                            <a href="{{ route('home') }}"
+                               role="menuitem"
+                               class="mt-1 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-purple-50 hover:text-[#7C3AED] dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-purple-300">
+                                <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                                </svg>
+                                <span>Kembali ke Beranda</span>
+                            </a>
                             @if (Route::has('logout'))
                                 <form method="POST" action="{{ route('logout') }}" class="mt-1">
                                     @csrf

@@ -15,11 +15,11 @@
 <body class="sapa-public-layout min-h-screen bg-[#faf7ff] font-sans text-[#241b3a] antialiased selection:bg-[#d9c5ff] selection:text-[#32156d] dark:bg-[#0F0E17] dark:text-[#EAE7F2] transition-colors duration-200">
     <a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-[#5424a8] focus:shadow-lg">Lompat ke konten</a>
 
-    <header class="relative z-30 border-b border-violet-100/80 bg-white/90 backdrop-blur-xl dark:border-purple-900/40 dark:bg-[#161224]/90 transition-colors">
-        <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6 lg:px-10">
-            <a href="{{ route('home') }}" class="group flex min-w-0 shrink items-center gap-2 sm:shrink-0 sm:gap-2.5" aria-label="SAPA JIWA — Beranda">
-                <img src="{{ asset('assets/brand/logo/logo-sapa-jiwa.png') }}" alt="" aria-hidden="true" class="h-9 w-9 shrink-0 object-contain transition-transform duration-300 group-hover:-rotate-6 sm:h-10 sm:w-10">
-                <span class="truncate text-sm font-black leading-tight tracking-tight text-[#2b1b49] sm:text-[15px] dark:text-white">SAPA JIWA<span class="mt-0.5 hidden text-[9px] font-bold tracking-[.12em] text-[#8b70b5] min-[400px]:block dark:text-purple-300">RUANG AMAN UNTUKMU</span></span>
+    <header class="sticky top-0 z-40 border-b border-violet-200/70 bg-white/92 shadow-2xs backdrop-blur-xl transition-colors dark:border-purple-900/50 dark:bg-[#161224]/92">
+        <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-1.5 px-2.5 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-10">
+            <a href="{{ route('home') }}" class="group flex min-w-0 shrink items-center gap-1.5 sm:shrink-0 sm:gap-2.5" aria-label="SAPA JIWA — Beranda">
+                <img src="{{ asset('assets/brand/logo/logo-sapa-jiwa.png') }}" alt="" aria-hidden="true" class="h-8 w-8 shrink-0 object-contain transition-transform duration-300 group-hover:-rotate-6 sm:h-10 sm:w-10">
+                <span class="truncate text-sm font-black leading-tight tracking-tight text-[#2b1b49] sm:text-[15px] dark:text-white">SAPA JIWA<span class="mt-0.5 hidden text-[9px] font-bold tracking-[.12em] text-[#7c5fb0] min-[400px]:block dark:text-purple-300">RUANG AMAN UNTUKMU</span></span>
             </a>
 
             <nav aria-label="Navigasi utama" class="hidden items-center gap-1 lg:flex">
@@ -31,11 +31,11 @@
                 <a href="{{ route('tentang') }}" @if (request()->routeIs('tentang')) aria-current="page" @endif @class(['rounded-full px-3.5 py-2 text-[13px] font-bold transition', 'bg-[#7138d3] text-white shadow-md shadow-violet-200 dark:shadow-none' => request()->routeIs('tentang'), 'text-[#594d70] hover:bg-violet-50 hover:text-[#7138d3] dark:text-slate-300 dark:hover:bg-purple-950/60 dark:hover:text-purple-300' => !request()->routeIs('tentang')])>Tentang Kami</a>
             </nav>
 
-            <div class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            <div class="flex shrink-0 items-center gap-1 sm:gap-2.5">
                 {{-- Tombol Toggle Tema (Terang / Gelap) --}}
                 <button @click="toggleTheme"
                         type="button"
-                        class="flex h-10 w-10 items-center justify-center rounded-full border border-violet-100 bg-white text-[#6030aa] shadow-xs transition hover:bg-violet-50 dark:border-purple-800/60 dark:bg-[#201833] dark:text-purple-300 dark:hover:bg-[#2A1F45]"
+                        class="flex h-9 w-9 items-center justify-center rounded-full border border-violet-200/80 bg-white text-[#6030aa] shadow-xs transition hover:bg-violet-50 sm:h-10 sm:w-10 dark:border-purple-800/60 dark:bg-[#201833] dark:text-purple-300 dark:hover:bg-[#2A1F45]"
                         :title="themeTitle"
                         aria-label="Alihkan mode tema gelap/terang">
                     <svg x-show="!darkMode" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -47,15 +47,15 @@
                 </button>
 
                 @auth
-                    <a href="{{ route('dashboard') }}" class="inline-flex min-h-[40px] items-center rounded-full bg-[#28183f] px-3.5 py-2 text-xs font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#3a245c] sm:px-5 sm:text-[13px] dark:bg-purple-600 dark:hover:bg-purple-500">Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="inline-flex min-h-[36px] items-center rounded-full bg-[#7138d3] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#5B21B6] sm:min-h-[40px] sm:px-5 sm:py-2 sm:text-[13px] dark:bg-purple-600 dark:hover:bg-purple-500">Dashboard</a>
                 @else
-                    <a href="{{ route('login') }}" class="inline-flex min-h-[40px] items-center rounded-full bg-[#28183f] px-3.5 py-2 text-xs font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#3a245c] sm:px-5 sm:text-[13px] dark:bg-purple-600 dark:hover:bg-purple-500">Masuk</a>
+                    <a href="{{ route('login') }}" class="inline-flex min-h-[36px] items-center rounded-full bg-[#7138d3] px-3 py-1.5 text-xs font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#5B21B6] sm:min-h-[40px] sm:px-5 sm:py-2 sm:text-[13px] dark:bg-purple-600 dark:hover:bg-purple-500">Masuk</a>
                 @endauth
                 <details class="relative lg:hidden">
-                    <summary class="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-violet-100 bg-white text-[#6030aa] shadow-xs hover:bg-violet-50 dark:border-purple-800/60 dark:bg-[#201833] dark:text-purple-300" aria-label="Buka menu navigasi">
+                    <summary class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full border border-violet-200/80 bg-white text-[#6030aa] shadow-xs hover:bg-violet-50 sm:h-10 sm:w-10 dark:border-purple-800/60 dark:bg-[#201833] dark:text-purple-300" aria-label="Buka menu navigasi">
                         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </summary>
-                    <nav aria-label="Navigasi mobile" class="absolute right-0 top-12 z-50 flex w-64 flex-col gap-1 rounded-2xl border border-violet-100 bg-white p-3 shadow-2xl dark:border-purple-900/60 dark:bg-[#1A1429]">
+                    <nav aria-label="Navigasi mobile" class="absolute right-0 top-11 z-50 flex w-64 max-w-[calc(100vw-1.5rem)] flex-col gap-1 rounded-2xl border border-violet-100 bg-white p-3 shadow-2xl dark:border-purple-900/60 dark:bg-[#1A1429]">
                         <a href="{{ route('home') }}" @if (request()->routeIs('home')) aria-current="page" @endif @class(['rounded-xl px-4 py-3 text-sm transition', 'bg-[#7138d3] font-bold text-white' => request()->routeIs('home'), 'font-semibold text-[#514568] hover:bg-violet-50 dark:text-slate-200 dark:hover:bg-purple-950/60' => !request()->routeIs('home')])>Beranda</a>
                         <a href="{{ route('kenali-perasaan') }}" @if (request()->routeIs('kenali-perasaan')) aria-current="page" @endif @class(['rounded-xl px-4 py-3 text-sm transition', 'bg-[#7138d3] font-bold text-white' => request()->routeIs('kenali-perasaan'), 'font-semibold text-[#514568] hover:bg-violet-50 dark:text-slate-200 dark:hover:bg-purple-950/60' => !request()->routeIs('kenali-perasaan')])>Kenali Perasaan</a>
                         <a href="{{ route('story') }}" @if (request()->routeIs('story')) aria-current="page" @endif @class(['rounded-xl px-4 py-3 text-sm transition', 'bg-[#7138d3] font-bold text-white' => request()->routeIs('story'), 'font-semibold text-[#514568] hover:bg-violet-50 dark:text-slate-200 dark:hover:bg-purple-950/60' => !request()->routeIs('story')])>Ruang Cerita</a>

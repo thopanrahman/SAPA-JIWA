@@ -23,6 +23,12 @@
                         <span>Mulai Bercerita</span><span aria-hidden="true">→</span>
                     </a>
                     <a href="{{ route('kenali-perasaan') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/85 px-5 py-3 text-sm font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-200 dark:hover:bg-purple-900/50">Kenali Perasaan</a>
+                    <a href="#panduan-penggunaan" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/85 px-5 py-3 text-sm font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-200 dark:hover:bg-purple-900/50">
+                        <svg class="h-4 w-4 shrink-0 text-[#6230b3] dark:text-purple-300" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                        </svg>
+                        <span>Lihat Cara Penggunaan</span>
+                    </a>
                 </div>
                 <p class="mt-5 flex max-w-md items-start gap-2 text-xs font-semibold leading-relaxed text-[#76678e] dark:text-slate-300">
                     <span class="mt-px text-[#7a43c5] dark:text-purple-400" aria-hidden="true">✦</span>
@@ -57,26 +63,28 @@
         </a>
     </nav>
 
+    <x-onboarding-inline />
+
     <section class="mt-8 grid gap-5 sm:mt-10 lg:mt-12 lg:grid-cols-[1.08fr_.92fr]" aria-label="Tentang dan dukungan SAPA JIWA">
         <article class="relative isolate flex min-h-[220px] items-center overflow-hidden rounded-[1.8rem] bg-[#eee4ff] px-6 py-7 sm:px-9 dark:border dark:border-purple-900/40 dark:bg-[#201633]">
             <div aria-hidden="true" class="absolute -right-4 -top-8 -z-10 h-48 w-48 rounded-full border-[18px] border-white/40 dark:border-purple-900/30"></div>
-            <div class="relative z-10 max-w-[74%] sm:max-w-[65%]">
+            <div class="relative z-10 max-w-full sm:max-w-[65%]">
                 <p class="text-[11px] font-black uppercase tracking-[.14em] text-[#7540c2] dark:text-purple-300">Ingat, ya</p>
                 <h2 class="mt-2 font-heading text-xl font-extrabold leading-tight text-[#3b285a] sm:text-2xl dark:text-white">Kamu tidak harus sempurna untuk menjadi berharga.</h2>
                 <p class="mt-2.5 text-xs font-semibold leading-relaxed text-[#65577b] sm:text-sm dark:text-slate-300">Satu langkah kecil untuk bercerita bisa menjadi awal yang baik.</p>
                 <a href="{{ route('messages') }}" class="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-[#382153] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#57347f] dark:bg-purple-600 dark:hover:bg-purple-500">Lihat Pesan Lainnya <span class="ml-2">→</span></a>
             </div>
-            <img src="{{ asset('assets/pages/beranda/body/body bawah 1.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute -bottom-2 -right-3 w-28 object-contain mix-blend-multiply sm:w-44 dark:mix-blend-normal dark:opacity-85" loading="lazy">
+            <img src="{{ asset('assets/pages/beranda/body/body bawah 1.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute -bottom-2 -right-3 w-20 object-contain opacity-25 mix-blend-multiply sm:w-44 sm:opacity-100 dark:mix-blend-normal dark:opacity-35 sm:dark:opacity-85" loading="lazy">
         </article>
         <article class="relative isolate flex min-h-[220px] items-center overflow-hidden rounded-[1.8rem] bg-[#f4f0fb] px-6 py-7 sm:px-9 dark:border dark:border-purple-900/40 dark:bg-[#1A1429]">
-            <div class="relative z-10 max-w-[74%] sm:max-w-[62%]">
+            <div class="relative z-10 max-w-full sm:max-w-[62%]">
                 <p class="text-[11px] font-black uppercase tracking-[.14em] text-[#7540c2] dark:text-purple-300">Kenali ruangmu</p>
                 <h2 class="mt-2 font-heading text-xl font-extrabold leading-tight text-[#3b285a] sm:text-2xl dark:text-white">Tentang SAPA JIWA</h2>
                 <p class="mt-2.5 text-xs font-semibold leading-relaxed text-[#65577b] sm:text-sm dark:text-slate-300">Ruang aman untuk mengenali perasaan dan menuliskan cerita secara pribadi.</p>
-                <a href="{{ route('tentang') }}" class="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-[#6230b3] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Pelajari Lebih Lanjut <span class="ml-2">→</span></a>
+                <a href="{{ route('tentang') }}" class="mt-4 inline-flex min-h-[40px] items-center rounded-full bg-[#6230b3] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d] dark:bg-purple-600 dark:hover:bg-purple-500">Pelajari Lebih Lanjut <span class="ml-2">→</span></a>
             </div>
             <div aria-hidden="true" class="absolute -bottom-10 -right-6 -z-0 h-52 w-52 rounded-full bg-[#d9c7f5] dark:bg-purple-950/60"></div>
-            <img src="{{ asset('assets/pages/beranda/body/body bawah 2.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute -bottom-2 -right-4 w-28 object-contain mix-blend-multiply sm:w-44 dark:mix-blend-normal dark:opacity-85" loading="lazy">
+            <img src="{{ asset('assets/pages/beranda/body/body bawah 2.png') }}" alt="" aria-hidden="true" class="pointer-events-none absolute -bottom-2 -right-4 w-20 object-contain opacity-25 mix-blend-multiply sm:w-44 sm:opacity-100 dark:mix-blend-normal dark:opacity-35 sm:dark:opacity-85" loading="lazy">
         </article>
     </section>
 

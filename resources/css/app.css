@@ -24,7 +24,7 @@
     --color-light-surface: #FFFFFF;
 }
 
-html { scroll-padding-top: 1rem; }
+html { scroll-padding-top: 5.5rem; }
 
 body {
     font-family: var(--font-sans);
@@ -113,24 +113,101 @@ dialog:modal { margin: auto; }
     background-color: var(--sapa-cat, #7C3AED);
 }
 
-/* Animasi halus pergantian langkah panduan pengguna (tanpa mengubah layout). */
+/* Animasi halus pergantian langkah & video tutorial interaktif SAPA JIWA V2 */
 @keyframes sapa-step-in {
     from {
-        opacity: 0.35;
-        transform: translateY(4px);
+        opacity: 0.25;
+        transform: translateY(6px) scale(0.99);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes sapa-click-ripple {
+    0% {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(0.3);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(2.2);
+    }
+}
+
+@keyframes sapa-caret-blink {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
     }
 }
 
 .sapa-step-enter {
-    animation: sapa-step-in 180ms ease-out;
+    animation: sapa-step-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sapa-demo-cursor {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 30;
+    pointer-events: none;
+    transition: left 520ms cubic-bezier(0.22, 1, 0.36, 1), top 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms ease;
+    will-change: left, top, transform;
+}
+
+.sapa-demo-cursor.is-clicking {
+    transform: scale(0.86);
+}
+
+.sapa-demo-ripple {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    border: 2.5px solid #7138d3;
+    background-color: rgba(113, 56, 211, 0.22);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.sapa-demo-cursor.is-clicking .sapa-demo-ripple {
+    animation: sapa-click-ripple 420ms ease-out forwards;
+}
+
+.sapa-typing-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 1px;
+    vertical-align: text-bottom;
+    background-color: #7138d3;
+    animation: sapa-caret-blink 850ms steps(1) infinite;
+}
+
+.dark .sapa-typing-caret {
+    background-color: #c084fc;
+}
+
+.sapa-video-progress-fill {
+    width: 0%;
+    transition: width 120ms linear;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sapa-step-enter {
+    .sapa-step-enter,
+    .sapa-demo-cursor.is-clicking .sapa-demo-ripple,
+    .sapa-typing-caret {
         animation: none;
+    }
+
+    .sapa-demo-cursor,
+    .sapa-video-progress-fill {
+        transition: none;
     }
 }

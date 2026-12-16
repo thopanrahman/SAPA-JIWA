@@ -4,7 +4,7 @@
 @section('full_page', true)
 
 @section('content')
-<div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#F3EBFF] via-[#FAF7FF] to-white px-4 py-12 sm:px-6 lg:px-8 selection:bg-[#7138D3] selection:text-white">
+<div class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#F3EBFF] via-[#FAF7FF] to-white px-4 py-12 sm:px-6 lg:px-8 selection:bg-[#7138D3] selection:text-white dark:from-[#161124] dark:via-[#120F1D] dark:to-[#0F0E17]">
 
     {{-- Ornamen Dekoratif Ungu Lembut --}}
     <div class="pointer-events-none absolute top-12 left-8 text-purple-300/80 sm:left-16 lg:left-24">
@@ -18,8 +18,8 @@
     <div class="pointer-events-none absolute top-16 right-8 text-purple-400/70 sm:right-16 lg:right-32">
         <svg class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
     </div>
-    <div class="pointer-events-none absolute bottom-10 right-4 h-64 w-64 rounded-full bg-purple-200/40 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-10 left-10 h-72 w-72 rounded-full bg-purple-300/25 blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-10 right-4 h-64 w-64 rounded-full bg-purple-200/40 blur-3xl dark:bg-purple-900/20"></div>
+    <div class="pointer-events-none absolute -bottom-10 left-10 h-72 w-72 rounded-full bg-purple-300/25 blur-3xl dark:bg-purple-800/15"></div>
 
     {{-- Identitas Sekolah & Logo di Tengah Atas Card Login --}}
     <div class="relative z-10 mb-7 text-center">
@@ -29,32 +29,32 @@
                      alt="Logo MTs Muhammadiyah 1 Samarinda"
                      class="h-full w-full object-contain drop-shadow-xs">
             </div>
-            <p class="text-xs font-bold tracking-[0.18em] text-[#7138D3] uppercase sm:text-sm">
+            <p class="text-xs font-bold tracking-[0.18em] text-[#7138D3] uppercase sm:text-sm dark:text-purple-400">
                 MTS MUHAMMADIYAH 1 SAMARINDA
             </p>
-            <h1 class="font-heading mt-1 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            <h1 class="font-heading mt-1 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
                 SAPA JIWA
             </h1>
             <div class="mx-auto mt-2.5 h-1.5 w-36 rounded-full bg-gradient-to-r from-[#7138D3] to-[#A855F7] transition-all group-hover:w-48 sm:w-44"></div>
         </a>
     </div>
 
-    {{-- Card Login Utama (Ungu & Putih) --}}
-    <div class="relative z-10 w-full max-w-md rounded-3xl border border-purple-200/80 bg-white p-8 shadow-xl shadow-purple-200/35 sm:p-10">
+    {{-- Card Login Utama (Ungu & Putih / Dark Ungu) --}}
+    <div class="relative z-10 w-full max-w-md rounded-3xl border border-purple-200/80 bg-white p-6 shadow-xl shadow-purple-200/35 sm:p-10 dark:border-purple-900/50 dark:bg-[#1A1429] dark:shadow-none">
 
         <div class="mb-6">
-            <h2 class="font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h2 class="font-heading text-2xl font-bold text-slate-900 sm:text-3xl dark:text-white">
                 Masuk
             </h2>
-            <p class="mt-1 text-sm text-slate-500">
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Gunakan akun SAPA JIWA Anda.
             </p>
         </div>
 
         {{-- Session Status / Pesan Flash (Ungu lembut, tanpa hijau) --}}
         @if (session('status'))
-            <div class="mb-4 flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 p-3 text-sm font-medium text-[#5B21B6]" role="status">
-                <svg class="h-5 w-5 shrink-0 text-[#7138D3]" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <div class="mb-4 flex items-center gap-2 rounded-xl border border-purple-200 bg-purple-50 p-3 text-sm font-medium text-[#5B21B6] dark:border-purple-800/60 dark:bg-purple-950/50 dark:text-purple-200" role="status">
+                <svg class="h-5 w-5 shrink-0 text-[#7138D3] dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span>{{ session('status') }}</span>
@@ -63,7 +63,7 @@
 
         {{-- Alert Error Global (jika ada selain email/password) --}}
         @if ($errors->any() && !$errors->has('email') && !$errors->has('password'))
-            <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800" role="alert">
+            <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-200" role="alert">
                 <ul class="list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -82,11 +82,11 @@
 
             {{-- Input Email --}}
             <div>
-                <label for="email" class="block text-xs font-bold uppercase tracking-wider text-purple-900">
+                <label for="email" class="block text-xs font-bold uppercase tracking-wider text-purple-900 dark:text-purple-200">
                     Email
                 </label>
                 <div class="relative mt-1.5">
-                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#7138D3]">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#7138D3] dark:text-purple-400">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                         </svg>
@@ -99,20 +99,20 @@
                            autofocus
                            autocomplete="username"
                            placeholder="Masukkan email Anda"
-                           class="w-full rounded-xl border border-purple-200 bg-white py-3 pr-4 pl-11 text-sm text-slate-800 placeholder-slate-400 shadow-2xs transition-colors focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-[#7138D3]/20 @error('email') border-rose-500 focus:border-rose-500 focus:ring-rose-200 @enderror">
+                           class="w-full rounded-xl border border-purple-200 bg-white py-3 pr-4 pl-11 text-sm text-slate-800 placeholder-slate-400 shadow-2xs transition-colors focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-[#7138D3]/20 dark:border-purple-900/60 dark:bg-[#141022] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-purple-400 @error('email') border-rose-500 focus:border-rose-500 focus:ring-rose-200 @enderror">
                 </div>
                 @error('email')
-                    <p class="mt-1.5 text-xs font-medium text-rose-500">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-medium text-rose-500 dark:text-rose-400">{{ $message }}</p>
                 @enderror
             </div>
 
             {{-- Input Password dengan Toggle Alpine.js --}}
             <div x-data="passwordToggle">
-                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-purple-900">
+                <label for="password" class="block text-xs font-bold uppercase tracking-wider text-purple-900 dark:text-purple-200">
                     Password
                 </label>
                 <div class="relative mt-1.5">
-                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#7138D3]">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#7138D3] dark:text-purple-400">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                         </svg>
@@ -123,7 +123,7 @@
                            required
                            autocomplete="current-password"
                            placeholder="Masukkan password Anda"
-                           class="w-full rounded-xl border border-purple-200 bg-white py-3 pr-11 pl-11 text-sm text-slate-800 placeholder-slate-400 shadow-2xs transition-colors focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-[#7138D3]/20 @error('password') border-rose-500 focus:border-rose-500 focus:ring-rose-200 @enderror">
+                           class="w-full rounded-xl border border-purple-200 bg-white py-3 pr-11 pl-11 text-sm text-slate-800 placeholder-slate-400 shadow-2xs transition-colors focus:border-[#7138D3] focus:outline-none focus:ring-2 focus:ring-[#7138D3]/20 dark:border-purple-900/60 dark:bg-[#141022] dark:text-slate-100 dark:placeholder-slate-500 dark:focus:border-purple-400 @error('password') border-rose-500 focus:border-rose-500 focus:ring-rose-200 @enderror">
 
                     <button type="button"
                             @click="toggle"
@@ -164,22 +164,22 @@
         <div class="mt-8 space-y-3 text-center text-sm">
             @if (Route::has('password.request'))
                 <div>
-                    <a href="{{ route('password.request') }}" class="font-medium text-purple-800 transition-colors hover:text-[#7138D3] hover:underline">
+                    <a href="{{ route('password.request') }}" class="font-medium text-purple-800 transition-colors hover:text-[#7138D3] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
                         Lupa password?
                     </a>
                 </div>
             @endif
 
             <div>
-                <a href="{{ route('verification.notice') }}" class="font-medium text-slate-600 transition-colors hover:text-[#7138D3] hover:underline">
+                <a href="{{ route('verification.notice') }}" class="font-medium text-slate-600 transition-colors hover:text-[#7138D3] hover:underline dark:text-slate-300 dark:hover:text-purple-300">
                     Belum menerima email verifikasi?
                 </a>
             </div>
 
             <div>
-                <p class="text-slate-600">
+                <p class="text-slate-600 dark:text-slate-300">
                     Belum punya akun?
-                    <a href="{{ route('register') }}" class="font-bold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline">
+                    <a href="{{ route('register') }}" class="font-bold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
                         Daftar
                     </a>
                 </p>
@@ -189,13 +189,13 @@
 
     {{-- Footer Info & Kembali ke Beranda --}}
     <div class="relative z-10 mt-6 text-center">
-        <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline">
+        <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
             Kembali ke Beranda
         </a>
-        <p class="mt-2 text-[11px] text-slate-400">
+        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
             Bukan layanan darurat. Jika dalam bahaya, segera temui orang dewasa tepercaya atau Guru BK.
         </p>
     </div>

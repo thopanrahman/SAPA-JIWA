@@ -35,10 +35,10 @@
                     Tidak semua hari harus berjalan sempurna. Kamu tetap berharga, bahkan ketika sedang merasa tidak baik-baik saja.
                 </p>
                 <div class="mt-7 flex flex-wrap items-center gap-3">
-                    <a href="#pesan-hari-ini" class="inline-flex items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d]">
+                    <a href="#pesan-hari-ini" class="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#6230b3] px-6 py-3 text-xs font-extrabold text-white shadow-lg shadow-violet-300/60 transition hover:-translate-y-1 hover:bg-[#51239d] dark:shadow-none">
                         <span>Temukan Pesan Positif</span><span aria-hidden="true">↓</span>
                     </a>
-                    <a href="{{ route('kenali-perasaan') }}" class="inline-flex items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/80 px-5 py-3 text-xs font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-900/50">Kenali Perasaan</a>
+                    <a href="{{ route('kenali-perasaan') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/80 px-5 py-3 text-xs font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-300 dark:hover:bg-purple-900/50">Kenali Perasaan</a>
                 </div>
             </div>
             <div class="relative mx-auto flex w-full max-w-[560px] items-center justify-center">
