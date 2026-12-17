@@ -443,6 +443,7 @@ export function studentShell() {
 export function publicShell() {
     return {
         darkMode: false,
+        mobileMenuOpen: false,
 
         init() {
             this.darkMode = readThemePreference();
@@ -452,6 +453,18 @@ export function publicShell() {
         toggleTheme() {
             this.darkMode = !this.darkMode;
             persistThemePreference(this.darkMode);
+        },
+
+        toggleMobileMenu() {
+            this.mobileMenuOpen = !this.mobileMenuOpen;
+        },
+
+        closeMobileMenu() {
+            this.mobileMenuOpen = false;
+        },
+
+        get mobileMenuExpanded() {
+            return this.mobileMenuOpen ? 'true' : 'false';
         },
 
         get themeTitle() {

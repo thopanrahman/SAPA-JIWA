@@ -25,7 +25,7 @@
     $langkah = [
         [
             'judul' => 'Masuk ke akunmu',
-            'isi' => 'Gunakan akun SAPA JIWA milikmu. Belum punya? Daftar dengan nama lengkap, email, dan peran akun.',
+            'isi' => 'Gunakan akun SAPA JIWA milikmu. Belum punya? Daftar dengan nama lengkap, email aktif, peran akun, lalu verifikasi email sebelum masuk.',
             'gambar' => 'assets/pages/ruang-cerita/body/cara/cara 1.png',
         ],
         [
@@ -68,14 +68,40 @@
                     @endauth
                     <a href="#cara-menggunakan" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/85 px-5 py-3 text-sm font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-200 dark:hover:bg-purple-900/50">Pelajari Caranya</a>
                 </div>
-                <p class="mt-5 flex max-w-md items-start gap-2 text-xs font-semibold leading-relaxed text-[#76678e] dark:text-slate-300">
+                <p class="mt-5 flex max-w-lg items-start gap-2 text-xs font-semibold leading-relaxed text-[#76678e] dark:text-slate-300">
                     <span class="mt-px text-[#7a43c5] dark:text-purple-400" aria-hidden="true">✦</span>
-                    <span>Cerita dan percakapan bersifat pribadi dan hanya bisa dibaca olehmu.</span>
+                    <span>Ruang Cerita memerlukan akun terverifikasi (bukan layanan anonim). Cerita dan percakapan tersimpan secara pribadi di akunmu sendiri.</span>
                 </p>
             </div>
             <div class="relative mx-auto flex w-full max-w-[560px] items-center justify-center">
                 <div class="relative overflow-hidden rounded-[1.6rem] border border-[#eadfff] shadow-[0_16px_40px_-20px_rgba(91,48,151,.25)] dark:border-purple-900/40">
-                    <img src="{{ asset('assets/pages/ruang-cerita/heading 3.jpg') }}" alt="Ilustrasi Ruang Cerita SAPA JIWA" class="h-auto w-full object-cover" fetchpriority="high">
+                    <img src="{{ asset('assets/pages/ruang-cerita/heading 3.jpg') }}" alt="Ilustrasi Ruang Cerita SAPA JIWA" class="h-auto w-full object-cover dark:brightness-95" fetchpriority="high">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="privasi-judul" class="mt-6 rounded-[1.5rem] border border-[#e3d4fb] bg-[#faf7ff] px-5 py-5 shadow-xs sm:px-7 dark:border-purple-900/50 dark:bg-[#191329]">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div class="max-w-xl">
+                <p class="text-xs font-black uppercase tracking-[.12em] text-[#7540c2] dark:text-purple-300">Informasi akun &amp; privasi</p>
+                <h2 id="privasi-judul" class="mt-1 font-heading text-lg font-extrabold text-[#382653] sm:text-xl dark:text-white">Hal yang Perlu Kamu Ketahui Sebelum Bercerita</h2>
+                <p class="mt-1.5 text-xs font-semibold leading-relaxed text-[#5c4f73] sm:text-sm dark:text-slate-300">
+                    Agar tidak salah paham antara kata “pribadi” dan “anonim”, berikut cara kerja akun dan cerita di SAPA JIWA:
+                </p>
+            </div>
+            <div class="grid flex-1 gap-3 sm:grid-cols-3 lg:max-w-2xl">
+                <div class="rounded-2xl border border-[#ece2fc] bg-white px-4 py-3.5 dark:border-purple-900/40 dark:bg-[#141022]">
+                    <p class="text-xs font-extrabold text-[#382653] dark:text-white">Perlu akun &amp; verifikasi</p>
+                    <p class="mt-1 text-xs font-semibold leading-relaxed text-[#65577b] dark:text-slate-300">Pendaftaran memerlukan nama lengkap, email aktif, dan verifikasi email sebelum dapat masuk.</p>
+                </div>
+                <div class="rounded-2xl border border-[#ece2fc] bg-white px-4 py-3.5 dark:border-purple-900/40 dark:bg-[#141022]">
+                    <p class="text-xs font-extrabold text-[#382653] dark:text-white">Bukan layanan anonim</p>
+                    <p class="mt-1 text-xs font-semibold leading-relaxed text-[#65577b] dark:text-slate-300">SAPA JIWA bukan layanan anonim; cerita terhubung ke akun milikmu agar riwayatnya tetap tersimpan.</p>
+                </div>
+                <div class="rounded-2xl border border-[#ece2fc] bg-white px-4 py-3.5 dark:border-purple-900/40 dark:bg-[#141022]">
+                    <p class="text-xs font-extrabold text-[#382653] dark:text-white">Akses pribadi di akunmu</p>
+                    <p class="mt-1 text-xs font-semibold leading-relaxed text-[#65577b] dark:text-slate-300">Cerita dan percakapan hanya dapat dilihat pemilik akun, tidak tampil untuk publik, dan tidak otomatis dibaca pengguna lain atau Guru BK.</p>
                 </div>
             </div>
         </div>
@@ -176,13 +202,13 @@
                 @guest
                     <h2 id="masuk-judul" class="font-heading text-xl font-extrabold text-[#382653] sm:text-2xl dark:text-white">Masuk ke akunmu</h2>
                     <p class="mt-2 text-sm font-semibold leading-relaxed text-[#65577b] dark:text-slate-300">
-                        Ruang Cerita memakai akun SAPA JIWA. Belum punya akun? Daftar dengan nama lengkap, email,
-                        dan peran akun.
+                        Ruang Cerita memerlukan akun SAPA JIWA yang telah terverifikasi email dan bukan layanan anonim.
+                        Cerita dan percakapanmu tersimpan secara pribadi di akunmu sendiri.
                     </p>
                     <div class="mt-5 flex flex-wrap gap-3">
-                        <a href="{{ route('login') }}" class="inline-flex min-h-[42px] items-center rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Masuk</a>
-                        <a href="{{ route('register') }}" class="inline-flex min-h-[42px] items-center rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-200 dark:hover:bg-purple-950/60">Daftar akun</a>
-                        <a href="{{ route('bantuan') }}" class="inline-flex min-h-[42px] items-center rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-200 dark:hover:bg-purple-950/60">Butuh bantuan</a>
+                        <a href="{{ route('login') }}" class="inline-flex min-h-[44px] items-center rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Masuk</a>
+                        <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-200 dark:hover:bg-purple-950/60">Daftar akun</a>
+                        <a href="{{ route('bantuan') }}" class="inline-flex min-h-[44px] items-center rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-200 dark:hover:bg-purple-950/60">Butuh bantuan</a>
                     </div>
                 @else
                     <h2 id="masuk-judul" class="font-heading text-xl font-extrabold text-[#382653] sm:text-2xl dark:text-white">Lanjutkan ceritamu</h2>
@@ -190,8 +216,8 @@
                         Buka keluhan untuk menulis cerita baru, atau lanjutkan percakapan pribadimu yang sudah ada.
                     </p>
                     <div class="mt-5 flex flex-wrap gap-3">
-                        <a href="{{ route('student.complaints.create') }}" class="inline-flex min-h-[42px] items-center rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Tulis cerita</a>
-                        <a href="{{ route('student.conversation.show') }}" class="inline-flex min-h-[42px] items-center rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-200 dark:hover:bg-purple-950/60">Buka percakapan saya</a>
+                        <a href="{{ route('student.complaints.create') }}" class="inline-flex min-h-[44px] items-center rounded-full bg-[#6230b3] px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#51239d]">Tulis cerita</a>
+                        <a href="{{ route('student.conversation.show') }}" class="inline-flex min-h-[44px] items-center rounded-full border border-[#ddd0f3] px-5 py-2.5 text-xs font-extrabold text-[#5f5375] transition hover:bg-violet-50 dark:border-purple-800/60 dark:text-purple-200 dark:hover:bg-purple-950/60">Buka percakapan saya</a>
                     </div>
                 @endguest
             </div>
@@ -206,7 +232,7 @@
         <div aria-hidden="true" class="absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-[#7a43c5]/30 blur-2xl"></div>
         <div class="relative z-10 grid gap-6 lg:grid-cols-[1.15fr_.85fr] lg:items-center">
             <div class="max-w-xl">
-                <p class="text-[11px] font-black uppercase tracking-[.14em] text-[#c9f36b]">Satu langkah kecil</p>
+                <p class="text-xs font-black uppercase tracking-[.12em] text-[#c9f36b]">Satu langkah kecil</p>
                 <h2 id="cerita-layak" class="mt-2 font-heading text-xl font-extrabold leading-tight sm:text-2xl">Setiap cerita layak didengar.</h2>
                 <p class="mt-2.5 text-xs font-semibold leading-relaxed text-white/80 sm:text-sm">
                     Jangan ragu mengambil langkah pertama. Kamu tidak harus menghadapi semuanya sendirian.

@@ -86,6 +86,8 @@ class PublicPagesTest extends TestCase
             ->assertOk()
             ->assertSee(route('login'), false)
             ->assertSee(route('register'), false)
+            ->assertSee('bukan layanan anonim')
+            ->assertSee('verifikasi email')
             ->assertDontSee(route('student.conversation.show'), false)
             ->assertDontSee(route('student.complaints.create'), false);
     }

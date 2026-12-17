@@ -135,6 +135,8 @@ class StudentRegistrationTest extends TestCase
             ->assertOk()
             ->assertSee('Siswa')
             ->assertSee('Guru')
+            ->assertSee('bukan layanan anonim')
+            ->assertSee('verifikasi email')
             ->assertDontSee('system_admin')
             ->assertDontSee('counselor')
             ->assertDontSee('Pengelola Sistem');

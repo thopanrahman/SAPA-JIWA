@@ -106,7 +106,9 @@ class OnboardingTest extends TestCase
         $response = $this->get(route('bantuan'));
 
         $response->assertOk();
-        $response->assertSee('Buka Panduan Interaktif');
+        $response->assertSee('Putar Panduan Aplikasi');
+        $response->assertSee('Lihat Daftar Situasi');
+        $response->assertSee('Baca Penjelasan');
         $response->assertSee('data-open-onboarding', false);
         $response->assertSee('sapa-onboarding-root', false);
         $response->assertSee('data-auto-open="0"', false);

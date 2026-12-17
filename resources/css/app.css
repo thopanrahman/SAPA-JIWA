@@ -43,6 +43,17 @@ h1, h2, h3, h4, h5, h6, .font-heading {
    Kembalikan perilaku tengah untuk dialog modal. */
 dialog:modal { margin: auto; }
 
+/* Dropdown select kustom: sembunyikan ikon panah native (termasuk ::picker-icon Chromium modern)
+   agar tidak turun ke baris kedua atau dobel dengan ikon chevron SVG. */
+select.sapa-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+select.sapa-select::picker-icon {
+    display: none;
+}
+
 /* Utilitas fallback elemen tersembunyi awal tanpa atribut HTML `style="display: none;"`
    (ditampilkan lewat CSSOM oleh resources/js/image-fallbacks.js saat gambar gagal dimuat). */
 .sapa-initially-hidden {

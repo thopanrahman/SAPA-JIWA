@@ -22,7 +22,7 @@
                  alt="" 
                  class="h-full w-full object-cover object-[center_35%] opacity-80 dark:opacity-40">
             {{-- Gradient overlay lembut: lebih pekat di kiri agar teks mudah dibaca, transparan di kanan agar foto terlihat jelas --}}
-            <div class="absolute inset-0 bg-gradient-to-r from-[#fbf8ff]/95 via-[#f8f2ff]/80 to-[#f3eaff]/45 dark:from-[#1E1830]/95 dark:via-[#161224]/85 dark:to-[#1E1830]/40"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#fbf8ff]/96 via-[#f8f2ff]/88 to-[#f3eaff]/50 dark:from-[#1E1830]/95 dark:via-[#161224]/85 dark:to-[#1E1830]/40"></div>
         </div>
 
         <div class="relative z-10 grid items-center gap-8 lg:grid-cols-[1.1fr_.9fr] lg:gap-10">
@@ -34,7 +34,7 @@
                 <h1 id="hero-judul" class="mt-4 font-heading text-3xl font-black leading-[1.15] tracking-tight text-[#1e1035] sm:text-4xl lg:text-[2.9rem] dark:text-white">
                     Kenali Kami,<br>
                     Teman dalam<br>
-                    <span class="text-[#65c71c] dark:text-lime-400">Setiap Cerita</span>
+                    <span class="text-[#2f6f0e] dark:text-lime-400">Setiap Cerita</span>
                 </h1>
                 <p class="mt-4 max-w-[460px] text-xs font-semibold leading-relaxed text-[#3c2954] sm:text-[13px] dark:text-slate-200">
                     SAPA JIWA hadir sebagai ruang digital yang mendukung siswa untuk mengenali perasaan, menyampaikan cerita, dan menemukan langkah kecil untuk dirinya.

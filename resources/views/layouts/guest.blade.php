@@ -14,7 +14,7 @@
     {{-- Tombol Pengalih Tema Mengambang (Konsisten dengan Halaman Publik & Dashboard) --}}
     <button @click="toggleTheme"
             type="button"
-            class="fixed right-4 top-4 z-40 flex h-10 w-10 items-center justify-center rounded-full border border-purple-200/80 bg-white/90 text-[#6030aa] shadow-sm backdrop-blur-md transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#201833]/90 dark:text-purple-300 dark:hover:bg-[#2A1F45]"
+            class="fixed right-4 top-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-purple-200/80 bg-white/90 text-[#6030aa] shadow-sm backdrop-blur-md transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#201833]/90 dark:text-purple-300 dark:hover:bg-[#2A1F45]"
             :title="themeTitle"
             aria-label="Alihkan mode tema gelap/terang">
         <svg x-show="!darkMode" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,7 +87,7 @@
             </div>
 
             <div class="relative z-10 mt-6 text-center">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
+                <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-semibold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
                     <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
                     </svg>

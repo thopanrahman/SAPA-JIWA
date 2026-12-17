@@ -69,7 +69,7 @@
                             <span class="hidden rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold text-[#5B21B6] ring-1 ring-purple-100 sm:inline-flex dark:bg-purple-950/60 dark:text-purple-200 dark:ring-purple-800/60" x-text="stepCounterText" aria-live="polite">Scene 1 dari 9</span>
                             <button type="button"
                                     @click="skip"
-                                    class="inline-flex min-h-[36px] shrink-0 items-center rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-[#5c5070] shadow-2xs ring-1 ring-purple-200/80 transition hover:bg-white hover:text-[#4b238d] dark:bg-purple-950/60 dark:text-slate-200 dark:ring-purple-800/60 dark:hover:bg-purple-900/60">
+                                    class="inline-flex min-h-[44px] shrink-0 items-center rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-[#5c5070] shadow-2xs ring-1 ring-purple-200/80 transition hover:bg-white hover:text-[#4b238d] dark:bg-purple-950/60 dark:text-slate-200 dark:ring-purple-800/60 dark:hover:bg-purple-900/60">
                                 Lewati
                             </button>
                         </div>
@@ -98,29 +98,29 @@
                         <div x-ref="progressFill" class="sapa-video-progress-fill h-full rounded-full bg-[#7138d3] dark:bg-purple-400"></div>
                     </div>
 
-                    <div class="mt-2.5 grid grid-cols-9 gap-1" aria-label="Pilih scene panduan">
-                        <button type="button" @click="goToStep1" aria-label="Scene 1: Beranda" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch1Class">1</button>
-                        <button type="button" @click="goToStep2" aria-label="Scene 2: Masuk" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch2Class">2</button>
-                        <button type="button" @click="goToStep3" aria-label="Scene 3: Dashboard" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch3Class">3</button>
-                        <button type="button" @click="goToStep4" aria-label="Scene 4: Edukasi" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch4Class">4</button>
-                        <button type="button" @click="goToStep5" aria-label="Scene 5: Perasaan" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch5Class">5</button>
-                        <button type="button" @click="goToStep6" aria-label="Scene 6: Ruang Cerita" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch6Class">6</button>
-                        <button type="button" @click="goToStep7" aria-label="Scene 7: Percakapan" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch7Class">7</button>
-                        <button type="button" @click="goToStep8" aria-label="Scene 8: Profil dan Fitur Lain" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch8Class">8</button>
-                        <button type="button" @click="goToStep9" aria-label="Scene 9: Penutup" class="min-h-[26px] rounded-lg px-1 text-[10px] font-extrabold transition" :class="ch9Class">9</button>
+                    <div class="mt-2.5 grid grid-cols-5 gap-1.5 sm:grid-cols-9" aria-label="Pilih scene panduan">
+                        <button type="button" @click="goToStep1" aria-label="Scene 1: Beranda" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch1Class">1</button>
+                        <button type="button" @click="goToStep2" aria-label="Scene 2: Masuk" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch2Class">2</button>
+                        <button type="button" @click="goToStep3" aria-label="Scene 3: Dashboard" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch3Class">3</button>
+                        <button type="button" @click="goToStep4" aria-label="Scene 4: Edukasi" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch4Class">4</button>
+                        <button type="button" @click="goToStep5" aria-label="Scene 5: Perasaan" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch5Class">5</button>
+                        <button type="button" @click="goToStep6" aria-label="Scene 6: Ruang Cerita" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch6Class">6</button>
+                        <button type="button" @click="goToStep7" aria-label="Scene 7: Percakapan" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch7Class">7</button>
+                        <button type="button" @click="goToStep8" aria-label="Scene 8: Profil dan Fitur Lain" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch8Class">8</button>
+                        <button type="button" @click="goToStep9" aria-label="Scene 9: Penutup" class="inline-flex min-h-[44px] items-center justify-center rounded-xl px-2 text-xs font-extrabold transition" :class="ch9Class">9</button>
                     </div>
 
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <button type="button"
                                     @click="togglePlay"
-                                    class="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#7138d3] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#5B21B6] dark:bg-purple-600 dark:hover:bg-purple-500">
+                                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#7138d3] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#5B21B6] dark:bg-purple-600 dark:hover:bg-purple-500">
                                 <span x-text="playPauseLabel">Jeda</span>
                             </button>
 
                             <button type="button"
                                     @click="replay"
-                                    class="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-[#5B21B6] transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#231B38] dark:text-purple-200 dark:hover:bg-purple-900/50">
+                                    class="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-bold text-[#5B21B6] transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#231B38] dark:text-purple-200 dark:hover:bg-purple-900/50">
                                 Ulangi
                             </button>
 
@@ -129,14 +129,14 @@
                                     x-cloak
                                     @click="prev"
                                     aria-label="Scene sebelumnya"
-                                    class="inline-flex min-h-[40px] items-center rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-[#5B21B6] transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#231B38] dark:text-purple-200 dark:hover:bg-purple-900/50">
+                                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-[#5B21B6] transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#231B38] dark:text-purple-200 dark:hover:bg-purple-900/50">
                                 ←
                             </button>
 
                             <button type="button"
                                     x-show="hasNext"
                                     @click="next"
-                                    class="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-purple-200 bg-white px-3 py-2 text-xs font-bold text-[#5B21B6] transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#231B38] dark:text-purple-200 dark:hover:bg-purple-900/50">
+                                    class="inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-purple-200 bg-white px-3.5 py-2 text-xs font-bold text-[#5B21B6] transition hover:bg-purple-50 dark:border-purple-800/60 dark:bg-[#231B38] dark:text-purple-200 dark:hover:bg-purple-900/50">
                                 <span>Scene Berikutnya</span>
                                 <span aria-hidden="true">→</span>
                             </button>
@@ -144,7 +144,7 @@
 
                         <button type="button"
                                 @click="finish"
-                                class="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-[#2e1c4b] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#43286d] dark:bg-purple-500 dark:hover:bg-purple-400">
+                                class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2e1c4b] px-4 py-2 text-xs font-extrabold text-white transition hover:bg-[#43286d] dark:bg-purple-500 dark:hover:bg-purple-400">
                             Mulai Menggunakan SAPA JIWA
                         </button>
                     </div>

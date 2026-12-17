@@ -12,9 +12,9 @@
             'ringkas' => 'Ada hal baik yang ingin kamu syukuri atau bagikan.',
             'kenali' => 'Senang bisa muncul sebagai rasa ringan, ingin bercerita, atau keinginan berbagi kabar baik dengan orang lain.',
             'langkah' => 'Tuliskan apa yang membuatmu senang hari ini. Kabar baik juga layak kamu bagikan kepada orang yang kamu percaya.',
-            'bg' => 'bg-[#fff8dc]',
+            'bg' => 'bg-[#fff8dc] dark:bg-amber-950/60 dark:ring-1 dark:ring-amber-400/25',
             'ring' => 'group-hover:border-[#eccb5f]',
-            'teks' => 'text-[#a9821f]',
+            'teks' => 'text-[#a9821f] dark:text-amber-300',
         ],
         [
             'slug' => 'sedih',
@@ -22,9 +22,9 @@
             'ringkas' => 'Sesuatu terasa berat dan kamu butuh waktu.',
             'kenali' => 'Sedih bisa terasa sebagai lemas, ingin menyendiri, atau mudah menangis. Perasaan ini wajar dan tidak perlu dipaksa hilang.',
             'langkah' => 'Beri dirimu waktu. Bila sedih berlangsung lama atau mengganggu belajar, ceritakan kepada orang dewasa tepercaya atau guru BK di sekolah.',
-            'bg' => 'bg-[#e9f1ff]',
+            'bg' => 'bg-[#e9f1ff] dark:bg-sky-950/60 dark:ring-1 dark:ring-sky-400/25',
             'ring' => 'group-hover:border-[#8fb4ea]',
-            'teks' => 'text-[#3f6bb0]',
+            'teks' => 'text-[#3f6bb0] dark:text-sky-300',
         ],
         [
             'slug' => 'marah',
@@ -32,9 +32,9 @@
             'ringkas' => 'Batasmu merasa dilanggar atau ada yang terasa tidak adil.',
             'kenali' => 'Marah sering disertai jantung berdebar, otot tegang, atau keinginan membalas. Amarah memberi tahu bahwa ada hal penting bagimu.',
             'langkah' => 'Tarik napas dan tunda keputusan besar. Bila perlu, sampaikan dengan tenang apa yang membuatmu marah kepada orang yang kamu percaya.',
-            'bg' => 'bg-[#ffeaea]',
+            'bg' => 'bg-[#ffeaea] dark:bg-rose-950/60 dark:ring-1 dark:ring-rose-400/25',
             'ring' => 'group-hover:border-[#eb9292]',
-            'teks' => 'text-[#b04444]',
+            'teks' => 'text-[#b04444] dark:text-rose-300',
         ],
         [
             'slug' => 'cemas',
@@ -42,9 +42,9 @@
             'ringkas' => 'Pikiran berputar pada hal yang belum pasti.',
             'kenali' => 'Cemas dapat terasa sebagai gelisah, sulit fokus, atau tegang menjelang ujian dan hal baru.',
             'langkah' => 'Tuliskan kekhawatiranmu satu per satu, lalu tandai mana yang bisa kamu kendalikan. Kamu bisa menyusun langkah kecilnya di Ruang Cerita.',
-            'bg' => 'bg-[#f2e8ff]',
+            'bg' => 'bg-[#f2e8ff] dark:bg-purple-950/70 dark:ring-1 dark:ring-purple-400/25',
             'ring' => 'group-hover:border-[#b891e8]',
-            'teks' => 'text-[#7540c2]',
+            'teks' => 'text-[#7540c2] dark:text-purple-300',
         ],
         [
             'slug' => 'kecewa',
@@ -52,9 +52,9 @@
             'ringkas' => 'Harapan dan kenyataan belum bertemu.',
             'kenali' => 'Kecewa sering muncul setelah hasil yang tidak sesuai usaha, atau janji yang tidak ditepati.',
             'langkah' => 'Akui rasa kecewa tanpa menyalahkan diri berlebihan. Ceritakan apa yang kamu harapkan kepada orang yang kamu percaya.',
-            'bg' => 'bg-[#fff0e2]',
+            'bg' => 'bg-[#fff0e2] dark:bg-orange-950/60 dark:ring-1 dark:ring-orange-400/25',
             'ring' => 'group-hover:border-[#e8b183]',
-            'teks' => 'text-[#a9692c]',
+            'teks' => 'text-[#a9692c] dark:text-orange-300',
         ],
         [
             'slug' => 'bingung',
@@ -62,9 +62,9 @@
             'ringkas' => 'Terlalu banyak pilihan atau informasi.',
             'kenali' => 'Bingung bisa membuat kamu berhenti di tengah jalan, sulit memutuskan, atau merasa kehilangan arah.',
             'langkah' => 'Pecah masalah menjadi bagian kecil dan pilih satu langkah pertama. Kamu bisa menuliskannya di Ruang Cerita untuk melihatnya lebih jelas.',
-            'bg' => 'bg-[#e6f7f2]',
+            'bg' => 'bg-[#e6f7f2] dark:bg-emerald-950/60 dark:ring-1 dark:ring-emerald-400/25',
             'ring' => 'group-hover:border-[#86cdbb]',
-            'teks' => 'text-[#2c7f68]',
+            'teks' => 'text-[#2c7f68] dark:text-emerald-300',
         ],
         [
             'slug' => 'lelah',
@@ -72,9 +72,9 @@
             'ringkas' => 'Tenaga dan pikiranmu sedang terkuras.',
             'kenali' => 'Lelah bukan hanya soal tidur: bisa juga karena tugas menumpuk, tekanan sosial, atau beban yang dipendam.',
             'langkah' => 'Periksa istirahat dan beban harianmu. Bila lelah terus berlanjut, bicarakan dengan orang dewasa tepercaya atau guru BK di sekolah.',
-            'bg' => 'bg-[#eef0ff]',
+            'bg' => 'bg-[#eef0ff] dark:bg-indigo-950/60 dark:ring-1 dark:ring-indigo-400/25',
             'ring' => 'group-hover:border-[#93a0e4]',
-            'teks' => 'text-[#4a56a8]',
+            'teks' => 'text-[#4a56a8] dark:text-indigo-300',
         ],
     ];
 @endphp
@@ -101,7 +101,9 @@
                     <a href="{{ route('story') }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#d7c4f1] bg-white/85 px-5 py-3 text-sm font-extrabold text-[#6230b3] transition hover:-translate-y-1 hover:bg-white dark:border-purple-800/60 dark:bg-purple-950/40 dark:text-purple-200 dark:hover:bg-purple-900/50">Ruang Cerita</a>
                 </div>
             </div>
-        <img src="{{ asset('assets/pages/kenali-perasaan/heading 2.png') }}" alt="Ilustrasi tujuh perasaan yang bisa dikenali di SAPA JIWA" class="mx-auto w-full max-w-[560px] rounded-[1.4rem] object-contain" width="1859" height="846" fetchpriority="high">
+        <div class="relative mx-auto w-full max-w-[560px] overflow-hidden rounded-[1.6rem] border border-[#eadfff] shadow-[0_16px_40px_-20px_rgba(91,48,151,.25)] dark:border-purple-900/40">
+            <img src="{{ asset('assets/pages/kenali-perasaan/heading 2.png') }}" alt="Ilustrasi tujuh perasaan yang bisa dikenali di SAPA JIWA" class="h-auto w-full object-cover dark:brightness-95" width="1859" height="846" fetchpriority="high">
+        </div>
     </div>
 </section>
 
@@ -114,18 +116,18 @@
             </p>
         </div>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-6 flex flex-wrap items-stretch justify-center gap-4">
             @foreach ($feelings as $feeling)
                 <button type="button"
                         data-dialog-target="dialog-{{ $feeling['slug'] }}"
                         aria-haspopup="dialog"
-                        class="group flex flex-col items-center rounded-[1.4rem] border border-[#eee5fb] bg-white px-5 py-6 text-center shadow-[0_10px_30px_-24px_rgba(65,35,108,.55)] transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a43c5] dark:border-purple-900/40 dark:bg-[#1A1429] {{ $feeling['ring'] }}">
+                        class="group flex w-full flex-col items-center rounded-[1.4rem] border border-[#eee5fb] bg-white px-5 py-6 text-center shadow-[0_10px_30px_-24px_rgba(65,35,108,.55)] transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a43c5] sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)] dark:border-purple-900/40 dark:bg-[#1A1429] {{ $feeling['ring'] }}">
                     <span class="flex h-20 w-20 items-center justify-center rounded-2xl {{ $feeling['bg'] }} transition group-hover:scale-105">
-                        <img src="{{ asset('assets/emotions/emotion-'.$feeling['slug'].'.png') }}" alt="Maskot perasaan {{ strtolower($feeling['label']) }}" class="h-16 w-16 object-contain" loading="lazy">
+                        <img src="{{ asset('assets/emotions/emotion-'.$feeling['slug'].'.png') }}" alt="Maskot perasaan {{ strtolower($feeling['label']) }}" class="h-16 w-16 object-contain drop-shadow-xs" loading="lazy">
                     </span>
                     <span class="mt-4 block text-base font-extrabold text-[#382653] dark:text-white">{{ $feeling['label'] }}</span>
                     <span class="mt-1.5 block text-xs font-semibold leading-relaxed text-[#76698b] dark:text-slate-300">{{ $feeling['ringkas'] }}</span>
-                    <span class="mt-4 block text-xs font-extrabold uppercase tracking-[.08em] {{ $feeling['teks'] }} group-hover:underline dark:text-purple-300">Pahami lebih lanjut →</span>
+                    <span class="mt-auto block pt-4 text-xs font-extrabold uppercase tracking-[.08em] {{ $feeling['teks'] }} group-hover:underline dark:text-purple-300">Pahami lebih lanjut →</span>
                 </button>
             @endforeach
         </div>
@@ -179,8 +181,8 @@
             <p class="mt-3 text-sm leading-relaxed text-[#514568] dark:text-slate-200">{{ $feeling['kenali'] }}</p>
 
             <div class="mt-4 rounded-xl {{ $feeling['bg'] }} px-4 py-3.5">
-                <p class="text-[11px] font-black uppercase tracking-[.12em] {{ $feeling['teks'] }}">Langkah awal</p>
-                <p class="mt-1 text-sm font-semibold leading-relaxed text-[#3b285a]">{{ $feeling['langkah'] }}</p>
+                <p class="text-xs font-black uppercase tracking-[.1em] {{ $feeling['teks'] }}">Langkah awal</p>
+                <p class="mt-1 text-sm font-semibold leading-relaxed text-[#3b285a] dark:text-slate-100">{{ $feeling['langkah'] }}</p>
             </div>
 
             <div class="mt-5 flex flex-wrap gap-2.5">

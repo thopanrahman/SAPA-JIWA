@@ -127,7 +127,7 @@
 
                     <button type="button"
                             @click="toggle"
-                            class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-purple-500 hover:text-[#7138D3] focus:outline-none"
+                            class="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center text-purple-500 hover:text-[#7138D3] focus:outline-none"
                             :aria-label="ariaLabel">
                         <svg x-show="isHidden" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
@@ -161,17 +161,17 @@
         </form>
 
         {{-- Tautan Lupa Password, Verifikasi Email & Pendaftaran --}}
-        <div class="mt-8 space-y-3 text-center text-sm">
+        <div class="mt-6 space-y-1 text-center text-sm">
             @if (Route::has('password.request'))
                 <div>
-                    <a href="{{ route('password.request') }}" class="font-medium text-purple-800 transition-colors hover:text-[#7138D3] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
+                    <a href="{{ route('password.request') }}" class="inline-flex min-h-[44px] items-center px-2 font-medium text-purple-800 transition-colors hover:text-[#7138D3] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
                         Lupa password?
                     </a>
                 </div>
             @endif
 
             <div>
-                <a href="{{ route('verification.notice') }}" class="font-medium text-slate-600 transition-colors hover:text-[#7138D3] hover:underline dark:text-slate-300 dark:hover:text-purple-300">
+                <a href="{{ route('verification.notice') }}" class="inline-flex min-h-[44px] items-center px-2 font-medium text-slate-600 transition-colors hover:text-[#7138D3] hover:underline dark:text-slate-300 dark:hover:text-purple-300">
                     Belum menerima email verifikasi?
                 </a>
             </div>
@@ -179,7 +179,7 @@
             <div>
                 <p class="text-slate-600 dark:text-slate-300">
                     Belum punya akun?
-                    <a href="{{ route('register') }}" class="font-bold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
+                    <a href="{{ route('register') }}" class="inline-flex min-h-[44px] items-center px-1.5 font-bold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
                         Daftar
                     </a>
                 </p>
@@ -189,13 +189,13 @@
 
     {{-- Footer Info & Kembali ke Beranda --}}
     <div class="relative z-10 mt-6 text-center">
-        <a href="{{ route('home') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
+        <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-xs font-semibold text-[#7138D3] transition-colors hover:text-[#5B21B6] hover:underline dark:text-purple-300 dark:hover:text-purple-200">
             <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
             </svg>
             Kembali ke Beranda
         </a>
-        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
             Bukan layanan darurat. Jika dalam bahaya, segera temui orang dewasa tepercaya atau Guru BK.
         </p>
     </div>

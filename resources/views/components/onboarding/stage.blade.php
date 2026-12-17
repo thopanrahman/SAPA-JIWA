@@ -61,7 +61,7 @@
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div class="rounded-xl border border-purple-100 bg-white p-2 text-[10px] font-bold text-[#382653] dark:border-purple-900/50 dark:bg-[#1A1429] dark:text-white">Kenali Perasaan</div>
                 <div class="rounded-xl border border-purple-100 bg-white p-2 text-[10px] font-bold text-[#382653] dark:border-purple-900/50 dark:bg-[#1A1429] dark:text-white">Ruang Cerita</div>
-                <div class="rounded-xl border border-purple-100 bg-white p-2 text-[10px] font-bold text-[#382653] dark:border-purple-900/50 dark:bg-[#1A1429] dark:text-white">Pesan untuk Jiwa</div>
+                <div class="rounded-xl border border-purple-100 bg-white p-2 text-[10px] font-bold text-[#382653] dark:border-purple-900/50 dark:bg-[#1A1429] dark:text-white">Kata Penyemangat</div>
                 <div class="rounded-xl border border-purple-100 bg-white p-2 text-[10px] font-bold text-[#382653] dark:border-purple-900/50 dark:bg-[#1A1429] dark:text-white">Butuh Bantuan</div>
             </div>
         </div>
@@ -162,7 +162,7 @@
                     <p class="mt-0.5 text-[9px] text-[#5c5070] dark:text-slate-300">Komunikasi sehat</p>
                 </div>
                 <div class="rounded-xl border border-purple-200 bg-white p-2.5 text-center dark:border-purple-900/50 dark:bg-[#1A1429]">
-                    <p class="text-[10px] font-extrabold text-[#38215f] dark:text-white">Pesan untuk Jiwa</p>
+                    <p class="text-[10px] font-extrabold text-[#38215f] dark:text-white">Kata Penyemangat</p>
                     <p class="mt-0.5 text-[9px] text-slate-500 dark:text-slate-400">Kata penguat</p>
                 </div>
             </div>
@@ -337,13 +337,16 @@
     </div>
 
     @if ($inline)
-        {{-- Overlay tombol Play yang jelas saat video dijeda / kunjungan ulang / reduced-motion --}}
+        {{-- Bar kontrol Putar di bawah panggung (tidak pernah menutupi pratinjau scene) --}}
         <div x-show="showInlinePlayBadge"
              x-cloak
-             class="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
+             class="flex flex-wrap items-center justify-between gap-2 border-t border-purple-100 bg-white/95 px-3.5 py-2.5 dark:border-purple-900/50 dark:bg-[#1A1429]">
+            <p class="text-xs font-semibold text-[#5c5070] dark:text-slate-300">
+                Panduan sedang dijeda. Tekan Putar untuk melanjutkan simulasi.
+            </p>
             <button type="button"
                     @click="togglePlay"
-                    class="pointer-events-auto inline-flex min-h-[40px] items-center gap-2 rounded-full bg-[#6230b3]/95 px-4 py-2 text-xs font-extrabold text-white shadow-lg backdrop-blur-xs transition hover:bg-[#51239d] dark:bg-purple-600/95 dark:hover:bg-purple-500">
+                    class="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full bg-[#6230b3] px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#51239d] dark:bg-purple-600 dark:hover:bg-purple-500">
                 <svg class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
                 </svg>
